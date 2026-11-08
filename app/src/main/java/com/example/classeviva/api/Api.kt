@@ -9,12 +9,52 @@ import retrofit2.http.*
 import java.net.CookieManager
 import java.net.CookiePolicy
 
+import okhttp3.logging.HttpLoggingInterceptor
+
 val cookieManager = CookieManager().apply {
     setCookiePolicy(CookiePolicy.ACCEPT_ALL)
 }
 
+
+
+
+val logging = HttpLoggingInterceptor(
+    object : HttpLoggingInterceptor.Logger {
+        override fun log(message: String) {
+            android.util.Log.d("HTTP", message)
+        }
+    }
+).apply {
+    level = HttpLoggingInterceptor.Level.HEADERS
+    redactHeader("Cookie")
+    redactHeader("Authorization")
+}
+
+
+
+
+
+
 val okHttpClient = OkHttpClient.Builder()
     .cookieJar(okhttp3.JavaNetCookieJar(cookieManager))
+
+    .addInterceptor(logging)
+
+    .addInterceptor { chain ->
+        val request = chain.request()
+        val referer = if (request.url.encodedPath.endsWith("/AuthApi4.php")) {
+            "https://web.spaggiari.eu/home/app/default/login.php?target=atv&mode="
+        } else {"https://web.spaggiari.eu/fe/fam/"}
+        chain.proceed(
+            request.newBuilder()
+                .header("User-Agent","Mozilla/5.0 (Macintosh; Intel Mac OS X 15.8; rv:159.0) Gecko/20100101 Firefox/159.0")
+                //.header("Host", "https://web.spaggiari.eu")
+                .header("Accept", "application/json")
+                .header("Accept-Language", "en-US,en;q=0.9")
+                .header("Referer", referer)
+                .build()
+        )
+    }
     .build()
 
 val gson = GsonConverterFactory.create()
@@ -109,5 +149,8 @@ suspend fun whoAmI(): WhoAmI {
         throw Exception("whoAmI request failed: HTTP ${response.code()}")
     }
 
-    return response.body() ?: throw Exception("whoAmI returned an empty response")
+    val result = response.body()
+        ?: throw Exception("whoAmI returned an empty response")
+
+    return result
 }

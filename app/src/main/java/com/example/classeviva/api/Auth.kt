@@ -49,7 +49,8 @@ suspend fun login(username: String, password: String): LoginResponse {
     val response = authApi.login(username,password)
 
     if (!response.isSuccessful) {
-        throw Exception("Login request failed: HTTP ${response.code()}")
+        val errorBody = response.errorBody()?.string()
+        throw Exception("Login failed: HTTP ${response.code()} — $errorBody")
     }
 
     val result = response.body()

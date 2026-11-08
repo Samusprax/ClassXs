@@ -1,7 +1,7 @@
 package com.example.classeviva
 
 import com.example.classeviva.ui.homework.HomeworkScreen
-import com.example.classeviva.data.Homework
+import com.example.classeviva.api.login
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -55,6 +55,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.Button
+import com.example.classeviva.api.whoAmI
+import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
@@ -64,11 +67,60 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             ClassevivaTheme {
-                HomeworkScreen()
+                LoginScreen()
+                //HomeworkScreen()
             }
         }
     }
 }
+
+@Composable
+fun LoginScreen() {
+    var output by remember { mutableStateOf("") }
+    var output2 by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(30.dp)
+    ) {
+        Button(
+            onClick = {
+                scope.launch {
+                    output = try {
+                        login("redacted", "redacted").toString()
+                    } catch (e: Exception) {
+                        e.message ?: "Login failed"
+                    }
+                }
+            }
+        ) {
+            Text("Log in")
+        }
+
+        Text(output)
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                scope.launch {
+                    output2 = try {
+                        whoAmI().toString()
+                    } catch (e: Exception) {
+                        e.message ?: "whoami request failed"
+                    }
+                }
+            }
+        ) {
+            Text("Who am I?")
+        }
+
+        Text(output2)
+    }
+}
+
 
 
 
@@ -79,7 +131,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HomeworkScreenPreview() {
     ClassevivaTheme {
-        HomeworkScreen()
+        LoginScreen()
+        //HomeworkScreen()
     }
 }
 
