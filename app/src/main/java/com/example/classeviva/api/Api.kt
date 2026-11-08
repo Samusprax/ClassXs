@@ -76,10 +76,6 @@ val classeVivaApi = apiRetrofit.create(ClasseVivaApi::class.java)
 
 // data
 
-data class ApiResponse<T>(
-    val data: T? = null
-)
-
 data class WhoAmI(
     val id: String? = null,
     val account_type: String? = null,
@@ -93,6 +89,28 @@ data class WhoAmI(
     val codice_fisc: String? = null,
     val email: String? = null,
     val schoolpass: String? = null,
+)
+
+data class AgendaResponse(
+    val agenda: List<Agenda> = emptyList()
+)
+
+data class Agenda(
+    val evtId: Int? = null,
+    val evtCode: String? = null,
+    val evtDatetimeBegin: String? = null,
+    val evtDatetimeEnd: String? = null,
+    val isFullDay: Boolean? = null,
+    val notes: String? = null,
+    val authorName: String? = null,
+    val classDesc: String? = null,
+    val subjectId: Int? = null,
+    val subjectDesc: String? = null,
+    val homeworkId: Int? = null
+)
+
+data class GradeResponse(
+    val grade: List<Grade> = emptyList()
 )
 
 data class Grade(
@@ -114,29 +132,17 @@ interface ClasseVivaApi {
     @GET("misc/whoami")
     suspend fun whoAmI(): Response<WhoAmI>
 
+    @GET("students/{studentId}/agendav2/all/{dateFrom}/{dateTo}")
+    suspend fun agenda(
+        @Path("studentId") studentId: Int,
+        @Path("dateFrom") dateFrom: String,
+        @Path("dateTo") dateTo: String
+    ): Response<AgendaResponse>
+
     @GET("students/{studentId}/grades26")
     suspend fun grades(
         @Path("studentId") studentId: Int
-    ): Response<List<Grade>>
-
- /*   @GET("students/{studentId}/lessons/{dateFrom}/{dateTo}")
-    suspend fun lessons(
-        @Path("studentId") studentId: Int,
-        @Path("dateFrom") dateFrom: String,
-        @Path("dateTo") dateTo: String
-    ): Response<List<Lesson>>
-
-    @GET("students/{studentId}/homeworks/index")
-    suspend fun homeworks(
-        @Path("studentId") studentId: Int
-    ): Response<List<Homework>>
-
-    @GET("students/{studentId}/absences/details/{dateFrom}/{dateTo}")
-    suspend fun absences(
-        @Path("studentId") studentId: Int,
-        @Path("dateFrom") dateFrom: String,
-        @Path("dateTo") dateTo: String
-    ): Response<List<Absence>>      */
+    ): Response<GradeResponse>
 }
 
 
@@ -153,4 +159,30 @@ suspend fun whoAmI(): WhoAmI {
         ?: throw Exception("whoAmI returned an empty response")
 
     return result
+}
+
+suspend fun agenda(studentId: Int, dateFrom: String, dateTo: String): List<Agenda> {
+    val response = classeVivaApi.agenda(studentId, dateFrom, dateTo)
+
+    if (!response.isSuccessful) {
+        throw Exception("Agenda request failed: HTTP ${response.code()}")
+    }
+
+    val result = response.body()
+        ?: throw Exception("Agenda request returned an empty response")
+
+    return result.agenda
+}
+
+suspend fun grades(studentId: Int): List<Grade> {
+    val response = classeVivaApi.grades(studentId)
+
+    if (!response.isSuccessful) {
+        throw Exception("Agenda request failed: HTTP ${response.code()}")
+    }
+
+    val result = response.body()
+        ?: throw Exception("Agenda request returned an empty response")
+
+    return result.grade
 }
