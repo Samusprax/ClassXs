@@ -1,8 +1,10 @@
 package com.example.classeviva
 
+import android.accounts.Account
+import android.annotation.SuppressLint
 import com.example.classeviva.api.*
-import com.example.classeviva.ui.homework.*
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.classeviva.ui.theme.ClassevivaTheme
@@ -131,6 +132,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.School
@@ -149,169 +151,125 @@ import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Text
 
 import androidx.compose.runtime.getValue
+import kotlinx.serialization.Serializable
 
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.example.classeviva.data.Homework
 
 
-data class BottomScreen(
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.classeviva.ui.homework.HomeworkScreen
+
+private data class Tab(
     val route: String,
-    val title: String,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector
+    val label: String,
+    val icon: ImageVector
 )
 
-val navItems = listOf(
-    BottomScreen("home", "Home", Icons.Filled.Home, Icons.Outlined.Home),
-    BottomScreen("dashboard", "Dashboard", Icons.Filled.School, Icons.Outlined.School),
-    BottomScreen("settings", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings)
-)
-
-
 @Composable
-fun HomeworkScreen2() {
-    Text("hello")
-}
+fun SchoolApp() {
+    val navController = rememberNavController()
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun FloatingNavScaffold(
-    selectedRoute: String,
-    onRouteSelected: (String) -> Unit,
-    content: @Composable () -> Unit
-) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        content()
+    val tabs = listOf(
+        Tab("home", "Home", Icons.Default.Home),
+        Tab("school", "School", Icons.Default.School),
+        Tab("settings", "Settings", Icons.Default.Settings)
+    )
 
-        AnimatedVisibility(
-            visible = true,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(initialOffsetY = { it }) + expandVertically(expandFrom = Alignment.Top),
-            exit = slideOutVertically(targetOffsetY = { it }) + shrinkVertically(shrinkTowards = Alignment.Top)
-        ) {
-            Box(
+    Scaffold(
+        bottomBar = {
+            val backStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = backStackEntry?.destination?.route
+
+            NavigationBar(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 36.dp),
-                contentAlignment = Alignment.BottomCenter
+                    .padding(horizontal = 24.dp, vertical = 12.dp)
+                    .clip(RoundedCornerShape(28.dp)),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
             ) {
-                HorizontalFloatingToolbar(
-                    expanded = true,
-                    modifier = Modifier
-                        .animateContentSize()
-                        .height(68.dp),
-                    shape = RoundedCornerShape(100),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                        toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer
+                tabs.forEach { tab ->
+                    NavigationBarItem(
+                        selected = currentRoute == tab.route,
+                        onClick = {
+                            navController.navigate(tab.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = tab.icon,
+                                contentDescription = tab.label
+                            )
+                        },
+                        label = { Text(tab.label) }
                     )
-                ) {
-                    navItems.forEach { screen ->
-                        val selected = selectedRoute == screen.route
-                        ShortNavigationBarItem(
-                            selected = selected,
-                            onClick = {onRouteSelected(screen.route)},
-                            icon = {
-                                val extraHeight by animateDpAsState(
-                                    targetValue = if (selected) 16.dp else 0.dp,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioLowBouncy,
-                                        stiffness = Spring.StiffnessLow
-                                    ),
-                                    label = "indicatorHeight"
-                                )
-                                Box(
-                                    modifier = Modifier.height(26.dp + extraHeight),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
-                                        contentDescription = screen.title,
-                                        modifier = Modifier.size(26.dp)
-                                    )
-                                }
-                            },
-                            label = {
-                                AnimatedVisibility(
-                                    visible = selected,
-                                    enter = fadeIn() + slideInHorizontally(
-                                        initialOffsetX = { -15 },
-                                        animationSpec = spring(
-                                            dampingRatio = Spring.DampingRatioLowBouncy,
-                                            stiffness = Spring.StiffnessLow
-                                        )
-                                    ) + expandHorizontally(expandFrom = Alignment.Start),
-                                    exit = fadeOut() + slideOutHorizontally(
-                                        targetOffsetX = { -15 }
-                                    ) + shrinkHorizontally(
-                                        shrinkTowards = Alignment.Start
-                                    )
-                                ) {
-                                    Text(
-                                        text = screen.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        maxLines = 1,
-                                        modifier = Modifier.padding(start = 2.dp, end = 4.dp)
-                                    )
-                                }
-                            },
-                            iconPosition = NavigationItemIconPosition.Start,
-                            colors = ShortNavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedTextColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedIndicatorColor = MaterialTheme.colorScheme.primary,
-                                unselectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                unselectedTextColor = Color.Transparent
-                            ),
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .fillMaxHeight()
-                        )
-                    }
                 }
             }
         }
+    ) { contentPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = "home",
+            modifier = Modifier.padding(top=contentPadding.calculateTopPadding())
+        ) {
+            composable("home") {
+                HomeScreen(
+                    Account = { navController.navigate("account") }
+                )
+            }
+            composable("school") {
+                SchoolScreen()
+            }
+            composable("settings") {
+                SettingsScreen()
+            }
+            composable("account") {
+                AccountScreen()
+            }
+        }
     }
 }
 
 @Composable
-fun MyApp() {
-    var selectedRoute by rememberSaveable { mutableStateOf("home") }
-
-    FloatingNavScaffold(
-        selectedRoute = selectedRoute,
-        onRouteSelected = { selectedRoute = it }
-    ) {
-        AnimatedContent(
-            targetState = selectedRoute,
-            transitionSpec = {
-                fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) togetherWith
-                        fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow))
-            },
-            label = "ScreenTransition"
-        ) { route ->
-            when (route) {
-                "home" -> HomeworkScreen()
-                "dashboard" -> HomeworkScreen2()
-                "settings" -> HomeworkScreen()
-            }
+fun HomeScreen(Account: () -> Unit) {
+    Column() {
+        Button(onClick = Account) {
+            Text("Go to School")
         }
+        HomeworkScreen()
     }
-}
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
 
-        setContent {
-            ClassevivaTheme {
-                MyApp()
-            }
-        }
-    }
 }
 
+@Composable
+fun SchoolScreen() {
+    Text("School screen")
+}
+
+@Composable
+fun SettingsScreen() {
+    Text("Settings screen")
+}
+@Composable
+fun AccountScreen() {
+    Text("hello")
+}
 
 
 
@@ -368,7 +326,7 @@ fun TestScreen() {
 @Composable
 fun HomeworkScreenPreview() {
     ClassevivaTheme {
-        MyApp()
+        SchoolApp()
     }
 }
 
