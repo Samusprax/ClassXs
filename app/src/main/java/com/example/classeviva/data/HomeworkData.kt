@@ -1,5 +1,59 @@
 package com.example.classeviva.data
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.classeviva.api.*
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+class AgendaViewModel : ViewModel() {
+
+    var agenda by mutableStateOf<List<Agenda>>(emptyList())
+        private set
+
+    var errorMessage by mutableStateOf<String?>(null)
+        private set
+
+    fun refreshAgenda(
+        studentId: Int,
+        dateFrom: String,
+        dateTo: String
+    ) {
+        viewModelScope.launch {
+            try {
+                errorMessage = null
+                agenda = agenda(
+                    studentId = studentId,
+                    dateFrom = dateFrom,
+                    dateTo = dateTo
+                )
+            } catch (error: Exception) {
+                errorMessage = error.message ?: "Could not load the agenda"
+            }
+        }
+    }
+
+    fun eventsForDay(date: LocalDate): List<Agenda> {
+        return agenda.filter { event ->
+            val eventDate = event.evtDatetimeBegin
+                ?.let { timestamp ->
+                    runCatching {
+                        OffsetDateTime.parse(timestamp).toLocalDate()
+                    }.getOrNull()
+                }
+
+            eventDate == date
+        }
+    }
+}
+
+
+
+
 // dati dallapi di classeviva
 data class Homework(
     val evtId: Int,
