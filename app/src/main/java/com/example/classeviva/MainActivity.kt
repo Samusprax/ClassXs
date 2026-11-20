@@ -144,7 +144,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-
+import com.example.classeviva.data.AgendaViewModel
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.NavigationItemIconPosition
@@ -167,10 +167,23 @@ import com.example.classeviva.data.Homework
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.classeviva.data.loaduser
 import com.example.classeviva.ui.homework.HomeworkScreen
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            SchoolApp()
+        }
+    }
+}
+
 
 private data class Tab(
     val route: String,
@@ -247,12 +260,51 @@ fun SchoolApp() {
 }
 
 @Composable
-fun HomeScreen(Account: () -> Unit) {
+fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
     Column() {
         Button(onClick = Account) {
             Text("Go to School")
         }
-        HomeworkScreen()
+        var output by remember { mutableStateOf("") }
+        var StudentId by remember { mutableStateOf("") }
+        val scope = rememberCoroutineScope()
+        Button(
+            onClick = {
+                scope.launch {
+                    StudentId = loaduser().toString()
+                }
+            }
+        ) {
+            Text(StudentId)
+        }
+        Button(
+            onClick = {
+                scope.launch {
+                    output = try {
+                        login("redacted", "redacted").toString()
+                    } catch (e: Exception) {
+                        e.message ?: "Login failed"
+                    }
+                }
+            }
+        ) {
+            Text(output)
+        }
+        Button(
+            onClick = {
+                val id = StudentId
+
+                viewModel.refreshAgenda(
+                    studentId = id,
+                    dateFrom = "20261117",
+                    dateTo = "20261127"
+                )
+            }
+        ) {
+            Text("refresh")
+        }
+
+        HomeworkScreen(viewModel.agenda)
     }
 
 }

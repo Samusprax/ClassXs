@@ -32,12 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.classeviva.api.Agenda
 import com.example.classeviva.data.Homework
 
 // display dei compiti
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeworkCard(task: Homework) {
+fun HomeworkCard(task: Agenda) {
     var menuExpanded by remember { mutableStateOf(false) }
     var showDetails by remember { mutableStateOf(false) }
     Card(
@@ -60,10 +61,10 @@ fun HomeworkCard(task: Homework) {
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(task.notes, style = MaterialTheme.typography.titleMedium)
+                Text(task.notes.toString(), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    task.evtDatetimeEnd,
+                    task.evtDatetimeEnd.toString(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -121,13 +122,13 @@ fun HomeworkCard(task: Homework) {
                     Spacer(Modifier.height(16.dp))
 
                     DetailRow("Event ID", task.evtId.toString())
-                    DetailRow("Event code", task.evtCode)
-                    DetailRow("Start", task.evtDatetimeBegin)
-                    DetailRow("End", task.evtDatetimeEnd)
+                    DetailRow("Event code", task.evtCode.toString())
+                    DetailRow("Start", task.evtDatetimeBegin.toString())
+                    DetailRow("End", task.evtDatetimeEnd.toString())
                     DetailRow("Full day", task.isFullDay.toString())
-                    DetailRow("Notes", task.notes)
-                    DetailRow("Teacher", task.authorName)
-                    DetailRow("Class", task.classDesc)
+                    DetailRow("Notes", task.notes.toString())
+                    DetailRow("Teacher", task.authorName.toString())
+                    DetailRow("Class", task.classDesc.toString())
                     DetailRow("Subject ID", task.subjectId?.toString() ?: "null")
                     DetailRow("Subject", task.subjectDesc ?: "null")
                     DetailRow("Homework ID", task.homeworkId?.toString() ?: "null")

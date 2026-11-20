@@ -134,7 +134,7 @@ interface ClasseVivaApi {
 
     @GET("students/{studentId}/agendav2/all/{dateFrom}/{dateTo}")
     suspend fun agenda(
-        @Path("studentId") studentId: Int,
+        @Path("studentId") studentId: String,
         @Path("dateFrom") dateFrom: String,
         @Path("dateTo") dateTo: String
     ): Response<AgendaResponse>
@@ -161,7 +161,7 @@ suspend fun whoAmI(): WhoAmI {
     return result
 }
 
-suspend fun agenda(studentId: Int, dateFrom: String, dateTo: String): List<Agenda> {
+suspend fun agenda(studentId: String, dateFrom: String, dateTo: String): List<Agenda> {
     val response = classeVivaApi.agenda(studentId, dateFrom, dateTo)
 
     if (!response.isSuccessful) {

@@ -10,6 +10,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
+suspend fun loaduser(): String? {
+    val user = whoAmI()
+    return user.id
+}
+
 class AgendaViewModel : ViewModel() {
 
     var agenda by mutableStateOf<List<Agenda>>(emptyList())
@@ -19,7 +24,7 @@ class AgendaViewModel : ViewModel() {
         private set
 
     fun refreshAgenda(
-        studentId: Int,
+        studentId: String,
         dateFrom: String,
         dateTo: String
     ) {
