@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.example.classeviva.api.Agenda
 import com.example.classeviva.api.AgendaResponse
 import com.example.classeviva.data.homeworkList
+import androidx.compose.foundation.layout.WindowInsets
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +39,8 @@ fun HomeworkScreen(agenda: List<Agenda>) {
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                }
+                },
+                windowInsets = WindowInsets(0.dp)
             )
         }
     ) { innerPadding ->

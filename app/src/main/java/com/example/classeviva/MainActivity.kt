@@ -1,5 +1,7 @@
 package com.example.classeviva
 
+import androidx.compose.foundation.rememberScrollState
+import com.example.classeviva.ui.settings.SettingScreen
 import android.accounts.Account
 import android.annotation.SuppressLint
 import com.example.classeviva.api.*
@@ -133,6 +135,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.School
@@ -150,6 +153,8 @@ import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Text
 
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.getValue
 import kotlinx.serialization.Serializable
 
@@ -173,6 +178,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.classeviva.data.loaduser
 import com.example.classeviva.ui.homework.HomeworkScreen
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -200,6 +207,7 @@ fun SchoolApp() {
         Tab("school", "School", Icons.Default.School),
         Tab("settings", "Settings", Icons.Default.Settings)
     )
+
 
     Scaffold(
         bottomBar = {
@@ -261,52 +269,49 @@ fun SchoolApp() {
 
 @Composable
 fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
-    Column() {
-        Button(onClick = Account) {
-            Text("Go to School")
-        }
+
         var output by remember { mutableStateOf("") }
         var StudentId by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
-        Button(
-            onClick = {
+        var isRefreshing by remember { mutableStateOf(false) }
+        val scrollState = rememberScrollState()
+
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = {
                 scope.launch {
-                    StudentId = loaduser().toString()
-                }
-            }
-        ) {
-            Text(StudentId)
-        }
-        Button(
-            onClick = {
-                scope.launch {
-                    output = try {
-                        login("redacted", "redacted").toString()
+                    isRefreshing = true
+                    try {
+                        login("username", "password").toString()
+
+                        val id = loaduser().toString()
+                        StudentId = id
+
+                        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                        val today = LocalDate.now()
+                        val dateFrom = today.minusDays(14).format(formatter)
+                        val dateTo = today.plusDays(14).format(formatter)
+
+                        viewModel.refreshAgenda(
+                            studentId = id,
+                            dateFrom = dateFrom,
+                            dateTo = dateTo
+                        )
                     } catch (e: Exception) {
-                        e.message ?: "Login failed"
+                    } finally {
+                        isRefreshing = false
                     }
                 }
             }
-        ) {
-            Text(output)
-        }
-        Button(
-            onClick = {
-                val id = StudentId
-
-                viewModel.refreshAgenda(
-                    studentId = id,
-                    dateFrom = "20261117",
-                    dateTo = "20261127"
-                )
-            }
-        ) {
-            Text("refresh")
-        }
-
-        HomeworkScreen(viewModel.agenda)
-    }
-
+        ){Column(modifier=Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(16.dp))
+            {
+            Text(text = "Il mio contenuto")
+                Spacer(modifier = Modifier.height(16.dp))
+                }
+            HomeworkScreen(viewModel.agenda) }
 }
 
 @Composable
@@ -316,7 +321,8 @@ fun SchoolScreen() {
 
 @Composable
 fun SettingsScreen() {
-    Text("Settings screen")
+    SettingScreen()
+    //Text("Settings screen")
 }
 @Composable
 fun AccountScreen() {
@@ -374,7 +380,7 @@ fun TestScreen() {
     }
 }
 
-@Preview(showBackground = true)
+//@Preview(showBackground = true)
 @Composable
 fun HomeworkScreenPreview() {
     ClassevivaTheme {
