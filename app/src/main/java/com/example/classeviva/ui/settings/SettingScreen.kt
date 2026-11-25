@@ -42,32 +42,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-
-/*@Composable
-fun SettingScreen(){
-    Scaffold(
-        topBar = {
-        TopAppBar(
-            title = {
-                Column {
-                    Text("Settings", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                }
-            },
-            windowInsets = WindowInsets(0.dp)
-        )
-    }){innerPadding ->
-        // Usiamo innerPadding per evitare che il contenuto finisca sotto la TopBar
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center // Centra il testo nel mezzo dello schermo
-        ) {
-            Text(text = "al centro")
-        }
-    }}
-*/
-
 @Composable
 fun SettingScreen(
 ) {

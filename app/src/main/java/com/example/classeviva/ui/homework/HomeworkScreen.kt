@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.sp
 import com.example.classeviva.api.Agenda
 import android.R.attr.progress
 import android.R.id.progress
+import androidx.compose.material3.MaterialShapes.Companion.Pill
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.MaterialShapes.Companion.Square
 
 
 @Composable
@@ -32,9 +35,9 @@ fun DayCircleItem(
     Box(
         modifier = Modifier
             .size(54.dp)
-            .clip(CircleShape)
-            .background(Color.Transparent)
-            .border(1.dp, Color.Black.copy(alpha = 1f), CircleShape)
+            .clip(Pill.toShape())
+            .background(Color.LightGray)
+            //.border(1.dp, Color.Black.copy(alpha = 1f), Pill)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -115,11 +118,18 @@ fun HomeworkScreen(agenda: List<Agenda>) {
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("Study space", style = MaterialTheme.typography.titleLarge)
+                    Box(
+                        modifier = Modifier
+                            .width(190.dp)
+                            .height(50.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color.LightGray),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
                         Text(
-                            "Your homework, all in one place",
-                            style = MaterialTheme.typography.bodySmall
+                            text = "Your homework",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(start = 16.dp)
                         )
                     }
                 },
@@ -138,11 +148,20 @@ fun HomeworkScreen(agenda: List<Agenda>) {
             }
 
             item {
-                Text(
-                    text = "Your homework",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.LightGray),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Your homework",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
             }
 
             items(agenda) { task ->
