@@ -271,7 +271,7 @@ fun SchoolApp() {
 fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
 
         var output by remember { mutableStateOf("") }
-        var StudentId by remember { mutableStateOf("") }
+        var studentId by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         var isRefreshing by remember { mutableStateOf(false) }
         val scrollState = rememberScrollState()
@@ -285,12 +285,12 @@ fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
                         login("username", "password").toString()
 
                         val id = loaduser().toString()
-                        StudentId = id
+                        studentId = id
 
                         val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                         val today = LocalDate.now()
-                        val dateFrom = today.minusDays(14).format(formatter)
-                        val dateTo = today.plusDays(14).format(formatter)
+                        val dateFrom = today.minusDays(30).format(formatter)
+                        val dateTo = today.plusDays(30).format(formatter)
 
                         viewModel.refreshAgenda(
                             studentId = id,
@@ -303,15 +303,13 @@ fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
                     }
                 }
             }
-        ){Column(modifier=Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(16.dp))
-            {
-            Text(text = "Il mio contenuto")
-                Spacer(modifier = Modifier.height(16.dp))
-                }
-            HomeworkScreen(viewModel.agenda) }
+        ) {
+        HomeworkScreen(
+            viewModel = viewModel,
+            agenda = viewModel.agenda
+        )
+    }
+
 }
 
 @Composable
@@ -380,7 +378,7 @@ fun TestScreen() {
     }
 }
 
-//@Preview(showBackground = true)
+@Preview(showBackground = true)
 @Composable
 fun HomeworkScreenPreview() {
     ClassevivaTheme {
