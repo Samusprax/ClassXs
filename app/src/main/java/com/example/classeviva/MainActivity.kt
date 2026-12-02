@@ -178,6 +178,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -208,10 +209,24 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SchoolApp() {
     val navController = rememberNavController()
-
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
+        val savedUser = prefs.getString("saved_username", null)
+        val savedPass = prefs.getString("saved_password", null)
+
+        if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
+            try {
+                login(savedUser, savedPass)
+            } catch (e: Exception) {
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -344,8 +359,15 @@ fun SettingsScreen() {
 }
 @Composable
 fun AccountScreen() {
-    var username by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
+    var username by remember {
+        mutableStateOf(prefs.getString("saved_username", "") ?: "")
+    }
+    var password by remember {
+        mutableStateOf(prefs.getString("saved_password", "") ?: "")
+    }
+
     var message by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -384,9 +406,17 @@ fun AccountScreen() {
                     message = null
                     try {
                         login(username, password)
-                        message = "Login successful"
+
+                        prefs.edit().apply {
+                            putString("saved_username", username)
+                            putString("saved_password", password)
+                            putBoolean("is_logged", true)
+                            apply()
+                        }
+
+                        message = "Login riuscito"
                     } catch (e: Exception) {
-                        message = "Login failed. Check your details and try again."
+                        message = "Login fallito. Riprova."
                     } finally {
                         isLoading = false
                     }
@@ -394,14 +424,12 @@ fun AccountScreen() {
             },
             enabled = username.isNotBlank() && password.isNotBlank() && !isLoading
         ) {
-            Text(if (isLoading) "Signing in…" else "Sign in")
+            Text("Accedi")
         }
 
         message?.let { Text(it) }
     }
 }
-
-
 
 
 
