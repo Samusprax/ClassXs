@@ -183,6 +183,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.wear.compose.foundation.lazy.verticalNegativePadding
 import com.example.classeviva.data.loaduser
 import com.example.classeviva.ui.homework.HomeworkScreen
 import com.example.classeviva.ui.navigation.AppBottomBar
@@ -352,6 +353,8 @@ fun AccountScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .verticalNegativePadding(-50.dp)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -397,7 +400,6 @@ fun AccountScreen() {
         message?.let { Text(it) }
     }
 }
-
 
 
 
