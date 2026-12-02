@@ -270,10 +270,10 @@ fun SchoolApp() {
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.padding(top = contentPadding.calculateTopPadding())
+            modifier = Modifier.fillMaxSize()
         ) {
             composable("home") {
-                HomeScreen()
+                HomeScreen(contentPadding = contentPadding)
             }
             composable("school") {
                 SchoolScreen()
@@ -289,7 +289,7 @@ fun SchoolApp() {
 }
 
 @Composable
-fun HomeScreen(viewModel: AgendaViewModel = viewModel()) {
+fun HomeScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel = viewModel()) {
 
         var studentId by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
@@ -297,6 +297,7 @@ fun HomeScreen(viewModel: AgendaViewModel = viewModel()) {
 
         PullToRefreshBox(
             isRefreshing = isRefreshing,
+            modifier = Modifier.fillMaxSize(),
             onRefresh = {
                 scope.launch {
                     isRefreshing = true
@@ -324,7 +325,8 @@ fun HomeScreen(viewModel: AgendaViewModel = viewModel()) {
         ) {
         HomeworkScreen(
             viewModel = viewModel,
-            agenda = viewModel.agenda
+            agenda = viewModel.agenda,
+            contentPadding = contentPadding
         )
     }
 

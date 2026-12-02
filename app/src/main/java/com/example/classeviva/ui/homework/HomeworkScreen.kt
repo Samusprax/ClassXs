@@ -30,125 +30,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.example.classeviva.ui.theme.*
+import androidx.compose.ui.platform.LocalLocale
 
-@Composable
-fun LoginButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    text: String = "Accedi",
-    isLoading: Boolean = false,
-    enabled: Boolean = true
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled && !isLoading,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(50.dp)
-    ) {
-        if (isLoading) {
-            CircularWavyProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.primary,
-            )
-        } else {
-            Text(text = text)
-        }
-    }
-}
-
-
-@Composable
-fun DayCircleItem(
-    day: DayItem,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val containerColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        label = "dayContainerColor",
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
-        label = "dayContentColor",
-    )
-
-    Surface(
-        modifier = modifier
-            .size(56.dp)
-            .selectable(
-                selected = isSelected,
-                role = Role.RadioButton,
-                onClick = onClick,
-            ),
-        shape = CircleShape,
-        color = containerColor,
-        contentColor = contentColor,
-        border = if (isSelected) {
-            null
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        },
-        tonalElevation = if (isSelected) 2.dp else 0.dp,
-    ) {
-        Column(
-            modifier = Modifier.padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = day.dayLetter,
-                style = MaterialTheme.typography.labelSmall,
-            )
-            Text(
-                text = day.dayNumber,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
-    }
-}
-
-data class DayItem(
-    val id: Int,
-    val dayLetter: String,
-    val dayNumber: String
-)
-
-@Composable
-fun ClasseVivaCalendarStrip(
-    days: List<DayItem>,
-    initialSelectedId: Int = 24
-) {
-    var selectedDayId by remember { mutableIntStateOf(initialSelectedId) }
-
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items(
-            items = days,
-            key = { it.id }
-        ) { day ->
-            DayCircleItem(
-                day = day,
-                isSelected = day.id == selectedDayId,
-                onClick = { selectedDayId = day.id }
-            )
-        }
-    }
-}
 
 @Composable
 fun Bar(
@@ -186,7 +69,7 @@ fun Bar(
     ) {
         Text(
             text = selectedDate.format(
-                DateTimeFormatter.ofPattern("MMMM", Locale.getDefault())
+                DateTimeFormatter.ofPattern("MMMM", LocalLocale.current.platformLocale)
             ).replaceFirstChar { it.uppercase() },
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
@@ -257,7 +140,8 @@ fun Bar(
 @Composable
 fun HomeworkScreen(
     viewModel: AgendaViewModel,
-    agenda: List<Agenda>
+    agenda: List<Agenda>,
+    contentPadding: PaddingValues
 ) {
     var selectedDate by remember {
         mutableStateOf(LocalDate.now().plusDays(1))
@@ -288,6 +172,10 @@ fun HomeworkScreen(
                     }
                 )
             },
+        contentPadding = PaddingValues(
+            top = contentPadding.calculateTopPadding(),
+            bottom = contentPadding.calculateBottomPadding()
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -320,6 +208,6 @@ fun HomeworkScreen(
             }
         }
 
-        item { Spacer(Modifier.height(12.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }

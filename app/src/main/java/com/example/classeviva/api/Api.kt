@@ -127,6 +127,20 @@ data class Grade(
     val noAverage: Boolean? = null
 )
 
+data class HomeworkResponse(
+    val items: List<HomeworkItem> = emptyList()
+)
+
+data class HomeworkItem(
+    val evtId: Int? = null,
+    val evtCode: String? = null,
+    val homeworkDesc: String? = null,
+    val teacherName: String? = null,
+    val assignmentDate: String? = null,
+    val expiryDate: String? = null,
+    val subjectId: Int? = null,
+    val subjectDesc: String? = null
+)
 // interfaccie
 
 interface ClasseVivaApi {
@@ -144,6 +158,11 @@ interface ClasseVivaApi {
     suspend fun grades(
         @Path("studentId") studentId: Int
     ): Response<GradeResponse>
+
+    @GET("students/{studentId}/homeworks/index")
+    suspend fun homeworks(
+        @Path("studentId") studentId: String
+    ): Response<HomeworkResponse>
 }
 
 
@@ -162,18 +181,43 @@ suspend fun whoAmI(): WhoAmI {
     return result
 }
 
-suspend fun agenda(studentId: String, dateFrom: String, dateTo: String): List<Agenda> {
-    val response = classeVivaApi.agenda(studentId, dateFrom, dateTo)
+suspend fun agenda(
+    studentId: String,
+    dateFrom: String,
+    dateTo: String
+): List<Agenda> {
+    val agendaResponse = classeVivaApi.agenda(studentId, dateFrom, dateTo)
 
-    if (!response.isSuccessful) {
-        throw Exception("Agenda request failed: HTTP ${response.code()}")
+    if (!agendaResponse.isSuccessful) {
+        throw Exception("Agenda request failed: HTTP ${agendaResponse.code()}")
     }
 
-    val result = response.body()
+    val homeworkResponse = classeVivaApi.homeworks(studentId)
+
+    if (!homeworkResponse.isSuccessful) {
+        throw Exception("Homeworks request failed: HTTP ${homeworkResponse.code()}")
+    }
+
+    val agendaEvents = agendaResponse.body()?.agenda
         ?: throw Exception("Agenda request returned an empty response")
 
-    return result.agenda
+    val homeworkEvents = homeworkResponse.body()?.items.orEmpty().map { homework ->
+        Agenda(
+            evtId = homework.evtId,
+            evtCode = homework.evtCode,
+            evtDatetimeBegin = homework.expiryDate,
+            notes = homework.homeworkDesc,
+            authorName = homework.teacherName,
+            subjectId = homework.subjectId,
+            subjectDesc = homework.subjectDesc
+        )
+    }
+
+    // Avoid duplicate entries if the same event appears in both responses.
+    return (agendaEvents + homeworkEvents)
+        .distinctBy { it.evtId }
 }
+
 
 suspend fun grades(studentId: Int): List<Grade> {
     val response = classeVivaApi.grades(studentId)

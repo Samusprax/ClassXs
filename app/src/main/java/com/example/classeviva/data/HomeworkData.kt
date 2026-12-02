@@ -44,12 +44,11 @@ class AgendaViewModel : ViewModel() {
 
     fun eventsForDay(date: LocalDate): List<Agenda> {
         return agenda.filter { event ->
-            val eventDate = event.evtDatetimeBegin
-                ?.let { timestamp ->
-                    runCatching {
-                        OffsetDateTime.parse(timestamp).toLocalDate()
-                    }.getOrNull()
-                }
+            val eventDate = event.evtDatetimeBegin?.let { value ->
+                runCatching { LocalDate.parse(value) }
+                    .recoverCatching { OffsetDateTime.parse(value).toLocalDate() }
+                    .getOrNull()
+            }
 
             eventDate == date
         }
