@@ -1,77 +1,63 @@
 package com.example.classeviva.ui.homework
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.example.classeviva.api.Agenda
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.example.classeviva.api.Agenda
+import com.example.classeviva.data.AgendaViewModel
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.platform.LocalLocale
-import com.example.classeviva.data.AgendaViewModel
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
+import com.example.classeviva.ui.theme.*
+
+@Composable
+fun LoginButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    text: String = "Accedi",
+    isLoading: Boolean = false,
+    enabled: Boolean = true
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !isLoading,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(50.dp)
+    ) {
+        if (isLoading) {
+            CircularWavyProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                color = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            Text(text = text)
+        }
+    }
+}
 
 
-
-
-
-//@Composable
-////box
-//fun DayCircleItem(
-//    day: DayItem,
-//    isSelected: Boolean,
-//    onClick: () -> Unit
-//) {
-//    Box(
-//        modifier = Modifier
-//            .size(54.dp)
-//            .clip(CircleShape)
-//            //.background(Color.Transparent)
-//            .border(1.dp, Color.Black.copy(alpha = 1f), CircleShape)
-//            .clickable { onClick() },
-//        contentAlignment = Alignment.Center
-//    ) {
-//        Column(
-//            horizontalAlignment = Alignment.CenterHorizontally,
-//            verticalArrangement = Arrangement.Center
-//        ) {
-//            Text(
-//                text = day.dayLetter,
-//                fontSize = 11.sp,
-//                fontWeight = FontWeight.Bold,
-//                lineHeight = 12.sp
-//            )
-//            Spacer(modifier = Modifier.height(2.dp))
-//            Text(
-//                text = day.dayNumber,
-//                fontSize = 18.sp,
-//                fontWeight = FontWeight.Bold,
-//                lineHeight = 20.sp
-//            )
-//        }
-//    }
-//}
 @Composable
 fun DayCircleItem(
     day: DayItem,
@@ -131,16 +117,12 @@ fun DayCircleItem(
     }
 }
 
-
 data class DayItem(
     val id: Int,
     val dayLetter: String,
     val dayNumber: String
 )
 
-
-
-//disposizione giorni, scorrimento e remember giorno selezionato
 @Composable
 fun ClasseVivaCalendarStrip(
     days: List<DayItem>,
@@ -167,6 +149,7 @@ fun ClasseVivaCalendarStrip(
         }
     }
 }
+
 @Composable
 fun Bar(
     selectedDate: LocalDate,
@@ -181,6 +164,7 @@ fun Bar(
         initialPage = dates.indexOf(selectedDate).coerceAtLeast(0),
         pageCount = { dates.size }
     )
+
     LaunchedEffect(selectedDate) {
         val page = dates.indexOf(selectedDate)
         if (page >= 0 && page != pagerState.currentPage) {
@@ -188,26 +172,25 @@ fun Bar(
         }
     }
 
-
     LaunchedEffect(pagerState.currentPage) {
         onDateSelected(dates[pagerState.currentPage])
     }
 
     val weekdayFormat = remember { DateTimeFormatter.ofPattern("EEE", Locale.getDefault()) }
     val scope = rememberCoroutineScope()
+
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-
     ) {
         Text(
             text = selectedDate.format(
-                DateTimeFormatter.ofPattern("MMMM", LocalLocale.current.platformLocale)
+                DateTimeFormatter.ofPattern("MMMM", Locale.getDefault())
             ).replaceFirstChar { it.uppercase() },
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
-                .padding(start = 24.dp)
+                .padding(start = 24.dp, bottom = 8.dp)
         )
         HorizontalPager(
             state = pagerState,
@@ -268,8 +251,6 @@ fun Bar(
                 }
             }
         }
-
-        // Render homework for selectedDate here.
     }
 }
 
@@ -283,7 +264,6 @@ fun HomeworkScreen(
     }
 
     val dayAgenda = viewModel.eventsForDay(selectedDate)
-
     var dragAmount by remember { mutableFloatStateOf(0f) }
 
     LazyColumn(

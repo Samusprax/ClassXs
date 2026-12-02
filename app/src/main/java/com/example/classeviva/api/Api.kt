@@ -109,6 +109,7 @@ data class Agenda(
     val homeworkId: Int? = null
 )
 
+
 data class GradeResponse(
     val grade: List<Grade> = emptyList()
 )

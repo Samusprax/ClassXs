@@ -142,7 +142,7 @@ fun AppBottomBar(
                         iconPosition = NavigationItemIconPosition.Start,
                         colors = ShortNavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                            selectedTextColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onPrimary,
                             selectedIndicatorColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             unselectedTextColor = Color.Transparent
