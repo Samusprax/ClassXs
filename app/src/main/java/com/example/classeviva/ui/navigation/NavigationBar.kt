@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 
-// Modello dati per le voci della barra (puoi posizionarlo fuori o dentro il file)
 data class ScreenItem(
     val route: String,
     val title: String,
@@ -27,7 +26,6 @@ data class ScreenItem(
     val unselectedIcon: ImageVector
 )
 
-// La lista degli item corrispondente alle tue tab (Home, School, Settings)
 val navItems = listOf(
     ScreenItem(
         route = "home",
@@ -48,6 +46,7 @@ val navItems = listOf(
         unselectedIcon = Icons.Outlined.Settings
     )
 )
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppBottomBar(

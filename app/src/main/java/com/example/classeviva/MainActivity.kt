@@ -7,6 +7,7 @@ import android.annotation.SuppressLint
 import com.example.classeviva.api.*
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -127,6 +128,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -173,6 +175,10 @@ import com.example.classeviva.data.Homework
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -180,6 +186,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.classeviva.data.loaduser
 import com.example.classeviva.ui.homework.HomeworkScreen
 import com.example.classeviva.ui.navigation.AppBottomBar
+import com.example.classeviva.ui.navigation.TopBar
 import com.example.classeviva.ui.navigation.navItems
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -197,28 +204,66 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-private data class Tab(
-    val route: String,
-    val label: String,
-    val icon: ImageVector
-)
 @Composable
 fun SchoolApp() {
     val navController = rememberNavController()
 
-    // Recupera l'entry corrente e la rotta attiva
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TopBar(
+                currentRoute = currentRoute,
+                scrollBehavior = scrollBehavior,
+                onBack = { navController.popBackStack() },
+                actions = {
+                    Box(contentAlignment = Alignment.CenterEnd) {
+
+                        AnimatedContent(
+                            targetState = when {
+
+                                currentRoute=="home" || currentRoute=="settings"||currentRoute=="school" -> "user"
+                                else -> "none"
+                            },
+                            transitionSpec = {
+                                (fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                                        scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)) +
+                                        slideInHorizontally(initialOffsetX = { it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
+                                    .togetherWith(
+                                        fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                                                scaleOut(targetScale = 0.92f) +
+                                                slideOutHorizontally(targetOffsetX = { it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow))
+                                    )
+                            },
+                            label = "RightActionsContent"
+                        ) { state ->
+                            when (state) {
+                                "user" -> {
+                                    IconButton(
+                                        onClick = { navController.navigate("account") },
+                                        modifier = Modifier.padding(end = 12.dp).size(48.dp).clip(CircleShape)
+                                    ) { Icon(
+                                                imageVector = Icons.Outlined.AccountCircle,
+                                                contentDescription = "User Profile",
+                                                modifier = Modifier.size(24.dp)
+                                            )
+
+                                    }
+                                }
+                            }
+                        }    }        }
+            )
+        },
         bottomBar = {
             AppBottomBar(
-                showBottomBar = true, // Metti a false se vuoi nasconderla condizionatamente
+                showBottomBar = currentRoute!="account",
                 navController = navController,
                 navBackStackEntry = navBackStackEntry,
                 activeTabRoute = currentRoute,
-                navItems = navItems // Assicurati di importare o definire navItems nel file principale
+                navItems = navItems
             )
         }
     ) { contentPadding ->
@@ -228,9 +273,7 @@ fun SchoolApp() {
             modifier = Modifier.padding(top = contentPadding.calculateTopPadding())
         ) {
             composable("home") {
-                HomeScreen(
-                    Account = { navController.navigate("account") }
-                )
+                HomeScreen()
             }
             composable("school") {
                 SchoolScreen()
@@ -244,83 +287,13 @@ fun SchoolApp() {
         }
     }
 }
-//@Composable
-//fun SchoolApp() {
-//    val navController = rememberNavController()
-//
-//    val tabs = listOf(
-//        Tab("home", "Home", Icons.Default.Home),
-//        Tab("school", "School", Icons.Default.School),
-//        Tab("settings", "Settings", Icons.Default.Settings)
-//    )
-//
-//
-//    Scaffold(
-//        bottomBar = {
-//            val backStackEntry by navController.currentBackStackEntryAsState()
-//            val currentRoute = backStackEntry?.destination?.route
-//
-//            NavigationBar(
-//                modifier = Modifier
-//                    .padding(horizontal = 24.dp, vertical = 12.dp)
-//                    .clip(RoundedCornerShape(28.dp)),
-//                containerColor = MaterialTheme.colorScheme.surfaceContainer
-//            ) {
-//                tabs.forEach { tab ->
-//                    NavigationBarItem(
-//                        selected = currentRoute == tab.route,
-//                        onClick = {
-//                            navController.navigate(tab.route) {
-//                                popUpTo(navController.graph.findStartDestination().id) {
-//                                    saveState = true
-//                                }
-//                                launchSingleTop = true
-//                                restoreState = true
-//                            }
-//                        },
-//                        icon = {
-//                            Icon(
-//                                imageVector = tab.icon,
-//                                contentDescription = tab.label
-//                            )
-//                        },
-//                        label = { Text(tab.label) }
-//                    )
-//                }
-//            }
-//        }
-//    ) { contentPadding ->
-//        NavHost(
-//            navController = navController,
-//            startDestination = "home",
-//            modifier = Modifier.padding(top=contentPadding.calculateTopPadding())
-//        ) {
-//            composable("home") {
-//                HomeScreen(
-//                    Account = { navController.navigate("account") }
-//                )
-//            }
-//            composable("school") {
-//                SchoolScreen()
-//            }
-//            composable("settings") {
-//                SettingsScreen()
-//            }
-//            composable("account") {
-//                AccountScreen()
-//            }
-//        }
-//    }
-//}
 
 @Composable
-fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
+fun HomeScreen(viewModel: AgendaViewModel = viewModel()) {
 
-        var output by remember { mutableStateOf("") }
         var studentId by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         var isRefreshing by remember { mutableStateOf(false) }
-        val scrollState = rememberScrollState()
 
         PullToRefreshBox(
             isRefreshing = isRefreshing,
@@ -328,7 +301,6 @@ fun HomeScreen(Account: () -> Unit,viewModel: AgendaViewModel = viewModel()) {
                 scope.launch {
                     isRefreshing = true
                     try {
-                        login("S13082477W", "Classequinta1.").toString()
 
                         val id = loaduser().toString()
                         studentId = id
@@ -366,12 +338,64 @@ fun SchoolScreen() {
 @Composable
 fun SettingsScreen() {
     SettingScreen()
-    //Text("Settings screen")
 }
 @Composable
 fun AccountScreen() {
-    Text("hello")
+    var username by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Account", style = MaterialTheme.typography.headlineSmall)
+
+        OutlinedTextField(
+            value = username,
+            onValueChange = { username = it },
+            label = { Text("Username") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Password") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick = {
+                scope.launch {
+                    isLoading = true
+                    message = null
+                    try {
+                        login(username, password)
+                        message = "Login successful"
+                    } catch (e: Exception) {
+                        message = "Login failed. Check your details and try again."
+                    } finally {
+                        isLoading = false
+                    }
+                }
+            },
+            enabled = username.isNotBlank() && password.isNotBlank() && !isLoading
+        ) {
+            Text(if (isLoading) "Signing in…" else "Sign in")
+        }
+
+        message?.let { Text(it) }
+    }
 }
+
 
 
 
