@@ -18,6 +18,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -58,7 +61,7 @@ import com.samusprax.classeviva.api.whoAmI
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
-import com.samusprax.classeviva.ui.settings.SettingScreen
+import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
 import com.samusprax.classeviva.ui.home.*
 import kotlinx.coroutines.launch
@@ -79,11 +82,24 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SchoolApp() {
     val navController = rememberNavController()
-
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
+        val savedUser = prefs.getString("saved_username", null)
+        val savedPass = prefs.getString("saved_password", null)
+
+        if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
+            try {
+                login(savedUser, savedPass)
+            } catch (e: Exception) {
+            }
+        }
+    }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -151,10 +167,10 @@ fun SchoolApp() {
                 SchoolScreen()
             }
             composable("settings") {
-                SettingsScreen()
+                SettingsScreen(contentPadding = contentPadding)
             }
             composable("account") {
-                AccountScreen()
+                AccountScreen(contentPadding = contentPadding)
             }
         }
     }
@@ -167,13 +183,11 @@ fun SchoolScreen() {
 }
 
 @Composable
-fun SettingsScreen() {
-    SettingScreen()
-}
-@Composable
-fun AccountScreen() {
-    var username by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+fun AccountScreen(contentPadding: PaddingValues,) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
+    var username by remember { mutableStateOf(prefs.getString("saved_username", "") ?: "") }
+    var password by remember { mutableStateOf(prefs.getString("saved_password", "") ?: "") }
     var message by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -181,11 +195,10 @@ fun AccountScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(24.dp)
+            .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Account", style = MaterialTheme.typography.headlineSmall)
-
         OutlinedTextField(
             value = username,
             onValueChange = { username = it },
@@ -211,6 +224,13 @@ fun AccountScreen() {
                     try {
                         login(username, password)
                         message = "Login successful"
+
+                        prefs.edit().apply {
+                            putString("saved_username", username)
+                            putString("saved_password", password)
+                            putBoolean("is_logged", true)
+                            apply()
+                        }
                     } catch (e: Exception) {
                         message = "Login failed. Check your details and try again."
                     } finally {

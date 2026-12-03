@@ -41,33 +41,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun SettingScreen(
-) {
+fun SettingsScreen(contentPadding: PaddingValues) {
     var isDarkModeEnabled by remember { mutableStateOf(false) }
     var isNotificationsEnabled by remember { mutableStateOf(true) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Impostazioni",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0.dp)
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
+    LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(contentPadding)
                 .background(MaterialTheme.colorScheme.background),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -129,7 +110,7 @@ fun SettingScreen(
             }
         }
     }
-}
+
 
 @Composable
 fun SettingSwitchItem(
