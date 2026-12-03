@@ -187,7 +187,9 @@ fun HomeScreen(
                         dateFrom = today.minusDays(30).format(formatter),
                         dateTo = today.plusDays(30).format(formatter)
                     )
-                }  finally {
+                } catch (e: Exception){
+
+                }finally {
                     delay(400.milliseconds)
                     isRefreshing = false
                 }
