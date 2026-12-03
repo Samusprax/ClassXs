@@ -1,4 +1,4 @@
-package com.example.classeviva
+package com.samusprax.classeviva
 
 import org.junit.Test
 

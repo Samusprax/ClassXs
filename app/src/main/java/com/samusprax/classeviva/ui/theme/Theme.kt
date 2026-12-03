@@ -1,4 +1,4 @@
-package com.example.classeviva.ui.theme
+package com.samusprax.classeviva.ui.theme
 
 import android.app.Activity
 import android.os.Build

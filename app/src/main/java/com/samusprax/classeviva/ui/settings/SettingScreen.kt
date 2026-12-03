@@ -1,4 +1,4 @@
-package com.example.classeviva.ui.settings
+package com.samusprax.classeviva.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,9 +19,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.classeviva.api.Agenda
-import com.example.classeviva.api.AgendaResponse
-import com.example.classeviva.data.homeworkList
+import com.samusprax.classeviva.api.Agenda
+import com.samusprax.classeviva.api.AgendaResponse
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Box
@@ -36,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.example.classeviva.HomeScreen
 import android.R.attr.subtitle
 import androidx.compose.foundation.layout.aspectRatio
 import java.time.LocalDate

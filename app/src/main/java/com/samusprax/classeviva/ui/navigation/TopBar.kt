@@ -1,4 +1,4 @@
-package com.example.classeviva.ui.navigation
+package com.samusprax.classeviva.ui.navigation
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility

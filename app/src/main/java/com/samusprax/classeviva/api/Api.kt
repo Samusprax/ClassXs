@@ -1,6 +1,5 @@
-package com.example.classeviva.api
+package com.samusprax.classeviva.api
 
-import com.google.gson.JsonElement
 import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit

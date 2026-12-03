@@ -1,4 +1,4 @@
-package com.example.classeviva.api
+package com.samusprax.classeviva.api
 
 import com.google.gson.JsonElement
 import retrofit2.Response

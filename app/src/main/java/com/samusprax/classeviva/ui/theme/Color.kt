@@ -1,4 +1,4 @@
-package com.example.classeviva.ui.theme
+package com.samusprax.classeviva.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
