@@ -39,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.samusprax.classeviva.data.AgendaViewModel
@@ -49,6 +51,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
+import com.samusprax.classeviva.R
 
 
 @Composable
@@ -77,7 +80,14 @@ fun Bar(
         onDateSelected(dates[pagerState.currentPage])
     }
 
-    val weekdayFormat = remember { DateTimeFormatter.ofPattern("EEE", Locale.getDefault()) }
+    val configuration = LocalConfiguration.current
+    val locale = remember(configuration) {
+        configuration.locales[0] ?: Locale.getDefault()
+    }
+    val weekdayFormat = remember(locale) {
+        DateTimeFormatter.ofPattern("EEE", locale)
+    }
+
     val scope = rememberCoroutineScope()
 
     Column(
@@ -85,14 +95,6 @@ fun Bar(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
     ) {
-//        Text(
-//            text = selectedDate.format(
-//                DateTimeFormatter.ofPattern("MMMM", LocalLocale.current.platformLocale)
-//            ).replaceFirstChar { it.uppercase() },
-//            style = MaterialTheme.typography.titleMedium,
-//            modifier = Modifier
-//                .padding(start = 24.dp, bottom = 8.dp)
-//        )
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
@@ -247,7 +249,7 @@ fun HomeScreen(
             if (dayAgenda.isEmpty()) {
                 item {
                     Text(
-                        text = "No homework for this day",
+                        text = stringResource(R.string.no_homework_for_this_day),
                         modifier = Modifier.padding(horizontal = 20.dp)
                     )
                 }
@@ -263,78 +265,3 @@ fun HomeScreen(
         }
     }
 }
-
-//@Composable
-//fun HomeworkScreen(
-//    viewModel: AgendaViewModel,
-//    agenda: List<Agenda>,
-//    contentPadding: PaddingValues
-//) {
-//    var selectedDate by remember {
-//        mutableStateOf(LocalDate.now().plusDays(1))
-//    }
-//
-//    val dayAgenda = viewModel.eventsForDay(selectedDate)
-//    var dragAmount by remember { mutableFloatStateOf(0f) }
-//
-//    LazyColumn(
-//        modifier = Modifier
-//            .fillMaxSize()
-//            .pointerInput(selectedDate) {
-//                detectHorizontalDragGestures(
-//                    onHorizontalDrag = { _, amount ->
-//                        dragAmount += amount
-//                    },
-//                    onDragEnd = {
-//                        when {
-//                            dragAmount < -60f ->
-//                                selectedDate = selectedDate.plusDays(1)
-//                            dragAmount > 60f ->
-//                                selectedDate = selectedDate.minusDays(1)
-//                        }
-//                        dragAmount = 0f
-//                    },
-//                    onDragCancel = {
-//                        dragAmount = 0f
-//                    }
-//                )
-//            },
-//        contentPadding = PaddingValues(
-//            top = contentPadding.calculateTopPadding(),
-//            bottom = contentPadding.calculateBottomPadding()
-//        ),
-//        verticalArrangement = Arrangement.spacedBy(16.dp)
-//    ) {
-//        item {
-//            Bar(
-//                selectedDate = selectedDate,
-//                onDateSelected = { selectedDate = it }
-//            )
-//        }
-//
-//        item {
-//            Text(
-//                text = "Your homework",
-//                style = MaterialTheme.typography.titleLarge,
-//                modifier = Modifier.padding(horizontal = 20.dp)
-//            )
-//        }
-//
-//        if (dayAgenda.isEmpty()) {
-//            item {
-//                Text(
-//                    text = "No homework for this day",
-//                    modifier = Modifier.padding(horizontal = 20.dp)
-//                )
-//            }
-//        } else {
-//            items(dayAgenda) { task ->
-//                Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-//                    HomeworkCard(task = task)
-//                }
-//            }
-//        }
-//
-//        item { Spacer(Modifier.height(10.dp)) }
-//    }
-//}

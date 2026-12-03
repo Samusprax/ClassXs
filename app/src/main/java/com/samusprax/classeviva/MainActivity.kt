@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -66,8 +67,10 @@ import com.samusprax.classeviva.ui.theme.ClassevivaTheme
 import com.samusprax.classeviva.ui.home.*
 import kotlinx.coroutines.launch
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.ui.res.stringResource
+import androidx.appcompat.app.AppCompatActivity
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -218,6 +221,9 @@ fun AccountScreen(contentPadding: PaddingValues,) {
             modifier = Modifier.fillMaxWidth()
         )
 
+        val loginSuccessful = stringResource(R.string.login_successful)
+        val loginFailed = stringResource(R.string.login_failed)
+
         Button(
             onClick = {
                 scope.launch {
@@ -225,27 +231,31 @@ fun AccountScreen(contentPadding: PaddingValues,) {
                     message = null
                     try {
                         login(username, password)
-                        message = "Login successful"
+                        message = loginSuccessful
 
-                        prefs.edit().apply {
-                            putString("saved_username", username)
-                            putString("saved_password", password)
-                            putBoolean("is_logged", true)
-                            apply()
-                        }
+                        prefs.edit()
+                            .putString("saved_username", username)
+                            .putString("saved_password", password)
+                            .putBoolean("is_logged", true)
+                            .apply()
                     } catch (e: Exception) {
-                        message = "Login failed. Check your details and try again."
+                        message = loginFailed
                     } finally {
                         isLoading = false
                     }
                 }
             },
-            enabled = username.isNotBlank() && password.isNotBlank() && !isLoading
+            enabled = username.isNotBlank() &&
+                    password.isNotBlank() &&
+                    !isLoading
         ) {
-            Text(if (isLoading) "Signing in…" else "Sign in")
+            Text(
+                if (isLoading) stringResource(R.string.signing_in)
+                else stringResource(R.string.sign_in)
+            )
         }
 
-        message?.let { Text(it) }
+
     }
 }
 

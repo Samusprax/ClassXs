@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Classeviva</string>
+    <string name="login_successful">Accesso effettuato</string>
+    <string name="login_failed">Accesso non riuscito</string>
+    <string name="signing_in">Accesso in corso…</string>
+    <string name="sign_in">Accedi</string>
+    <string name="no_homework_for_this_day">Nessun compito per questo giorno</string>
+    <string name="homework">Compiti</string>
+    <string name="no_notes">Nessuna nota</string>
+    <string name="homework_details">Dettagli dei compiti</string>
+    <string name="event_id">ID evento</string>
+    <string name="event_code">Codice evento</string>
+    <string name="start">Inizio</string>
+    <string name="end">Fine</string>
+    <string name="full_day">Tutto il giorno</string>
+    <string name="notes">Note</string>
+    <string name="teacher">Insegnante</string>
+    <string name="class_label">Classe</string>
+    <string name="subject_id">ID materia</string>
+    <string name="subject">Materia</string>
+    <string name="homework_id">ID compito</string>
+    <string name="close">Chiudi</string>
+    <string name="home">Home</string>
+    <string name="school">Scuola</string>
+    <string name="settings">Impostazioni</string>
+    <string name="user">Utente</string>
+</resources>

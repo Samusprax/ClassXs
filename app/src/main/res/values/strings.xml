@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">Classeviva</string>
+    <string name="login_successful">Login successful</string>
+    <string name="login_failed">Login failed</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="sign_in">Sign in</string>
+    <string name="no_homework_for_this_day">No homework for this day</string>
+    <string name="homework">Homework</string>
+    <string name="no_notes">No notes</string>
+    <string name="homework_details">Homework details</string>
+    <string name="event_id">Event ID</string>
+    <string name="event_code">Event code</string>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="full_day">Full day</string>
+    <string name="notes">Notes</string>
+    <string name="teacher">Teacher</string>
+    <string name="class_label">Class</string>
+    <string name="subject_id">Subject ID</string>
+    <string name="subject">Subject</string>
+    <string name="homework_id">Homework ID</string>
+    <string name="close">Close</string>
+    <string name="home">Home</string>
+    <string name="school">School</string>
+    <string name="settings">Settings</string>
+    <string name="user">User</string>
 </resources>

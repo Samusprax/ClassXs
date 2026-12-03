@@ -39,12 +39,16 @@ import android.R.attr.subtitle
 import androidx.compose.foundation.layout.aspectRatio
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.core.os.LocaleListCompat
 
 @Composable
 fun SettingsScreen(contentPadding: PaddingValues) {
     var isDarkModeEnabled by remember { mutableStateOf(false) }
     var isNotificationsEnabled by remember { mutableStateOf(true) }
-
+    var expanded by remember { mutableStateOf(false) }
     LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -108,8 +112,51 @@ fun SettingsScreen(contentPadding: PaddingValues) {
                     onClick = {}
                 )
             }
+        item {
+            Column {
+                Button(onClick = { expanded = true }) {
+                    Text("Language")
+                }
+
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("English") },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.forLanguageTags("en")
+                            )
+                        }
+                    )
+
+                    DropdownMenuItem(
+                        text = { Text("Italiano") },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.forLanguageTags("it")
+                            )
+                        }
+                    )
+
+                    DropdownMenuItem(
+                        text = { Text("Use device language") },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.getEmptyLocaleList()
+                            )
+                        }
+                    )
+                }
+            }
         }
+
     }
+}
 
 
 @Composable

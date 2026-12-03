@@ -14,14 +14,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.samusprax.classeviva.R
 
 data class ScreenItem(
     val route: String,
-    val title: String,
+    val title: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
@@ -29,19 +31,19 @@ data class ScreenItem(
 val navItems = listOf(
     ScreenItem(
         route = "home",
-        title = "Home",
+        title = R.string.home,
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
     ),
     ScreenItem(
         route = "school",
-        title = "School",
+        title = R.string.school,
         selectedIcon = Icons.Filled.School,
         unselectedIcon = Icons.Outlined.School
     ),
     ScreenItem(
         route = "settings",
-        title = "Settings",
+        title = R.string.settings,
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings
     )
@@ -110,7 +112,7 @@ fun AppBottomBar(
                             ) {
                                 Icon(
                                     imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
-                                    contentDescription = screen.title,
+                                    contentDescription = stringResource(screen.title),
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -131,7 +133,7 @@ fun AppBottomBar(
                                 )
                             ) {
                                 Text(
-                                    text = screen.title,
+                                    text = stringResource(screen.title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
                                     maxLines = 1,

@@ -72,6 +72,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.samusprax.classeviva.R
 
 private class SmoothedHeaderValues(
     val alpha: androidx.compose.runtime.State<Float>,
@@ -99,7 +101,7 @@ fun TopBar(
     currentRoute: String?,
     scrollBehavior: TopAppBarScrollBehavior,
     isNavRailVisible: Boolean = false,
-    userName: String = "User",
+    userName: String = stringResource(R.string.user),
     categoryName: String? = null,
     pausePointTypeName: String? = null,
     onBack: () -> Unit,
@@ -175,8 +177,8 @@ fun TopBar(
 
             val title = when {
                 isHome -> "home_header"
-                currentRoute == "settings" -> "Settings"
-                currentRoute == "school" -> "School"
+                currentRoute == "settings" -> stringResource(R.string.settings)
+                currentRoute == "school" -> stringResource(R.string.school)
                 currentRoute == "account" -> "Account"
                 else -> ""
             }

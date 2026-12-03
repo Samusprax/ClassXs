@@ -41,125 +41,9 @@ import com.samusprax.classeviva.api.Agenda
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.stringResource
+import com.samusprax.classeviva.R
 
-
-// display dei compiti
-//@OptIn(ExperimentalMaterial3Api::class)
-//@Composable
-//fun HomeworkCard(task: Agenda) {
-//    var menuExpanded by remember { mutableStateOf(false) }
-//    var showDetails by remember { mutableStateOf(false) }
-//    Card(
-//        modifier = Modifier.fillMaxWidth(),
-//        shape = RoundedCornerShape(24.dp),
-//        colors = CardDefaults.cardColors(
-//            containerColor = MaterialTheme.colorScheme.surfaceContainer
-//        )
-//    ) {
-//        Row(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .padding(16.dp),
-//            verticalAlignment = Alignment.CenterVertically
-//        ) {
-//            Column(modifier = Modifier.weight(1f)) {
-//                Text(
-//                    text = task.subjectDesc ?: "null",
-//                    style = MaterialTheme.typography.labelLarge,
-//                    color = MaterialTheme.colorScheme.primary
-//                )
-//                Spacer(Modifier.height(4.dp))
-//                Text(task.notes.toString(), style = MaterialTheme.typography.titleMedium)
-//                Spacer(Modifier.height(4.dp))
-//                Text(
-//                    task.evtDatetimeEnd.toString(),
-//                    style = MaterialTheme.typography.bodyMedium,
-//                    color = MaterialTheme.colorScheme.onSurfaceVariant
-//                )
-//            }
-//            // menu a tenda
-//            Box {
-//                IconButton(onClick = { menuExpanded = true }) {
-//                    Text("⋮", fontSize = 24.sp)
-//                }
-//
-//                DropdownMenu(
-//                    shape = RoundedCornerShape(12.dp),
-//                    expanded = menuExpanded,
-//                    onDismissRequest = { menuExpanded = false },
-//                ) {
-//                    DropdownMenuItem(
-//                        text = { Text("View details") },
-//                        onClick = ({
-//                            menuExpanded = false
-//                            showDetails = true
-//                        })
-//                    )
-//                    DropdownMenuItem(
-//                        text = { Text("View details2") },
-//                        onClick = ({
-//                            menuExpanded = false
-//                            showDetails = true
-//                        })
-//                    )
-//                }
-//            }
-//        }
-//    }
-//    // finestra di dettagli sui dati
-//    if (showDetails) {
-//        BasicAlertDialog(
-//            onDismissRequest = { showDetails = false }
-//        ) {
-//            Surface(
-//                shape = RoundedCornerShape(28.dp),
-//                color = MaterialTheme.colorScheme.surface,
-//                tonalElevation = 6.dp
-//            ) {
-//                Column(
-//                    modifier = Modifier
-//                        .widthIn(max = 420.dp)
-//                        .heightIn(max = 600.dp)
-//                        .verticalScroll(rememberScrollState())
-//                        .padding(24.dp)
-//                ) {
-//                    Text(
-//                        "Homework details",
-//                        style = MaterialTheme.typography.headlineSmall
-//                    )
-//                    Spacer(Modifier.height(16.dp))
-//
-//                    DetailRow("Event ID", task.evtId.toString())
-//                    DetailRow("Event code", task.evtCode.toString())
-//                    DetailRow("Start", task.evtDatetimeBegin.toString())
-//                    DetailRow("End", task.evtDatetimeEnd.toString())
-//                    DetailRow("Full day", task.isFullDay.toString())
-//                    DetailRow("Notes", task.notes.toString())
-//                    DetailRow("Teacher", task.authorName.toString())
-//                    DetailRow("Class", task.classDesc.toString())
-//                    DetailRow("Subject ID", task.subjectId?.toString() ?: "null")
-//                    DetailRow("Subject", task.subjectDesc ?: "null")
-//                    DetailRow("Homework ID", task.homeworkId?.toString() ?: "null")
-//
-//                    TextButton(
-//                        onClick = { showDetails = false },
-//                        modifier = Modifier.align(Alignment.End)
-//                    ) {
-//                        Text("Close")
-//                    }
-//                }
-//            }
-//        }
-//    }
-//}
-//@Composable
-//fun DetailRow(label: String, value: String) {
-//    Column(modifier = Modifier.padding(vertical = 6.dp)) {
-//        Text(label, style = MaterialTheme.typography.labelMedium)
-//        Text(value, style = MaterialTheme.typography.bodyMedium)
-//    }
-//}
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun HomeworkCard(task: Agenda) {
     var notesExpanded by remember { mutableStateOf(false) }
@@ -168,10 +52,10 @@ fun HomeworkCard(task: Agenda) {
     val title = task.subjectDesc
         ?.takeIf { it.isNotBlank() }
         ?: task.authorName?.takeIf { it.isNotBlank() }
-        ?: "Homework"
+        ?: stringResource(R.string.homework)
 
     val notes = task.notes?.toString()?.takeIf { it.isNotBlank() }
-        ?: "No notes"
+        ?: stringResource(R.string.no_notes)
 
     Card(
         modifier = Modifier
@@ -237,28 +121,28 @@ fun HomeworkCard(task: Agenda) {
                         .padding(24.dp)
                 ) {
                     Text(
-                        "Homework details",
+                        text = stringResource(R.string.homework_details),
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Spacer(Modifier.height(16.dp))
 
-                    DetailRow("Event ID", task.evtId.toString())
-                    DetailRow("Event code", task.evtCode.toString())
-                    DetailRow("Start", task.evtDatetimeBegin.toString())
-                    DetailRow("End", task.evtDatetimeEnd.toString())
-                    DetailRow("Full day", task.isFullDay.toString())
-                    DetailRow("Notes", notes)
-                    DetailRow("Teacher", task.authorName?.toString() ?: "—")
-                    DetailRow("Class", task.classDesc?.toString() ?: "—")
-                    DetailRow("Subject ID", task.subjectId?.toString() ?: "—")
-                    DetailRow("Subject", task.subjectDesc ?: "—")
-                    DetailRow("Homework ID", task.homeworkId?.toString() ?: "—")
+                    DetailRow(stringResource(R.string.event_id), task.evtId.toString())
+                    DetailRow(stringResource(R.string.event_code), task.evtCode.toString())
+                    DetailRow(stringResource(R.string.start), task.evtDatetimeBegin.toString())
+                    DetailRow(stringResource(R.string.end), task.evtDatetimeEnd.toString())
+                    DetailRow(stringResource(R.string.full_day), task.isFullDay.toString())
+                    DetailRow(stringResource(R.string.notes), notes)
+                    DetailRow(stringResource(R.string.teacher), task.authorName ?: "—")
+                    DetailRow(stringResource(R.string.class_label), task.classDesc ?: "—")
+                    DetailRow(stringResource(R.string.subject_id), task.subjectId?.toString() ?: "—")
+                    DetailRow(stringResource(R.string.subject), task.subjectDesc ?: "—")
+                    DetailRow(stringResource(R.string.homework_id), task.homeworkId?.toString() ?: "—")
 
                     TextButton(
                         onClick = { showDetails = false },
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text("Close")
+                        Text(stringResource(R.string.close))
                     }
                 }
             }
