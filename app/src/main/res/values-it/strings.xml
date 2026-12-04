@@ -24,4 +24,17 @@
     <string name="school">Scuola</string>
     <string name="settings">Impostazioni</string>
     <string name="user">Utente</string>
+    <string name="app_info">Info sull\'app</string>
+    <string name="app_version">Versione 1.0.0 (beta)</string>
+    <string name="preferences">Preferenze</string>
+    <string name="app_language">Lingua dell\'app</string>
+    <string name="language_system">Lingua di sistema</string>
+    <string name="use_system_language">Usa lingua di sistema</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="oled_background">Sfondo OLED</string>
+    <string name="oled_background_subtitle">Ottimizzato per schermi OLED/AMOLED</string>
+
 </resources>

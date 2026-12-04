@@ -58,6 +58,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.samusprax.classeviva.R
 import androidx.core.os.LocaleListCompat
 import com.samusprax.classeviva.ThemeMode
 
@@ -69,8 +71,6 @@ fun SettingsScreen(
     pureBlack: Boolean,
     onPureBlackChange: (Boolean) -> Unit
 ) {
-    var isDarkModeEnabled by remember { mutableStateOf(false) }
-    var isNotificationsEnabled by remember { mutableStateOf(true) }
     var expanded by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -83,7 +83,7 @@ fun SettingsScreen(
     ) {
         item {
             Text(
-                text = "Info sull'app",
+                text = stringResource(R.string.app_info),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -93,7 +93,7 @@ fun SettingsScreen(
             var tapCount by remember { mutableIntStateOf(0) }
             val context = LocalContext.current
             SettingClickableItem(
-                title = "Version 1.0.0 (beta)",
+                title = stringResource(R.string.app_version),
                 subtitle = "",
                 onClick = {
                     tapCount++
@@ -117,7 +117,7 @@ fun SettingsScreen(
 
         item {
             Text(
-                text = "Preferenze",
+                text = stringResource(R.string.preferences),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -125,7 +125,7 @@ fun SettingsScreen(
 
         item {
             val currentLocale = AppCompatDelegate.getApplicationLocales()[0]?.displayLanguage?.replaceFirstChar { it.uppercase() }
-                ?: "Lingua di sistema"
+                ?: stringResource(R.string.language_system)
 
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -137,7 +137,7 @@ fun SettingsScreen(
                 ) {
                     Box(modifier = Modifier.padding(horizontal = 4.dp)) {
                         SettingClickableItem(
-                            title = "Lingua dell'app",
+                            title = stringResource(R.string.app_language),
                             subtitle = currentLocale,
                             onClick = { expanded = true }
                         )
@@ -165,7 +165,7 @@ fun SettingsScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Usa lingua di sistema") },
+                                text = { Text(stringResource(R.string.use_system_language)) },
                                 onClick = {
                                     expanded = false
                                     AppCompatDelegate.setApplicationLocales(
@@ -189,7 +189,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Tema",
+                            text = stringResource(R.string.theme),
                             style = MaterialTheme.typography.bodyLarge
                         )
 
@@ -215,7 +215,11 @@ fun SettingsScreen(
                                         )
                                     }
                                 ) {
-                                    Text(text = mode.name)
+                                    Text(text = when (mode) {
+                                        ThemeMode.System -> stringResource(R.string.theme_system)
+                                        ThemeMode.Light -> stringResource(R.string.theme_light)
+                                        ThemeMode.Dark -> stringResource(R.string.theme_dark)
+                                    })
                                 }
                             }
                         }
@@ -230,8 +234,8 @@ fun SettingsScreen(
                             )
                             Box(modifier = Modifier.padding(horizontal = 4.dp)) {
                                 SettingSwitchItem(
-                                    title = "Sfondo oled",
-                                    subtitle = "Ottimizzato per schermi OLED/AMOLED",
+                                    title = stringResource(R.string.oled_background),
+                                    subtitle = stringResource(R.string.oled_background_subtitle),
                                     checked = pureBlack,
                                     onCheckedChange = onPureBlackChange
                                 )
