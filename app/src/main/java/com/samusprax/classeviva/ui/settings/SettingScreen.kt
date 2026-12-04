@@ -23,7 +23,19 @@ import com.samusprax.classeviva.api.Agenda
 import com.samusprax.classeviva.api.AgendaResponse
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.SettingsBrightness
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import android.R.attr.subtitle
+import android.widget.Toast
 import androidx.compose.foundation.layout.aspectRatio
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -44,155 +56,191 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.LocaleListCompat
 import com.samusprax.classeviva.ThemeMode
 
 @Composable
-fun SettingsScreen(contentPadding: PaddingValues,
-                   themeMode: ThemeMode,
-                   onThemeModeChange: (ThemeMode) -> Unit,
-                   pureBlack: Boolean,
-                   onPureBlackChange: (Boolean) -> Unit
+fun SettingsScreen(
+    contentPadding: PaddingValues,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    pureBlack: Boolean,
+    onPureBlackChange: (Boolean) -> Unit
 ) {
     var isDarkModeEnabled by remember { mutableStateOf(false) }
     var isNotificationsEnabled by remember { mutableStateOf(true) }
     var expanded by remember { mutableStateOf(false) }
+
     LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-                .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-
-            item {
-                Text(
-                    text = "Preferenze",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            item {
-                SettingSwitchItem(
-                    subtitle = "",
-                    title = "Dark mode",
-                    checked = isDarkModeEnabled,
-                    onCheckedChange = { isDarkModeEnabled = it }
-                )
-            }
-            item {
-                SettingSwitchItem(
-                    title = "Notifications",
-                    subtitle = "",
-                    checked = isNotificationsEnabled,
-                    onCheckedChange = { isNotificationsEnabled = it }
-                )
-            }
-
-            item {
-                HorizontalDivider(modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    )
-            }
-
-            item {
-                Text(
-                    text = "Altro",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            item {
-                SettingClickableItem(
-                    title = "Account",
-                    subtitle = "",
-                    onClick = {}
-                )
-            }
-
-            item {
-                SettingClickableItem(
-                    title = "Informazioni sull'app",
-                    subtitle = "Versione 1.0.0",
-                    onClick = {}
-                )
-            }
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         item {
-            Column {
-                Button(onClick = { expanded = true }) {
-                    Text("Language")
-                }
+            Text(
+                text = "Info sull'app",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
 
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
+        item {
+            var tapCount by remember { mutableIntStateOf(0) }
+            val context = LocalContext.current
+            SettingClickableItem(
+                title = "Version 1.0.0 (beta)",
+                subtitle = "",
+                onClick = {
+                    tapCount++
+                    when (tapCount) {
+                        3 -> Toast.makeText(context, "?????????????? 👀", Toast.LENGTH_SHORT).show()
+                        5 -> Toast.makeText(context, "ancora?", Toast.LENGTH_SHORT).show()
+                        7 -> {
+                            Toast.makeText(context, "\uD83C\uDFC6 Hai sbloccato il badge 'Esploratore'! Grazie per aver provato la beta ❤\uFE0F", Toast.LENGTH_LONG).show()
+                            tapCount = 0
+                        }
+                    }
+                }
+            )
+        }
+
+        item {
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+
+        item {
+            Text(
+                text = "Preferenze",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        item {
+            val currentLocale = AppCompatDelegate.getApplicationLocales()[0]?.displayLanguage?.replaceFirstChar { it.uppercase() }
+                ?: "Lingua di sistema"
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = 8.dp)
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("English") },
-                        onClick = {
-                            expanded = false
-                            AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.forLanguageTags("en")
-                            )
-                        }
-                    )
-
-                    DropdownMenuItem(
-                        text = { Text("Italiano") },
-                        onClick = {
-                            expanded = false
-                            AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.forLanguageTags("it")
-                            )
-                        }
-                    )
-
-                    DropdownMenuItem(
-                        text = { Text("Use device language") },
-                        onClick = {
-                            expanded = false
-                            AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.getEmptyLocaleList()
-                            )
-                        }
-                    )
-                }
-            }
-        }
-        item {
-            Column {
-                Text("Theme")
-
-                ThemeMode.entries.forEach { mode ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(
-                            selected = themeMode == mode,
-                            onClick = { onThemeModeChange(mode) }
+                    Box(modifier = Modifier.padding(horizontal = 4.dp)) {
+                        SettingClickableItem(
+                            title = "Lingua dell'app",
+                            subtitle = currentLocale,
+                            onClick = { expanded = true }
                         )
+
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("English") },
+                                onClick = {
+                                    expanded = false
+                                    AppCompatDelegate.setApplicationLocales(
+                                        LocaleListCompat.forLanguageTags("en")
+                                    )
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Italiano") },
+                                onClick = {
+                                    expanded = false
+                                    AppCompatDelegate.setApplicationLocales(
+                                        LocaleListCompat.forLanguageTags("it")
+                                    )
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Usa lingua di sistema") },
+                                onClick = {
+                                    expanded = false
+                                    AppCompatDelegate.setApplicationLocales(
+                                        LocaleListCompat.getEmptyLocaleList()
+                                    )
+                                }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         Text(
-                            text = mode.name,
-                            modifier = Modifier.clickable {
-                                onThemeModeChange(mode)
-                            }
+                            text = "Tema",
+                            style = MaterialTheme.typography.bodyLarge
                         )
-                    }
-                }
 
-                if (themeMode == ThemeMode.Dark) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = pureBlack,
-                            onCheckedChange = onPureBlackChange
-                        )
-                        Text("Pure black background")
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            ThemeMode.entries.forEachIndexed { index, mode ->
+                                SegmentedButton(
+                                    selected = themeMode == mode,
+                                    onClick = { onThemeModeChange(mode) },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = ThemeMode.entries.size
+                                    ),
+                                    icon = {
+                                        val icon = when (mode) {
+                                            ThemeMode.System -> Icons.Outlined.SettingsBrightness
+                                            ThemeMode.Light -> Icons.Outlined.LightMode
+                                            ThemeMode.Dark -> Icons.Outlined.DarkMode
+                                        }
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.height(18.dp)
+                                        )
+                                    }
+                                ) {
+                                    Text(text = mode.name)
+                                }
+                            }
+                        }
+                    }
+
+
+                    AnimatedVisibility(visible = themeMode == ThemeMode.Dark) {
+                        Column {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                            Box(modifier = Modifier.padding(horizontal = 4.dp)) {
+                                SettingSwitchItem(
+                                    title = "Sfondo oled",
+                                    subtitle = "Ottimizzato per schermi OLED/AMOLED",
+                                    checked = pureBlack,
+                                    onCheckedChange = onPureBlackChange
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
-
     }
 }
 
@@ -208,7 +256,7 @@ fun SettingSwitchItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .clickable{ onCheckedChange(!checked) }
+            .clickable { onCheckedChange(!checked) }
             .padding(12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
