@@ -62,6 +62,8 @@ import androidx.compose.ui.res.stringResource
 import com.samusprax.classeviva.R
 import androidx.core.os.LocaleListCompat
 import com.samusprax.classeviva.ThemeMode
+import com.samusprax.classeviva.BuildConfig
+
 
 @Composable
 fun SettingsScreen(
@@ -81,39 +83,9 @@ fun SettingsScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.app_info),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
 
-        item {
-            var tapCount by remember { mutableIntStateOf(0) }
-            val context = LocalContext.current
-            SettingClickableItem(
-                title = stringResource(R.string.app_version),
-                subtitle = "",
-                onClick = {
-                    tapCount++
-                    when (tapCount) {
-                        3 -> Toast.makeText(context, "?????????????? 👀", Toast.LENGTH_SHORT).show()
-                        5 -> Toast.makeText(context, "ancora?", Toast.LENGTH_SHORT).show()
-                        7 -> {
-                            Toast.makeText(context, "\uD83C\uDFC6 Hai sbloccato il badge 'Esploratore'! Grazie per aver provato la beta ❤\uFE0F", Toast.LENGTH_LONG).show()
-                            tapCount = 0
-                        }
-                    }
-                }
-            )
-        }
 
-        item {
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        }
+
 
         item {
             Text(
@@ -244,6 +216,57 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+        item {
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+        item {
+            Text(
+                text = stringResource(R.string.app_info),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        item {
+            var tapCount by remember { mutableIntStateOf(0) }
+            val context = LocalContext.current
+
+            Text(
+                text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        tapCount++
+                        when (tapCount) {
+                            3 -> Toast.makeText(
+                                context,
+                                "?????????????? 👀",
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                            5 -> Toast.makeText(
+                                context,
+                                "ancora?",
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                            7 -> {
+                                Toast.makeText(
+                                    context,
+                                    "🏆 Grazie per aver provato la beta ❤️",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                tapCount = 0
+                            }
+                        }
+                    }
+                    .padding(vertical = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
