@@ -5,7 +5,9 @@
 <h1 align="center">Classeviva</h1>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="Feature Graphic" width="100%">
+    [English](README.md) | [Italiano](README.it.md)
+
+  <img src="" alt="Feature Graphic" width="100%">
 </p>
 
 <p align="center">
