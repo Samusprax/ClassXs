@@ -21,10 +21,10 @@
 
 <p align="center">
   <a href="https://github.com/1372Slash/Zenith/releases">
-    <img src="https://img.shields.io/github/v/release/1372Slash/Zenith?label=Download%20Zenith&style=for-the-badge&color=F44336&logo=android&logoColor=white">
+    <img src="https://img.shields.io/github/v/release/1372Slash/Zenith?label=Download%20Zenith&style=for-the-badge&color=B00000&logo=android&logoColor=white">
   </a>&nbsp;&nbsp;
   <a href="https://github.com/1372Slash/Zenith/releases">
-    <img src="https://img.shields.io/github/downloads/1372Slash/Zenith/total?style=for-the-badge&color=F44336&logo=github&logoColor=white">
+    <img src="https://img.shields.io/github/downloads/1372Slash/Zenith/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
   </a>
 </p>
 
