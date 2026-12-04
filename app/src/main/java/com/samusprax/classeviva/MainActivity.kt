@@ -74,7 +74,11 @@ import com.samusprax.classeviva.data.loaduser
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.activity.viewModels
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.ui.draw.scale
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode { System, Light, Dark }
 class MainActivity : AppCompatActivity() {
@@ -163,6 +167,17 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
             }
         }
     }
+    var hasSavedPassword by remember { mutableStateOf(false) }
+
+    LaunchedEffect(currentRoute) {
+        val prefs = context.getSharedPreferences(
+            "user_prefs",
+            android.content.Context.MODE_PRIVATE
+        )
+        hasSavedPassword =
+            !prefs.getString("saved_password", null).isNullOrBlank()
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -193,17 +208,33 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                         ) { state ->
                             when (state) {
                                 "user" -> {
-                                    IconButton(
-                                        onClick = { navController.navigate("account") },
-                                        modifier = Modifier.padding(end = 12.dp).size(48.dp).clip(CircleShape)
-                                    ) { Icon(
+                                    BadgedBox(
+                                        modifier = Modifier.padding(end = 12.dp),
+                                        badge = {
+                                            if (!hasSavedPassword) {
+                                                Badge(
+                                                    modifier = Modifier.size(8.dp),
+                                                    containerColor = Color.Red
+                                                )
+                                            }
+                                        }
+                                    ) {
+                                        IconButton(
+                                            onClick = { navController.navigate("account") },
+                                            modifier = Modifier
+                                                //.padding(end = 12.dp)
+                                                .size(48.dp)
+                                                .clip(CircleShape)
+                                        ) {
+                                            Icon(
                                                 imageVector = Icons.Outlined.AccountCircle,
                                                 contentDescription = "User Profile",
                                                 modifier = Modifier.size(24.dp)
                                             )
-
+                                        }
                                     }
                                 }
+
                             }
                         }    }        }
             )
@@ -239,7 +270,7 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 )
             }
             composable("account") {
-                AccountScreen(contentPadding = contentPadding)
+                AccountScreen(contentPadding = contentPadding,viewModel=viewModel)
             }
         }
     }
@@ -252,12 +283,12 @@ fun SchoolScreen() {
 }
 
 @Composable
-fun AccountScreen(contentPadding: PaddingValues,) {
+fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
     var username by remember { mutableStateOf(prefs.getString("saved_username", "") ?: "") }
     var password by remember { mutableStateOf(prefs.getString("saved_password", "") ?: "") }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>("") }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -292,9 +323,13 @@ fun AccountScreen(contentPadding: PaddingValues,) {
             onClick = {
                 scope.launch {
                     isLoading = true
-                    message = null
                     try {
                         login(username, password)
+                        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                        val today = LocalDate.now()
+                        viewModel.refreshAgenda(
+                            dateFrom = today.minusDays(30).format(formatter),
+                            dateTo = today.plusDays(30).format(formatter))
                         message = loginSuccessful
 
                         prefs.edit()
