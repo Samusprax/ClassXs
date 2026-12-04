@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/Samusprax/Classeviva2.0/releases">
-    <img src="https://img.shields.io/github/v/release/Samusprax/Classeviva2.0?label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white">
+    <img src="https://img.shields.io/github/v/release/Samusprax/Classeviva2.0?include_prereleases&label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
   </a>&nbsp;&nbsp;
   <a href="https://github.com/Samusprax/Classeviva2.0/releases">
     <img src="https://img.shields.io/github/downloads/Samusprax/Classeviva2.0/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
