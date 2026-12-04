@@ -160,7 +160,7 @@ fun Bar(
 @Composable
 fun HomeScreen(
     contentPadding: PaddingValues,
-    viewModel: AgendaViewModel = viewModel()
+    viewModel: AgendaViewModel
 ) {
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
@@ -180,12 +180,10 @@ fun HomeScreen(
             scope.launch {
                 isRefreshing = true
                 try {
-                    val studentId = loaduser().toString()
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                     val today = LocalDate.now()
 
                     viewModel.refreshAgenda(
-                        studentId = studentId,
                         dateFrom = today.minusDays(30).format(formatter),
                         dateTo = today.plusDays(30).format(formatter)
                     )

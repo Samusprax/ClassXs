@@ -24,13 +24,13 @@ class AgendaViewModel : ViewModel() {
         private set
 
     fun refreshAgenda(
-        studentId: String,
         dateFrom: String,
         dateTo: String
     ) {
         viewModelScope.launch {
             try {
                 errorMessage = null
+                val studentId = loaduser().toString()
                 agenda = agenda(
                     studentId = studentId,
                     dateFrom = dateFrom,

@@ -69,15 +69,21 @@ import kotlinx.coroutines.launch
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.ui.res.stringResource
 import androidx.appcompat.app.AppCompatActivity
+import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.data.loaduser
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import androidx.activity.viewModels
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
         setContent {
-            ClassevivaTheme(
-                darkTheme = isSystemInDarkTheme()){
+            ClassevivaTheme(darkTheme = isSystemInDarkTheme()) {
                 SchoolApp()
             }
         }
@@ -85,7 +91,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-fun SchoolApp() {
+fun SchoolApp(viewModel: AgendaViewModel = viewModel()) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -101,6 +107,11 @@ fun SchoolApp() {
         if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
             try {
                 login(savedUser, savedPass)
+                val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                val today = LocalDate.now()
+                viewModel.refreshAgenda(
+                    dateFrom = today.minusDays(30).format(formatter),
+                    dateTo = today.plusDays(30).format(formatter))
             } catch (e: Exception) {
             }
         }
@@ -166,7 +177,7 @@ fun SchoolApp() {
             modifier = Modifier.fillMaxSize()
         ) {
             composable("home") {
-                HomeScreen(contentPadding = contentPadding)
+                HomeScreen(contentPadding = contentPadding,viewModel=viewModel)
             }
             composable("school") {
                 SchoolScreen()
@@ -308,15 +319,6 @@ fun TestScreen() {
         }
 
         Text(output2)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun HomeworkScreenPreview() {
-    ClassevivaTheme {
-
-        SchoolApp()
     }
 }
 
