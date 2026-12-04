@@ -2,8 +2,8 @@
     <string name="app_name">Classeviva</string>
     <string name="login_successful">Login successful</string>
     <string name="login_failed">Login failed</string>
-    <string name="signing_in">Signing in…</string>
-    <string name="sign_in">Sign in</string>
+    <string name="logging_in">Logging in…</string>
+    <string name="log_in">Log in</string>
     <string name="no_homework_for_this_day">No homework for this day</string>
     <string name="homework">Homework</string>
     <string name="no_notes">No notes</string>

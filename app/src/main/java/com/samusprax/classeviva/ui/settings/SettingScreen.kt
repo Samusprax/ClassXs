@@ -40,12 +40,20 @@ import androidx.compose.foundation.layout.aspectRatio
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
 import androidx.core.os.LocaleListCompat
+import com.samusprax.classeviva.ThemeMode
 
 @Composable
-fun SettingsScreen(contentPadding: PaddingValues) {
+fun SettingsScreen(contentPadding: PaddingValues,
+                   themeMode: ThemeMode,
+                   onThemeModeChange: (ThemeMode) -> Unit,
+                   pureBlack: Boolean,
+                   onPureBlackChange: (Boolean) -> Unit
+) {
     var isDarkModeEnabled by remember { mutableStateOf(false) }
     var isNotificationsEnabled by remember { mutableStateOf(true) }
     var expanded by remember { mutableStateOf(false) }
@@ -151,6 +159,36 @@ fun SettingsScreen(contentPadding: PaddingValues) {
                             )
                         }
                     )
+                }
+            }
+        }
+        item {
+            Column {
+                Text("Theme")
+
+                ThemeMode.entries.forEach { mode ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = themeMode == mode,
+                            onClick = { onThemeModeChange(mode) }
+                        )
+                        Text(
+                            text = mode.name,
+                            modifier = Modifier.clickable {
+                                onThemeModeChange(mode)
+                            }
+                        )
+                    }
+                }
+
+                if (themeMode == ThemeMode.Dark) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = pureBlack,
+                            onCheckedChange = onPureBlackChange
+                        )
+                        Text("Pure black background")
+                    }
                 }
             }
         }

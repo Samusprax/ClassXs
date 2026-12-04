@@ -76,22 +76,69 @@ import java.time.format.DateTimeFormatter
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+enum class ThemeMode { System, Light, Dark }
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
+
         setContent {
-            ClassevivaTheme(darkTheme = isSystemInDarkTheme()) {
-                SchoolApp()
+            val context = LocalContext.current
+            val prefs = remember {
+                context.getSharedPreferences("user_prefs", MODE_PRIVATE)
+            }
+
+            var themeMode by remember {
+                mutableStateOf(
+                    runCatching {
+                        ThemeMode.valueOf(
+                            prefs.getString("theme_mode", ThemeMode.System.name)!!
+                        )
+                    }.getOrDefault(ThemeMode.System)
+                )
+            }
+
+            var pureBlack by remember {
+                mutableStateOf(prefs.getBoolean("pure_black", false))
+            }
+
+            LaunchedEffect(themeMode, pureBlack) {
+                prefs.edit()
+                    .putString("theme_mode", themeMode.name)
+                    .putBoolean("pure_black", pureBlack)
+                    .apply()
+            }
+
+            val darkTheme = when (themeMode) {
+                ThemeMode.System -> isSystemInDarkTheme()
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+
+            ClassevivaTheme(
+                darkTheme = darkTheme,
+                pureBlack = pureBlack && darkTheme
+            ) {
+                SchoolApp(
+                    themeMode = themeMode,
+                    onThemeModeChange = { themeMode = it },
+                    pureBlack = pureBlack,
+                    onPureBlackChange = { pureBlack = it }
+                )
             }
         }
     }
-}
+    }
 
 @Composable
-fun SchoolApp(viewModel: AgendaViewModel = viewModel()) {
+fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
+              themeMode: ThemeMode,
+              onThemeModeChange: (ThemeMode) -> Unit,
+              pureBlack: Boolean,
+              onPureBlackChange: (Boolean) -> Unit
+) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -183,7 +230,13 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel()) {
                 SchoolScreen()
             }
             composable("settings") {
-                SettingsScreen(contentPadding = contentPadding)
+                SettingsScreen(
+                    contentPadding = contentPadding,
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange,
+                    pureBlack = pureBlack,
+                    onPureBlackChange = onPureBlackChange
+                )
             }
             composable("account") {
                 AccountScreen(contentPadding = contentPadding)
@@ -261,10 +314,11 @@ fun AccountScreen(contentPadding: PaddingValues,) {
                     !isLoading
         ) {
             Text(
-                if (isLoading) stringResource(R.string.signing_in)
-                else stringResource(R.string.sign_in)
+                if (isLoading) stringResource(R.string.logging_in)
+                else stringResource(R.string.log_in)
             )
         }
+        Text(message.toString())
 
 
     }
