@@ -5,9 +5,7 @@
 <h1 align="center">Classeviva</h1>
 
 <p align="center">
-    [English](README.md) | [Italiano](README.it.md)
-
-  <img src="" alt="Feature Graphic" width="100%">
+  <a href="README.md">English</a> | <a href="README.it.md">Italiano</a>
 </p>
 
 <p align="center">
