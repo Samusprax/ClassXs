@@ -2,7 +2,7 @@
   <img src="assets/logo.png" width="128" height="128">
 </p>
 
-<h1 align="center">Zenith - A Material Design 3 Expressive Digital Wellbeing App</h1>
+<h1 align="center">Classeviva</h1>
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="Feature Graphic" width="100%">
@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/Samusprax/Classeviva2.0/releases">
-    <img src="https://img.shields.io/github/v/release/Samusprax/Classeviva2.0?label=Download%20Zenith&style=for-the-badge&color=B00000&logo=android&logoColor=white">
+    <img src="https://img.shields.io/github/v/release/Samusprax/Classeviva2.0?label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white">
   </a>&nbsp;&nbsp;
   <a href="https://github.com/Samusprax/Classeviva2.0/releases">
     <img src="https://img.shields.io/github/downloads/Samusprax/Classeviva2.0/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
