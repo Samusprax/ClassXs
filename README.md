@@ -5,7 +5,7 @@
 <h1 align="center">Classeviva</h1>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README.it.md">Italiano</a>
+  <a href="README.md">Italiano</a> | <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -15,8 +15,9 @@
   <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv32.svg">
 </p>
 
+
 <p align="center">
-  <strong>Zenith</strong> is a smart digital wellbeing assistant for Android, built with <strong>Material Design 3 Expressive</strong>. It uses proactive interventions and real-time monitoring to help you break addictive scrolling habits through a fluid, motion-rich experience.
+  <strong>Classeviva 2.0</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i compiti e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
