@@ -4,6 +4,7 @@ package com.samusprax.classeviva
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -74,19 +75,23 @@ import com.samusprax.classeviva.data.loaduser
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.activity.viewModels
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.ui.draw.scale
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.graphics.Color
-
+import androidx.compose.ui.unit.IntOffset
+import androidx.navigation.NavController
+import kotlin.text.compareTo
+import com.samusprax.classeviva.ui.school.SchoolScreen
 enum class ThemeMode { System, Light, Dark }
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-
+        enableEdgeToEdge()
 
         setContent {
             val context = LocalContext.current
@@ -252,17 +257,114 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            enterTransition = {
+                val initialRoute = initialState.destination.route
+                val targetRoute = targetState.destination.route
+
+                val isTargetDeep =
+                    targetRoute == "account"
+                val isInitialDeep =
+                    initialRoute == "account"
+
+                val animationSpec = spring<IntOffset>(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessLow
+                )
+
+                if (isTargetDeep) {
+                    slideInHorizontally(
+                        initialOffsetX = { it },
+                        animationSpec = animationSpec
+                    ) + fadeIn()
+                } else {
+                    val initialIndex = navItems.indexOfFirst { it.route == initialRoute }
+                    val targetIndex = navItems.indexOfFirst { it.route == targetRoute }
+
+                    if (targetIndex > initialIndex && initialIndex != -1) {
+                        slideInHorizontally(
+                            initialOffsetX = { it },
+                            animationSpec = animationSpec
+                        ) + fadeIn()
+                    } else {
+                        slideInHorizontally(
+                            initialOffsetX = { -it },
+                            animationSpec = animationSpec
+                        ) + fadeIn()
+                    }
+                }
+            },
+            exitTransition = {
+                val initialRoute = initialState.destination.route
+                val targetRoute = targetState.destination.route
+
+                val isTargetDeep =
+                    targetRoute == "account"
+
+                val isInitialDeep =
+                    initialRoute == "account"
+
+                val animationSpec = spring<IntOffset>(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessLow
+                )
+
+                if (isTargetDeep) {
+                    slideOutHorizontally(
+                        targetOffsetX = { -it / 3 },
+                        animationSpec = animationSpec
+                    ) + fadeOut()
+                } else if (isInitialDeep) {
+                    slideOutHorizontally(
+                        targetOffsetX = { it },
+                        animationSpec = animationSpec
+                    ) + fadeOut()
+                } else {
+                    val initialIndex = navItems.indexOfFirst { it.route == initialRoute }
+                    val targetIndex = navItems.indexOfFirst { it.route == targetRoute }
+
+                    if (targetIndex > initialIndex) {
+                        slideOutHorizontally(
+                            targetOffsetX = { -it / 3 },
+                            animationSpec = animationSpec
+                        ) + fadeOut()
+                    } else {
+                        slideOutHorizontally(
+                            targetOffsetX = { it / 3 },
+                            animationSpec = animationSpec
+                        ) + fadeOut()
+                    }
+                }
+            },
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -it / 3 },
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                ) + fadeIn()
+            },
+            popExitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { it },
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                ) + fadeOut()
+            }
         ) {
             composable("home") {
                 HomeScreen(contentPadding = contentPadding,viewModel=viewModel)
             }
             composable("school") {
-                SchoolScreen()
+                SchoolScreen(contentPadding = contentPadding,navController = navController)
             }
             composable("settings") {
                 SettingsScreen(
                     contentPadding = contentPadding,
+                    navController = navController,
                     themeMode = themeMode,
                     onThemeModeChange = onThemeModeChange,
                     pureBlack = pureBlack,
@@ -276,11 +378,6 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
     }
 }
 
-
-@Composable
-fun SchoolScreen() {
-    Text("School screen")
-}
 
 @Composable
 fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {

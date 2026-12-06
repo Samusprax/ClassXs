@@ -1,5 +1,6 @@
 package com.samusprax.classeviva.ui.home
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -52,6 +53,12 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 import com.samusprax.classeviva.R
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 
 
 @Composable
@@ -244,20 +251,55 @@ fun HomeScreen(
                 )
             }
 
-            if (dayAgenda.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.no_homework_for_this_day),
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
-                }
-            } else {
-                items(dayAgenda) { task ->
-                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                        HomeworkCard(task = task)
+            item {
+                AnimatedContent(
+                    targetState = selectedDate,
+                    transitionSpec = {
+                        val movingForward = targetState > initialState
+
+                        if (movingForward) {
+                            (slideInHorizontally(
+                                initialOffsetX = { it / 3 },
+                                animationSpec = tween(250)
+                            ) + fadeIn()) togetherWith
+                                    (slideOutHorizontally(
+                                        targetOffsetX = { -it / 3 },
+                                        animationSpec = tween(250)
+                                    ) + fadeOut())
+                        } else {
+                            (slideInHorizontally(
+                                initialOffsetX = { -it / 3 },
+                                animationSpec = tween(250)
+                            ) + fadeIn()) togetherWith
+                                    (slideOutHorizontally(
+                                        targetOffsetX = { it / 3 },
+                                        animationSpec = tween(250)
+                                    ) + fadeOut())
+                        }
+                    },
+                    label = "homework-for-selected-day"
+                ) { date ->
+                    val tasks = viewModel.eventsForDay(date)
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (tasks.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.no_homework_for_this_day),
+                                modifier = Modifier.padding(horizontal = 20.dp)
+                            )
+                        } else {
+                            tasks.forEach { task ->
+                                Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                                    HomeworkCard(task = task)
+                                }
+                            }
+                        }
                     }
                 }
             }
+
 
             item { Spacer(Modifier.height(6.dp)) }
         }
