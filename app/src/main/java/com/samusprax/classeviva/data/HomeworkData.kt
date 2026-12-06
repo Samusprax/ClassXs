@@ -19,7 +19,8 @@ class AgendaViewModel : ViewModel() {
 
     var agenda by mutableStateOf<List<Agenda>>(emptyList())
         private set
-
+    var grades by mutableStateOf<List<Grade>>(emptyList())
+        private set
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
@@ -51,6 +52,17 @@ class AgendaViewModel : ViewModel() {
             }
 
             eventDate == date
+        }
+    }
+    fun refreshGrades() {
+        viewModelScope.launch {
+            try {
+                errorMessage = null
+                val studentId = loaduser().toString()
+                grades = grades(studentId = studentId)
+            } catch (error: Exception) {
+                errorMessage = error.message ?: "Could not load grades"
+            }
         }
     }
 }

@@ -110,20 +110,32 @@ data class Agenda(
 
 
 data class GradeResponse(
-    val grade: List<Grade> = emptyList()
+    val grades: List<Grade> = emptyList()
 )
 
 data class Grade(
     val subjectId: Int? = null,
+    val subjectCode: String? = null,
     val subjectDesc: String? = null,
+    val evtId: Int? = null,
+    val evtCode: String? = null,
     val evtDate: String? = null,
     val decimalValue: Double? = null,
     val displayValue: String? = null,
+    val displaPos: Int? = null,
+    val notesForFamily: String? = null,
+    val color: String? = null,
+    val canceled: Boolean? = null,
+    val underlined: Boolean? = null,
     val periodPos: Int? = null,
     val periodDesc: String? = null,
+    val periodLabel: String? = null,
     val componentPos: Int? = null,
+    val componentDesc: String? = null,
+    val weightFactor: Int? = null,
+    val noAverage: Boolean? = null,
     val teacherName: String? = null,
-    val noAverage: Boolean? = null
+    val evtPosition: String? = null
 )
 
 data class HomeworkResponse(
@@ -155,7 +167,7 @@ interface ClasseVivaApi {
 
     @GET("students/{studentId}/grades26")
     suspend fun grades(
-        @Path("studentId") studentId: Int
+        @Path("studentId") studentId: String
     ): Response<GradeResponse>
 
     @GET("students/{studentId}/homeworks/index")
@@ -218,15 +230,15 @@ suspend fun agenda(
 }
 
 
-suspend fun grades(studentId: Int): List<Grade> {
+suspend fun grades(studentId: String): List<Grade> {
     val response = classeVivaApi.grades(studentId)
 
     if (!response.isSuccessful) {
-        throw Exception("Agenda request failed: HTTP ${response.code()}")
+        throw Exception("Grades request failed: HTTP ${response.code()}")
     }
 
-    val result = response.body()
-        ?: throw Exception("Agenda request returned an empty response")
+    val result = response.body()?.grades
+        ?: throw Exception("Grades request returned an empty response")
 
-    return result.grade
+    return result
 }

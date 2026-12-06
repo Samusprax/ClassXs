@@ -168,6 +168,7 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 viewModel.refreshAgenda(
                     dateFrom = today.minusDays(30).format(formatter),
                     dateTo = today.plusDays(30).format(formatter))
+                viewModel.refreshGrades()
             } catch (e: Exception) {
             }
         }
@@ -359,7 +360,7 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 HomeScreen(contentPadding = contentPadding,viewModel=viewModel)
             }
             composable("school") {
-                SchoolScreen(contentPadding = contentPadding,navController = navController)
+                SchoolScreen(contentPadding = contentPadding,navController = navController,viewModel=viewModel)
             }
             composable("settings") {
                 SettingsScreen(

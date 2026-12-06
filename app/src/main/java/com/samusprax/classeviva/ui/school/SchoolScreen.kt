@@ -14,12 +14,34 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.samusprax.classeviva.R
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.samusprax.classeviva.api.Grade
+import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.ui.navigation.navItems
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlin.time.Duration.Companion.milliseconds
 
 fun Modifier.swipeBetweenScreens(
     currentRoute: String,
@@ -65,28 +87,108 @@ fun Modifier.swipeBetweenScreens(
 }
 val routes = navItems.map { it.route }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SchoolScreen(contentPadding : PaddingValues, navController : NavController) {
+fun SchoolScreen(contentPadding : PaddingValues,
+                 navController : NavController,
+                 viewModel: AgendaViewModel
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
-    LazyColumn(
+    val scope = rememberCoroutineScope()
+    var isRefreshing by remember { mutableStateOf(false) }
+    val pullState = rememberPullToRefreshState()
+    PullToRefreshBox(
         modifier = Modifier
             .fillMaxSize()
-            .padding(contentPadding)
-            .swipeBetweenScreens(
-                currentRoute = currentRoute,
-                routes = routes,
-                navController = navController
+            .swipeBetweenScreens(currentRoute=currentRoute,routes=routes,navController=navController),
+        isRefreshing = isRefreshing,
+        onRefresh = {
+            scope.launch {
+                isRefreshing = true
+                try {
+                    viewModel.refreshGrades()
+                } catch (e: Exception){
+
+                }finally {
+                    delay(400.milliseconds)
+                    isRefreshing = false
+                }
+            }
+        },
+        state = pullState,
+        indicator = {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = pullState,
+                isRefreshing = isRefreshing,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(
+                        top = contentPadding.calculateTopPadding()
+                    )
             )
+        }
+
     ) {
-
-
-        item {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = contentPadding.calculateTopPadding() + 16.dp,
+                end = 16.dp,
+                bottom = contentPadding.calculateBottomPadding() + 16.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (viewModel.grades.isEmpty()) {
+                item {
+                    Text("No grades to display")
+                }
+            } else {
+                itemsIndexed(
+                    items = viewModel.grades,
+                    key = { index, grades -> grades.evtId ?: index }
+                ) { _, grade ->
+                    GradeCard(grade)
+                }
+            }
+        }
+    }
+}
+@Composable
+private fun GradeCard(grade: Grade) {
+    Card(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
-                text = stringResource(R.string.preferences),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                text = grade.subjectDesc ?: "Unknown subject",
+                style = MaterialTheme.typography.titleMedium
             )
+
+            Text(
+                text = "Grade: ${grade.displayValue ?: grade.decimalValue?.toString() ?: "—"}",
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            grade.evtDate?.let {
+                Text("Date: $it")
+            }
+
+            grade.periodDesc?.let {
+                Text("Period: $it")
+            }
+
+            grade.componentDesc?.let {
+                Text("Component: $it")
+            }
+
+            grade.teacherName?.let {
+                Text("Teacher: $it")
+            }
         }
     }
 }
