@@ -77,3 +77,11 @@ This project is created for learning and self-development purposes.
 - **Nunito** is licensed under the SIL Open Font License 1.1. See [licenses/Nunito-OFL.txt](licenses/Nunito-OFL.txt).
 - **Google Sans Flex** is licensed under the SIL Open Font License 1.1. See [licenses/GoogleSansFlex-OFL.txt](licenses/GoogleSansFlex-OFL.txt).
 
+Notes:
+nel home bar aggiungi selettore data
+home aggiungi mese o sotto titolo o selettore
+metti icone
+metti immagine se non ci sono compiti e sotto mettere widget orario/cosa vuoi
+quando reloadi e funziona appare un check
+
+voti con circular wavy progress
