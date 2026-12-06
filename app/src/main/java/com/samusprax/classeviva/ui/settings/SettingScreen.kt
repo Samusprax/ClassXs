@@ -53,11 +53,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -69,6 +72,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.BuildConfig
 import com.samusprax.classeviva.ui.navigation.navItems
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 fun Modifier.swipeBetweenScreens(
     currentRoute: String,
@@ -121,11 +125,23 @@ fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     pureBlack: Boolean,
-    onPureBlackChange: (Boolean) -> Unit
+    onPureBlackChange: (Boolean) -> Unit,
+    onCanScrollChange: (String, Boolean) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.canScrollForward || listState.canScrollBackward
+        }
+            .distinctUntilChanged()
+            .collect { canScroll ->
+            onCanScrollChange("settings",canScroll)
+        }
+    }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -137,7 +153,8 @@ fun SettingsScreen(
                 navController = navController
             ),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        state = listState
     ) {
 
 
