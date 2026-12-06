@@ -75,9 +75,12 @@ import com.samusprax.classeviva.data.loaduser
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.activity.viewModels
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.scale
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.graphics.Color
@@ -85,6 +88,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavController
 import kotlin.text.compareTo
 import com.samusprax.classeviva.ui.school.SchoolScreen
+import kotlinx.coroutines.flow.distinctUntilChanged
+
 enum class ThemeMode { System, Light, Dark }
 class MainActivity : AppCompatActivity() {
 
@@ -150,10 +155,17 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    var contentCanScroll by remember(currentRoute) {
+        mutableStateOf(false)
+    }
+
+    val enterAlwaysBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val pinnedBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior =
+        if (contentCanScroll) enterAlwaysBehavior else pinnedBehavior
+
 
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
@@ -357,10 +369,27 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
             }
         ) {
             composable("home") {
-                HomeScreen(contentPadding = contentPadding,viewModel=viewModel)
+                HomeScreen(
+                    contentPadding = contentPadding,
+                    viewModel=viewModel,
+                    onCanScrollChange = { route, canScroll ->
+                        if (route == currentRoute) {
+                            contentCanScroll = canScroll
+                        }
+                    }
+                )
             }
             composable("school") {
-                SchoolScreen(contentPadding = contentPadding,navController = navController,viewModel=viewModel)
+                SchoolScreen(
+                    contentPadding = contentPadding,
+                    navController = navController,
+                    viewModel=viewModel,
+                    onCanScrollChange = { route, canScroll ->
+                        if (route == currentRoute) {
+                            contentCanScroll = canScroll
+                        }
+                    }
+                    )
             }
             composable("settings") {
                 SettingsScreen(
@@ -369,11 +398,24 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                     themeMode = themeMode,
                     onThemeModeChange = onThemeModeChange,
                     pureBlack = pureBlack,
-                    onPureBlackChange = onPureBlackChange
+                    onPureBlackChange = onPureBlackChange,
+                    onCanScrollChange = { route, canScroll ->
+                        if (route == currentRoute) {
+                            contentCanScroll = canScroll
+                        }
+                    }
                 )
             }
             composable("account") {
-                AccountScreen(contentPadding = contentPadding,viewModel=viewModel)
+                AccountScreen(
+                    contentPadding = contentPadding,
+                    viewModel=viewModel,
+                    onCanScrollChange = { route, canScroll ->
+                        if (route == currentRoute) {
+                            contentCanScroll = canScroll
+                        }
+                    }
+                )
             }
         }
     }
@@ -381,7 +423,9 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
 
 
 @Composable
-fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
+fun AccountScreen(contentPadding: PaddingValues,
+                  viewModel: AgendaViewModel,
+                  onCanScrollChange: (String, Boolean) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
     var username by remember { mutableStateOf(prefs.getString("saved_username", "") ?: "") }
@@ -390,72 +434,87 @@ fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp)
-            .padding(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
-            label = { Text("Username") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+    val listState = rememberLazyListState()
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        val loginSuccessful = stringResource(R.string.login_successful)
-        val loginFailed = stringResource(R.string.login_failed)
-
-        Button(
-            onClick = {
-                scope.launch {
-                    isLoading = true
-                    try {
-                        login(username, password)
-                        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-                        val today = LocalDate.now()
-                        viewModel.refreshAgenda(
-                            dateFrom = today.minusDays(30).format(formatter),
-                            dateTo = today.plusDays(30).format(formatter))
-                        message = loginSuccessful
-
-                        prefs.edit()
-                            .putString("saved_username", username)
-                            .putString("saved_password", password)
-                            .putBoolean("is_logged", true)
-                            .apply()
-                    } catch (e: Exception) {
-                        message = loginFailed
-                    } finally {
-                        isLoading = false
-                    }
-                }
-            },
-            enabled = username.isNotBlank() &&
-                    password.isNotBlank() &&
-                    !isLoading
-        ) {
-            Text(
-                if (isLoading) stringResource(R.string.logging_in)
-                else stringResource(R.string.log_in)
-            )
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.canScrollForward || listState.canScrollBackward
         }
-        Text(message.toString())
-
-
+            .distinctUntilChanged()
+            .collect { canScroll ->
+            onCanScrollChange("account", canScroll)
+        }
     }
-}
+    LazyColumn(state = listState) {
+        item{Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedTextField(
+                value = username,
+                onValueChange = { username = it },
+                label = { Text("Username") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            val loginSuccessful = stringResource(R.string.login_successful)
+            val loginFailed = stringResource(R.string.login_failed)
+
+            Button(
+                onClick = {
+                    scope.launch {
+                        isLoading = true
+                        try {
+                            login(username, password)
+                            val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                            val today = LocalDate.now()
+                            viewModel.refreshAgenda(
+                                dateFrom = today.minusDays(30).format(formatter),
+                                dateTo = today.plusDays(30).format(formatter)
+                            )
+                            message = loginSuccessful
+
+                            prefs.edit()
+                                .putString("saved_username", username)
+                                .putString("saved_password", password)
+                                .putBoolean("is_logged", true)
+                                .apply()
+                        } catch (e: Exception) {
+                            message = loginFailed
+                        } finally {
+                            isLoading = false
+                        }
+                    }
+                },
+                enabled = username.isNotBlank() &&
+                        password.isNotBlank() &&
+                        !isLoading
+            ) {
+                Text(
+                    if (isLoading) stringResource(R.string.logging_in)
+                    else stringResource(R.string.log_in)
+                )
+            }
+            Text(message.toString())
+
+        }}
+        }
+    }
+
+
 
 
 
