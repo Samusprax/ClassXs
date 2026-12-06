@@ -59,9 +59,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 
 @Composable
@@ -170,8 +167,7 @@ fun Bar(
 @Composable
 fun HomeScreen(
     contentPadding: PaddingValues,
-    viewModel: AgendaViewModel,
-    onCanScrollChange: (String, Boolean) -> Unit
+    viewModel: AgendaViewModel
 ) {
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
@@ -182,17 +178,8 @@ fun HomeScreen(
     }
     var dragAmount by remember { mutableFloatStateOf(0f) }
 
-    val listState = rememberLazyListState()
+    val dayAgenda = viewModel.eventsForDay(selectedDate)
 
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            listState.canScrollForward || listState.canScrollBackward
-        }
-            .distinctUntilChanged()
-            .collect { canScroll ->
-            onCanScrollChange("home", canScroll)
-        }
-    }
     PullToRefreshBox(
         modifier = Modifier.fillMaxSize(),
         isRefreshing = isRefreshing,
@@ -255,7 +242,6 @@ fun HomeScreen(
                 top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding()
             ),
-            state = listState,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {

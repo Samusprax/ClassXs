@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -30,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.navigation.NavController
@@ -40,7 +38,6 @@ import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.ui.navigation.navItems
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -94,25 +91,13 @@ val routes = navItems.map { it.route }
 @Composable
 fun SchoolScreen(contentPadding : PaddingValues,
                  navController : NavController,
-                 viewModel: AgendaViewModel,
-                 onCanScrollChange: (String, Boolean) -> Unit
+                 viewModel: AgendaViewModel
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            listState.canScrollForward || listState.canScrollBackward
-        }
-            .distinctUntilChanged()
-            .collect { canScroll ->
-            onCanScrollChange("school", canScroll)
-        }
-    }
     PullToRefreshBox(
         modifier = Modifier
             .fillMaxSize()
@@ -153,7 +138,6 @@ fun SchoolScreen(contentPadding : PaddingValues,
                 end = 16.dp,
                 bottom = contentPadding.calculateBottomPadding() + 16.dp
             ),
-            state = listState,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (viewModel.grades.isEmpty()) {
