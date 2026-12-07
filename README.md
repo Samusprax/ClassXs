@@ -54,7 +54,7 @@
 
 - **Compiti e eventi**: Visualizza tutti i compiti/eventi in modo semplice e veloce.
 - **Voti**: Visualizza i tuoi voti e andamento dell'anno scolastico con dashboard di widget personalizzabili.
-- **Material you**: L’app utilizza i colori dinamici di Material You per creare un’interfaccia con il tema del dispositivo. (Puoi personalizzare la palette di colori Material You del dispositivo con [ColorBlendr](https://github.com/Mahmud0808/ColorBlendr))
+- **Material you**: L’app utilizza i colori dinamici di Material You per creare un’interfaccia con il tema del dispositivo. (Puoi personalizzare la palette di colori del dispositivo con [ColorBlendr](https://github.com/Mahmud0808/ColorBlendr))
 - **Interfaccia personalizzabile**: Rendi l’app più adatta a te scegliendo tra diversi temi, l’aspetto e le impostazioni che preferisci.
 - **Design Material 3 Expressive**: Un’interfaccia moderna e intuitiva, con componenti espressivi e una navigazione fluida.
 
