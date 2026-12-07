@@ -50,32 +50,26 @@
   </table>
 </div>
 
-## Key Features
+## Funzionalità principali
 
-- **Shield Mode**: Protect specific apps with mindful pauses, usage frequency limits, and emergency use quotas.
-- **Goal Pursuit**: Set and achieve target usage times for productive applications with full-screen lock overlays.
-- **Delay App**: Configurable delay timer before reopening protected apps to break automatic habits.
-- **Backup & Restore**: Securely save your settings and schedules with automated periodic backups or manual exports.
-- **Expressive Design**: Fully compliant with Material Design 3 Expressive guidelines, featuring fluid motion, adaptive typography (GSFlex), and floating navigation components.
+- **Compiti e eventi**: Visualizza tutti i compiti/eventi in modo semplice e veloce.
+- **Voti**: Visualizza i tuoi voti e andamento dell'anno scolastico con dashboard di widget personalizzabili.
+- **Material you**: L’app utilizza i colori dinamici di Material You per creare un’interfaccia con il tema del dispositivo. (Puoi personalizzare la palette di colori Material You del dispositivo con [ColorBlendr](https://github.com/Mahmud0808/ColorBlendr))
+- **Interfaccia personalizzabile**: Rendi l’app più adatta a te scegliendo tra diversi temi, l’aspetto e le impostazioni che preferisci.
+- **Design Material 3 Expressive**: Un’interfaccia moderna e intuitiva, con componenti espressivi e una navigazione fluida.
 
 ## Privacy
 
-Zenith has no analytics, advertising, crash-reporting, or telemetry SDKs. Website icons are loaded directly from the site you added. no third-party favicon service is used. The Store variant has no `INTERNET` permission at all, so it cannot make network requests. The Full variant only uses the network for the optional GitHub update check and for opening links in your browser.
+L’app comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
 
 ## Special Thanks
 
-- **[Tomato](https://github.com/nsh07/Tomato)** - Interface and promotional material inspiration.
-- **[Curbox](https://github.com/curbox-app/curbox-android)** - Short-video detection scripts, accessibility-node counting, and website keyword matching adapted from Curbox. Credit to the Curbox contributors.
+- **[Zenith](https://github.com/1372Slash/Zenith)** - Ispirazione per l'interfaccia di m3 expressive, la barra di navigazione, la top bar e la struttura generale del progetto.
 
 ## License
 
 This project is created for learning and self-development purposes.
 [GNU GPL v3.0](LICENSE)
-
-### Bundled font licenses
-
-- **Nunito** is licensed under the SIL Open Font License 1.1. See [licenses/Nunito-OFL.txt](licenses/Nunito-OFL.txt).
-- **Google Sans Flex** is licensed under the SIL Open Font License 1.1. See [licenses/GoogleSansFlex-OFL.txt](licenses/GoogleSansFlex-OFL.txt).
 
 Notes:
 nel home bar aggiungi selettore data
