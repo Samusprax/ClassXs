@@ -62,13 +62,13 @@
 
 L’app comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
 
-## Special Thanks
+## Crediti e riconoscimenti
 
 - **[Zenith](https://github.com/1372Slash/Zenith)** - Ispirazione per l'interfaccia di m3 expressive, la barra di navigazione, la top bar e la struttura generale del progetto.
 
-## License
+## Licenza
 
-This project is created for learning and self-development purposes.
+Questo progetto è stato realizzato a scopo didattico e di crescita personale.  
 [GNU GPL v3.0](LICENSE)
 
 Notes:
