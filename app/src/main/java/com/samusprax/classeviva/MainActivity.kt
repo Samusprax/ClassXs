@@ -76,8 +76,16 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.activity.viewModels
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.ui.draw.scale
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.graphics.Color
@@ -85,6 +93,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavController
 import kotlin.text.compareTo
 import com.samusprax.classeviva.ui.school.SchoolScreen
+import java.time.Instant
+import java.time.ZoneOffset
+
 enum class ThemeMode { System, Light, Dark }
 class MainActivity : AppCompatActivity() {
 
@@ -153,7 +164,8 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-
+    var selectedDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
+    var showDatePicker by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
         val savedUser = prefs.getString("saved_username", null)
@@ -182,7 +194,34 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
         hasSavedPassword =
             !prefs.getString("saved_password", null).isNullOrBlank()
     }
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = selectedDate
+                .toEpochDay() * 86_400_000L
+        )
 
+
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        selectedDate = LocalDate.ofEpochDay(millis / 86_400_000L)
+                    }
+                    showDatePicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Cancel")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -241,7 +280,39 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                                 }
 
                             }
-                        }    }        }
+                        }    }
+                },
+                navigationIcon = {AnimatedContent(targetState = currentRoute,
+                    transitionSpec = {
+                        (fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                                scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)) +
+                                slideInHorizontally(initialOffsetX = { -it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
+                            .togetherWith(
+                                fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                                        scaleOut(targetScale = 0.92f) +
+                                        slideOutHorizontally(targetOffsetX = { -it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow))
+                            )
+                    },
+                    label = "RightActionsContent"
+                ) { currentRoute -> when (currentRoute) {
+                    "home" -> {
+                        IconButton(onClick = {showDatePicker = true}, modifier = Modifier.padding(start = 12.dp)) {
+                            Icon(Icons.Default.Event, contentDescription = "Open menu")
+                        }
+                    }
+//                        "school" -> {
+//                            IconButton(onClick = onSchoolAction) {
+//                                Icon(Icons.Default.Search, contentDescription = "Search")
+//                            }
+//                        }
+//                        "settings" -> {
+//                            IconButton(onClick = onSettingsAction) {
+//                                Icon(Icons.Default.Settings, contentDescription = "Settings")
+//                            }
+              } }
+
+                    }
+
             )
         },
         bottomBar = {
@@ -356,7 +427,12 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
             }
         ) {
             composable("home") {
-                HomeScreen(contentPadding = contentPadding,viewModel=viewModel)
+                HomeScreen(
+                    contentPadding = contentPadding,
+                    viewModel=viewModel,
+                    selectedDate=selectedDate,
+                    onSelectedDateChange = { selectedDate = it }
+                )
             }
             composable("school") {
                 SchoolScreen(contentPadding = contentPadding,navController = navController,viewModel=viewModel)

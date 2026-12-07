@@ -71,10 +71,12 @@ import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material3.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 
 @Composable
@@ -99,8 +101,12 @@ fun Bar(
         }
     }
 
-    LaunchedEffect(pagerState.currentPage) {
-        onDateSelected(dates[pagerState.currentPage])
+    LaunchedEffect(pagerState, dates) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { page ->
+                onDateSelected(dates[page])
+            }
     }
 
     val configuration = LocalConfiguration.current
@@ -183,15 +189,13 @@ fun Bar(
 @Composable
 fun HomeScreen(
     contentPadding: PaddingValues,
-    viewModel: AgendaViewModel
+    viewModel: AgendaViewModel,
+    selectedDate: LocalDate,
+    onSelectedDateChange: (LocalDate) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
-
-    var selectedDate by remember {
-        mutableStateOf(LocalDate.now().plusDays(1))
-    }
     var dragAmount by remember { mutableFloatStateOf(0f) }
     var refreshComplete by remember { mutableStateOf(false) }
 
@@ -285,9 +289,9 @@ fun HomeScreen(
                         onDragEnd = {
                             when {
                                 dragAmount < -60f ->
-                                    selectedDate = selectedDate.plusDays(1)
+                                    onSelectedDateChange(selectedDate.plusDays(1))
                                 dragAmount > 60f ->
-                                    selectedDate = selectedDate.minusDays(1)
+                                    onSelectedDateChange(selectedDate.minusDays(1))
                             }
                             dragAmount = 0f
                         },
@@ -305,7 +309,7 @@ fun HomeScreen(
             item {
                 Bar(
                     selectedDate = selectedDate,
-                    onDateSelected = { selectedDate = it }
+                    onDateSelected = onSelectedDateChange
                 )
             }
 
