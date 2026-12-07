@@ -51,28 +51,21 @@
 
 ## Key Features
 
-- **Shield Mode**: Protect specific apps with mindful pauses, usage frequency limits, and emergency use quotas.
-- **Goal Pursuit**: Set and achieve target usage times for productive applications with full-screen lock overlays.
-- **Delay App**: Configurable delay timer before reopening protected apps to break automatic habits.
-- **Backup & Restore**: Securely save your settings and schedules with automated periodic backups or manual exports.
-- **Expressive Design**: Fully compliant with Material Design 3 Expressive guidelines, featuring fluid motion, adaptive typography (GSFlex), and floating navigation components.
+- **Homework and Events**: View all your homework and events quickly and easily.
+- **Grades**: Track your grades and academic progress throughout the school year with a dashboard of customizable widgets.
+- **Material You**: The app uses Material You dynamic colors to match your device’s theme. (You can customize your device’s color palette with [ColorBlendr](https://github.com/Mahmud0808/ColorBlendr).)
+- **Customizable Interface**: Make the app your own by choosing from different themes and adjusting its appearance and settings to suit your preferences.
+- **Material 3 Expressive Design**: A modern, intuitive interface with expressive components and fluid navigation.
 
 ## Privacy
 
-Zenith has no analytics, advertising, crash-reporting, or telemetry SDKs. Website icons are loaded directly from the site you added. no third-party favicon service is used. The Store variant has no `INTERNET` permission at all, so it cannot make network requests. The Full variant only uses the network for the optional GitHub update check and for opening links in your browser.
+The app communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
 
 ## Special Thanks
 
-- **[Tomato](https://github.com/nsh07/Tomato)** - Interface and promotional material inspiration.
-- **[Curbox](https://github.com/curbox-app/curbox-android)** - Short-video detection scripts, accessibility-node counting, and website keyword matching adapted from Curbox. Credit to the Curbox contributors.
+- **[Zenith](https://github.com/1372Slash/Zenith)** — For inspiring the Material 3 Expressive interface, navigation bar, top app bar, and overall project structure.
 
 ## License
 
 This project is created for learning and self-development purposes.
 [GNU GPL v3.0](LICENSE)
-
-### Bundled font licenses
-
-- **Nunito** is licensed under the SIL Open Font License 1.1. See [licenses/Nunito-OFL.txt](licenses/Nunito-OFL.txt).
-- **Google Sans Flex** is licensed under the SIL Open Font License 1.1. See [licenses/GoogleSansFlex-OFL.txt](licenses/GoogleSansFlex-OFL.txt).
-
