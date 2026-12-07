@@ -150,7 +150,6 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()

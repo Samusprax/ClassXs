@@ -1,7 +1,10 @@
 package com.samusprax.classeviva.ui.home
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.snapping.SnapPosition
@@ -59,6 +62,19 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.EventAvailable
+import androidx.compose.material3.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 
 
 @Composable
@@ -177,8 +193,7 @@ fun HomeScreen(
         mutableStateOf(LocalDate.now().plusDays(1))
     }
     var dragAmount by remember { mutableFloatStateOf(0f) }
-
-    val dayAgenda = viewModel.eventsForDay(selectedDate)
+    var refreshComplete by remember { mutableStateOf(false) }
 
     PullToRefreshBox(
         modifier = Modifier.fillMaxSize(),
@@ -186,6 +201,7 @@ fun HomeScreen(
         onRefresh = {
             scope.launch {
                 isRefreshing = true
+                refreshComplete = false
                 try {
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                     val today = LocalDate.now()
@@ -194,27 +210,69 @@ fun HomeScreen(
                         dateFrom = today.minusDays(30).format(formatter),
                         dateTo = today.plusDays(30).format(formatter)
                     )
+                    delay(400.milliseconds)
+                    refreshComplete  = true
                 } catch (e: Exception){
 
                 }finally {
-                    delay(400.milliseconds)
                     isRefreshing = false
+                    delay(400.milliseconds)
+                    refreshComplete = false
                 }
             }
         },
         state = pullState,
         indicator = {
-            PullToRefreshDefaults.LoadingIndicator(
-                state = pullState,
-                isRefreshing = isRefreshing,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(
-                        top = contentPadding.calculateTopPadding() + 56.dp
-                    )
+            val scale by animateFloatAsState(
+                targetValue = if (isRefreshing || refreshComplete) {
+                    1f
+                } else {
+                    pullState.distanceFraction.coerceIn(0f, 1f)
+                },
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow
+                ),
+                label = "LoadingIndicatorScale"
             )
-        }
 
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = contentPadding.calculateTopPadding() + 100.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = scale.coerceIn(0f, 1f)
+                        },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        AnimatedContent(
+                            targetState = refreshComplete,
+                            label = "RefreshIndicatorIcon"
+                        ) { isComplete ->
+                            if (isComplete) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = "Refresh complete",
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            } else {
+                                LoadingIndicator()
+                            }
+                        }
+                    }
+                }
+            }
+            }
     ) {
         LazyColumn(
             modifier = Modifier
@@ -285,16 +343,56 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         if (tasks.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.no_homework_for_this_day),
-                                modifier = Modifier.padding(horizontal = 20.dp)
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                                    .height(180.dp)
+                                    .clip(MaterialTheme.shapes.extraLarge)
+                                    //.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.EventAvailable,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(40.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+
+                                Spacer(Modifier.height(12.dp))
+
+                                Text(
+                                    text = stringResource(R.string.no_homework_for_this_day),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         } else {
                             tasks.forEach { task ->
                                 Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                                     HomeworkCard(task = task)
                                 }
                             }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .height(180.dp)
+                                .clip(MaterialTheme.shapes.extraLarge)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "work in progress widgets",
+                                modifier = Modifier.padding(24.dp),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }

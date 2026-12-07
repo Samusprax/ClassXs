@@ -1,5 +1,9 @@
 package com.samusprax.classeviva.ui.school
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,9 +21,16 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -30,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -97,6 +109,7 @@ fun SchoolScreen(contentPadding : PaddingValues,
     val currentRoute = backStackEntry?.destination?.route ?: "school"
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
+    var refreshComplete by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
         modifier = Modifier
@@ -108,25 +121,68 @@ fun SchoolScreen(contentPadding : PaddingValues,
                 isRefreshing = true
                 try {
                     viewModel.refreshGrades()
+                    delay(400.milliseconds)
+                    refreshComplete = true
                 } catch (e: Exception){
 
                 }finally {
-                    delay(400.milliseconds)
                     isRefreshing = false
+                    delay(400.milliseconds)
+                    refreshComplete = false
                 }
             }
         },
         state = pullState,
         indicator = {
-            PullToRefreshDefaults.LoadingIndicator(
-                state = pullState,
-                isRefreshing = isRefreshing,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(
-                        top = contentPadding.calculateTopPadding()
-                    )
+            val scale by animateFloatAsState(
+                targetValue = if (isRefreshing || refreshComplete) {
+                    1f
+                } else {
+                    pullState.distanceFraction.coerceIn(0f, 1f)
+                },
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow
+                ),
+                label = "LoadingIndicatorScale"
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = contentPadding.calculateTopPadding() + 16.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = scale.coerceIn(0f, 1f)
+                        },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        AnimatedContent(
+                            targetState = refreshComplete,
+                            label = "RefreshIndicatorIcon"
+                        ) { isComplete ->
+                            if (isComplete) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = "Refresh complete",
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            } else {
+                                LoadingIndicator()
+                            }
+                        }
+                    }
+                }
+            }
         }
 
     ) {
