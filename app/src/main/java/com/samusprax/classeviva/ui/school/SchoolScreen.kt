@@ -4,45 +4,46 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.samusprax.classeviva.R
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Card
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -89,7 +90,6 @@ fun Modifier.swipeBetweenScreens(
                     launchSingleTop = true
                     restoreState = true
                 }
-
             }
         },
         onDragCancel = {
@@ -97,13 +97,15 @@ fun Modifier.swipeBetweenScreens(
         }
     )
 }
+
 val routes = navItems.map { it.route }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SchoolScreen(contentPadding : PaddingValues,
-                 navController : NavController,
-                 viewModel: AgendaViewModel
+fun SchoolScreen(
+    contentPadding: PaddingValues,
+    navController: NavController,
+    viewModel: AgendaViewModel
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -111,10 +113,27 @@ fun SchoolScreen(contentPadding : PaddingValues,
     var isRefreshing by remember { mutableStateOf(false) }
     var refreshComplete by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
+
+    val sortedGrades = remember(viewModel.grades) {
+        viewModel.grades.sortedWith(
+            compareByDescending<Grade> { grade ->
+                grade.evtDate?.let { rawDate ->
+                    runCatching {
+                        LocalDate.parse(rawDate, DateTimeFormatter.ISO_LOCAL_DATE)
+                    }.getOrNull()
+                }
+            }.thenByDescending { it.evtId }
+        )
+    }
+
     PullToRefreshBox(
         modifier = Modifier
             .fillMaxSize()
-            .swipeBetweenScreens(currentRoute=currentRoute,routes=routes,navController=navController),
+            .swipeBetweenScreens(
+                currentRoute = currentRoute,
+                routes = routes,
+                navController = navController
+            ),
         isRefreshing = isRefreshing,
         onRefresh = {
             scope.launch {
@@ -123,9 +142,8 @@ fun SchoolScreen(contentPadding : PaddingValues,
                     viewModel.refreshGrades()
                     delay(400.milliseconds)
                     refreshComplete = true
-                } catch (e: Exception){
-
-                }finally {
+                } catch (e: Exception) {
+                } finally {
                     isRefreshing = false
                     delay(400.milliseconds)
                     refreshComplete = false
@@ -184,7 +202,6 @@ fun SchoolScreen(contentPadding : PaddingValues,
                 }
             }
         }
-
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -196,14 +213,14 @@ fun SchoolScreen(contentPadding : PaddingValues,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (viewModel.grades.isEmpty()) {
+            if (sortedGrades.isEmpty()) {
                 item {
                     Text("No grades to display")
                 }
             } else {
                 itemsIndexed(
-                    items = viewModel.grades,
-                    key = { index, grades -> grades.evtId ?: index }
+                    items = sortedGrades,
+                    key = { _, grade -> grade.evtId ?: grade.hashCode() }
                 ) { _, grade ->
                     GradeCard(grade)
                 }
@@ -213,37 +230,78 @@ fun SchoolScreen(contentPadding : PaddingValues,
 }
 @Composable
 private fun GradeCard(grade: Grade) {
-    Card(
-        modifier = Modifier.fillMaxWidth()
+    val value = grade.decimalValue
+    val (badgeBg, badgeText) = when {
+        value == null -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        value >= 6.0 -> Color(0xFF1B5E20).copy(alpha = 0.15f) to Color(0xFF2E7D32)
+        else -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+    }
+
+    val formattedDate = remember(grade.evtDate) {
+        grade.evtDate?.let { raw ->
+            runCatching {
+                LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE)
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            }.getOrDefault(raw)
+        }
+    }
+
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = grade.subjectDesc ?: "Unknown subject",
-                style = MaterialTheme.typography.titleMedium
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = grade.subjectDesc ?: "Materia sconosciuta",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
-            Text(
-                text = "Grade: ${grade.displayValue ?: grade.decimalValue?.toString() ?: "—"}",
-                style = MaterialTheme.typography.headlineSmall
-            )
+                val meta = listOfNotNull(formattedDate, grade.componentDesc).joinToString(" • ")
+                if (meta.isNotEmpty()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-            grade.evtDate?.let {
-                Text("Date: $it")
+                grade.teacherName?.let { teacher ->
+                    Text(
+                        text = teacher,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
-            grade.periodDesc?.let {
-                Text("Period: $it")
-            }
-
-            grade.componentDesc?.let {
-                Text("Component: $it")
-            }
-
-            grade.teacherName?.let {
-                Text("Teacher: $it")
+            Surface(
+                modifier = Modifier.size(52.dp),
+                shape = CircleShape,
+                color = badgeBg,
+                contentColor = badgeText
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = grade.displayValue ?: grade.decimalValue?.toString() ?: "—",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
