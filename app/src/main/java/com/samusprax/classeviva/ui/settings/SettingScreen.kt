@@ -1,73 +1,63 @@
 package com.samusprax.classeviva.ui.settings
 
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.samusprax.classeviva.api.Agenda
-import com.samusprax.classeviva.api.AgendaResponse
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.layout.*
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.SettingsBrightness
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import android.widget.Toast
-import androidx.compose.foundation.layout.aspectRatio
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.RadioButton
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.samusprax.classeviva.R
+import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.BuildConfig
+import com.samusprax.classeviva.R
+import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.ui.navigation.navItems
 
 fun Modifier.swipeBetweenScreens(
@@ -87,10 +77,8 @@ fun Modifier.swipeBetweenScreens(
 
             val targetIndex = when {
                 currentIndex < 0 -> currentIndex
-                dragAmount < -80f && currentIndex < routes.lastIndex ->
-                    currentIndex + 1
-                dragAmount > 80f && currentIndex > 0 ->
-                    currentIndex - 1
+                dragAmount < -80f && currentIndex < routes.lastIndex -> currentIndex + 1
+                dragAmount > 80f && currentIndex > 0 -> currentIndex - 1
                 else -> currentIndex
             }
 
@@ -104,7 +92,6 @@ fun Modifier.swipeBetweenScreens(
                     launchSingleTop = true
                     restoreState = true
                 }
-
             }
         },
         onDragCancel = {
@@ -112,20 +99,25 @@ fun Modifier.swipeBetweenScreens(
         }
     )
 }
-val routes = navItems.map { it.route }
 
 @Composable
 fun SettingsScreen(
     contentPadding: PaddingValues,
-    navController : NavController,
+    navController: NavController,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     pureBlack: Boolean,
     onPureBlackChange: (Boolean) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val dropdownArrowRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        label = "dropdownArrowRotation"
+    )
+    val routes = remember { navItems.map { it.route } }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -139,10 +131,6 @@ fun SettingsScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
-
-
-
         item {
             Text(
                 text = stringResource(R.string.preferences),
@@ -152,7 +140,9 @@ fun SettingsScreen(
         }
 
         item {
-            val currentLocale = AppCompatDelegate.getApplicationLocales()[0]?.displayLanguage?.replaceFirstChar { it.uppercase() }
+            val currentLocale = AppCompatDelegate.getApplicationLocales()[0]
+                ?.displayLanguage
+                ?.replaceFirstChar { it.uppercase() }
                 ?: stringResource(R.string.language_system)
 
             Surface(
@@ -167,6 +157,9 @@ fun SettingsScreen(
                         SettingClickableItem(
                             title = stringResource(R.string.app_language),
                             subtitle = currentLocale,
+                            leadingIcon = Icons.Outlined.Language,
+                            trailingIcon = Icons.Outlined.ArrowDropDown,
+                            trailingIconModifier = Modifier.rotate(dropdownArrowRotation),
                             onClick = { expanded = true }
                         )
 
@@ -209,7 +202,6 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
 
-
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -243,16 +235,17 @@ fun SettingsScreen(
                                         )
                                     }
                                 ) {
-                                    Text(text = when (mode) {
-                                        ThemeMode.System -> stringResource(R.string.theme_system)
-                                        ThemeMode.Light -> stringResource(R.string.theme_light)
-                                        ThemeMode.Dark -> stringResource(R.string.theme_dark)
-                                    })
+                                    Text(
+                                        text = when (mode) {
+                                            ThemeMode.System -> stringResource(R.string.theme_system)
+                                            ThemeMode.Light -> stringResource(R.string.theme_light)
+                                            ThemeMode.Dark -> stringResource(R.string.theme_dark)
+                                        }
+                                    )
                                 }
                             }
                         }
                     }
-
 
                     AnimatedVisibility(visible = themeMode == ThemeMode.Dark) {
                         Column {
@@ -273,11 +266,13 @@ fun SettingsScreen(
                 }
             }
         }
+
         item {
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 8.dp)
             )
         }
+
         item {
             Text(
                 text = stringResource(R.string.app_info),
@@ -327,27 +322,42 @@ fun SettingsScreen(
     }
 }
 
-
 @Composable
 fun SettingSwitchItem(
     title: String,
     subtitle: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .clickable { onCheckedChange(!checked) }
             .padding(12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange
@@ -359,20 +369,46 @@ fun SettingSwitchItem(
 fun SettingClickableItem(
     title: String,
     subtitle: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    trailingIconModifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
             .padding(12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (trailingIcon != null) {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = trailingIconModifier.size(24.dp)
+            )
         }
     }
 }
