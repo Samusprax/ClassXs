@@ -72,7 +72,7 @@ import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
-import com.samusprax.classeviva.ui.school.AllGradesScreen
+import com.samusprax.classeviva.ui.school.GradesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
@@ -127,6 +127,7 @@ class MainActivity : AppCompatActivity() {
                 pureBlack = pureBlack && darkTheme
             ) {
                 SchoolApp(
+                    viewModel = viewModel(),
                     themeMode = themeMode,
                     onThemeModeChange = { themeMode = it },
                     pureBlack = pureBlack,
@@ -139,7 +140,7 @@ class MainActivity : AppCompatActivity() {
 
 @Composable
 fun SchoolApp(
-    viewModel: AgendaViewModel = viewModel(),
+    viewModel: AgendaViewModel,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     pureBlack: Boolean,
@@ -323,7 +324,7 @@ fun SchoolApp(
         },
         bottomBar = {
             AppBottomBar(
-                showBottomBar = currentRoute != "account" && currentRoute != "all_grades",
+                showBottomBar = currentRoute != "account" && currentRoute != "grades",
                 navController = navController,
                 navBackStackEntry = navBackStackEntry,
                 activeTabRoute = currentRoute,
@@ -339,7 +340,7 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "all_grades"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioLowBouncy,
@@ -372,8 +373,8 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "all_grades"
-                val isInitialDeep = initialRoute == "account" || initialRoute == "all_grades"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades"
+                val isInitialDeep = initialRoute == "account" || initialRoute == "grades"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -426,13 +427,6 @@ fun SchoolApp(
                 ) + fadeOut()
             }
         ) {
-            composable("all_grades") {
-                AllGradesScreen(
-                    viewModel = viewModel,
-                    contentPadding = contentPadding,
-                    onBack = { navController.popBackStack() }
-                )
-            }
             composable("home") {
                 HomeScreen(
                     contentPadding = contentPadding,
@@ -447,7 +441,7 @@ fun SchoolApp(
                     navController = navController,
                     viewModel = viewModel,
                     onOpenAllGrades = {
-                        navController.navigate("all_grades") {
+                        navController.navigate("grades") {
                             launchSingleTop = true
                         }
                     }
@@ -465,6 +459,12 @@ fun SchoolApp(
             }
             composable("account") {
                 AccountScreen(contentPadding = contentPadding, viewModel = viewModel)
+            }
+            composable("grades") {
+                GradesScreen(
+                    viewModel = viewModel,
+                    contentPadding = contentPadding,
+                )
             }
         }
     }

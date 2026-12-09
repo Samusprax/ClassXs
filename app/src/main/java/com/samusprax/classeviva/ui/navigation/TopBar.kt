@@ -113,7 +113,7 @@ fun TopBar(
 ) {
     val isHome = currentRoute == "home"
     val isDeepScreen =
-        currentRoute == "account"
+        currentRoute == "account" || currentRoute == "grades"
 
     val sideSlotWidth = 68.dp
 
@@ -180,6 +180,7 @@ fun TopBar(
                 currentRoute == "settings" -> stringResource(R.string.settings)
                 currentRoute == "school" -> stringResource(R.string.school)
                 currentRoute == "account" -> "Account"
+                currentRoute == "grades" -> stringResource(R.string.grades)
                 else -> ""
             }
 

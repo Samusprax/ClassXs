@@ -174,7 +174,7 @@ fun SettingsScreen(
                 ?: stringResource(R.string.language_system)
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth()
             ) {

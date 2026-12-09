@@ -36,4 +36,7 @@
     <string name="oled_background">OLED background</string>
     <string name="oled_background_subtitle">Optimized for OLED/AMOLED screens</string>
     <string name="view_repo">View Repository</string>
+    <string name="grades">Grades</string>
+    <string name="no_grades">No grades</string>
+    <string name="grades_registered">%1$d Grades registered</string>
 </resources>

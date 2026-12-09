@@ -33,10 +33,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun AllGradesScreen(
+fun GradesScreen(
     viewModel: AgendaViewModel,
     contentPadding: PaddingValues,
-    onBack: () -> Unit
 ) {
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
@@ -50,28 +49,9 @@ fun AllGradesScreen(
         )
     }
 
-    var dragAmount = 0f
-
     LazyColumn(
         modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(onBack) {
-                detectHorizontalDragGestures(
-                    onHorizontalDrag = { change, amount ->
-                        dragAmount += amount
-                        change.consume()
-                    },
-                    onDragEnd = {
-                        if (dragAmount > 80f) {
-                            onBack()
-                        }
-                        dragAmount = 0f
-                    },
-                    onDragCancel = {
-                        dragAmount = 0f
-                    }
-                )
-            },
+            .fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
             top = contentPadding.calculateTopPadding() + 16.dp,

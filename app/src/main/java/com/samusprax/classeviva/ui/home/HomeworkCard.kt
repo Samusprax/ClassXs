@@ -67,13 +67,13 @@ fun HomeworkCard(task: Agenda) {
 
     Card(
         modifier = Modifier
-            .fillMaxWidth()
             .animateContentSize()
+            .clip(shape = RoundedCornerShape(24.dp))
             .combinedClickable(
                 onClick = { notesExpanded = !notesExpanded },
                 onLongClick = { showDetails = true }
             ),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
@@ -147,7 +147,7 @@ fun HomeworkCard(task: Agenda) {
                 modifier = Modifier
                     .widthIn(max = 420.dp)
                     .heightIn(max = 600.dp),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp
             ) {
