@@ -60,6 +60,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -72,6 +73,7 @@ import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
+import com.samusprax.classeviva.ui.school.BelowSixSubjectsWidgetScreen
 import com.samusprax.classeviva.ui.school.GradesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
@@ -427,6 +429,12 @@ fun SchoolApp(
                 ) + fadeOut()
             }
         ) {
+            composable("below_six_subjects") {
+                BelowSixSubjectsWidgetScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable("home") {
                 HomeScreen(
                     contentPadding = contentPadding,
