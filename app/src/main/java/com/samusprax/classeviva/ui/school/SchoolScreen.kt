@@ -10,25 +10,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes.Companion.Cookie12Sided
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,12 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.RoundedPolygon
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -61,9 +58,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.milliseconds
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.Warning
 
 fun Modifier.swipeBetweenScreens(
     currentRoute: String,
@@ -114,7 +108,8 @@ val routes = navItems.map { it.route }
 fun SchoolScreen(
     contentPadding: PaddingValues,
     navController: NavController,
-    viewModel: AgendaViewModel
+    viewModel: AgendaViewModel,
+    onOpenAllGrades: () -> Unit = { navController.navigate("all_grades") }
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -135,6 +130,11 @@ fun SchoolScreen(
         )
     }
 
+    val average = remember(sortedGrades) {
+        val nums = sortedGrades.mapNotNull { it.decimalValue }
+        if (nums.isNotEmpty()) nums.average() else null
+    }
+
     PullToRefreshBox(
         modifier = Modifier
             .fillMaxSize()
@@ -151,7 +151,7 @@ fun SchoolScreen(
                     viewModel.refreshGrades()
                     delay(400.milliseconds)
                     refreshComplete = true
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                 } finally {
                     isRefreshing = false
                     delay(400.milliseconds)
@@ -222,96 +222,194 @@ fun SchoolScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (sortedGrades.isEmpty()) {
-                item {
-                    Text("No grades to display")
-                }
-            } else {
-                itemsIndexed(
-                    items = sortedGrades,
-                    key = { _, grade -> grade.evtId ?: grade.hashCode() }
-                ) { _, grade ->
-                    GradeCard(grade)
-                }
+            item(key = "grades_widget") {
+                GradesSummaryWidget(
+                    grades = sortedGrades,
+                    average = average,
+                    onClick = onOpenAllGrades
+                )
             }
         }
     }
 }
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 @Composable
-private fun GradeCard(grade: Grade) {
-    val value = grade.decimalValue
-    val (badgeBg, badgeText) = when {
-        value == null -> Color(0xFF1565C0).copy(alpha = 0.15f) to Color(0xFF1565C0)
-        value >= 6.0 -> Color(0xFF1B5E20).copy(alpha = 0.15f) to Color(0xFF2E7D32)
-        else -> Color(0xFFC62828).copy(alpha = 0.15f) to Color(0xFFC62828)
+private fun GradesSummaryWidget(
+    grades: List<Grade>,
+    average: Double?,
+    onClick: () -> Unit
+) {
+    val (avgBg, avgFg) = when {
+        average == null -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        average >= 6.0 -> Color(0xFF1B5E20).copy(alpha = 0.14f) to Color(0xFF2E7D32)
+        else -> Color(0xFFC62828).copy(alpha = 0.14f) to Color(0xFFC62828)
     }
 
-    val formattedDate = remember(grade.evtDate) {
-        grade.evtDate?.let { raw ->
-            runCatching {
-                LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE)
-                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-            }.getOrDefault(raw)
-        }
-    }
+    val recentGrades = remember(grades) { grades.take(3) }
 
     ElevatedCard(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(28.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = grade.subjectDesc ?: "Materia sconosciuta",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.School,
+                                contentDescription = null,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
 
-                val meta = listOfNotNull(formattedDate, grade.componentDesc).joinToString(" • ")
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "Voti",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (grades.isEmpty()) {
+                                "Nessun voto registrato"
+                            } else {
+                                "${grades.size} voti registrati"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
-                grade.teacherName?.let { teacher ->
-                    Text(
-                        text = teacher,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = avgBg,
+                    contentColor = avgFg
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "MEDIA",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = average?.let { "%.2f".format(it).replace('.', ',') } ?: "—",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = CircleShape,
-                color = badgeBg,
-                contentColor = badgeText
-            ) {
-                Box(contentAlignment = Alignment.Center) {
+            if (recentGrades.isNotEmpty()) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = grade.displayValue ?: grade.decimalValue?.toString() ?: "—",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        text = "Più recenti",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    recentGrades.forEach { grade ->
+                        RecentGradeMiniRow(grade = grade)
+                    }
                 }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Visualizza tutti",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.size(4.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentGradeMiniRow(grade: Grade) {
+    val valNum = grade.decimalValue
+    val (chipBg, chipFg) = when {
+        valNum == null -> Color(0xFF1565C0).copy(alpha = 0.15f) to Color(0xFF1565C0)
+        valNum >= 6.0 -> Color(0xFF1B5E20).copy(alpha = 0.15f) to Color(0xFF2E7D32)
+        else -> Color(0xFFC62828).copy(alpha = 0.15f) to Color(0xFFC62828)
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = grade.subjectDesc ?: "Materia sconosciuta",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            grade.componentDesc?.takeIf { it.isNotBlank() }?.let { comp ->
+                Text(
+                    text = comp,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Surface(
+            shape = CircleShape,
+            color = chipBg,
+            contentColor = chipFg,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = grade.displayValue ?: grade.decimalValue?.toString() ?: "—",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }

@@ -1,10 +1,9 @@
 package com.samusprax.classeviva
 
-
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -28,75 +27,61 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.api.whoAmI
+import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
+import com.samusprax.classeviva.ui.school.AllGradesScreen
+import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
-import com.samusprax.classeviva.ui.home.*
 import kotlinx.coroutines.launch
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.compose.ui.res.stringResource
-import androidx.appcompat.app.AppCompatActivity
-import com.samusprax.classeviva.data.AgendaViewModel
-import com.samusprax.classeviva.data.loaduser
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import androidx.activity.viewModels
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.ui.draw.scale
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.IntOffset
-import androidx.navigation.NavController
-import kotlin.text.compareTo
-import com.samusprax.classeviva.ui.school.SchoolScreen
-import java.time.Instant
-import java.time.ZoneOffset
 
 enum class ThemeMode { System, Light, Dark }
+
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -150,14 +135,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-    }
+}
 
 @Composable
-fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
-              themeMode: ThemeMode,
-              onThemeModeChange: (ThemeMode) -> Unit,
-              pureBlack: Boolean,
-              onPureBlackChange: (Boolean) -> Unit
+fun SchoolApp(
+    viewModel: AgendaViewModel = viewModel(),
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    pureBlack: Boolean,
+    onPureBlackChange: (Boolean) -> Unit
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -166,6 +152,7 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     var selectedDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
     var showDatePicker by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
         val savedUser = prefs.getString("saved_username", null)
@@ -178,12 +165,14 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 val today = LocalDate.now()
                 viewModel.refreshAgenda(
                     dateFrom = today.minusDays(30).format(formatter),
-                    dateTo = today.plusDays(30).format(formatter))
+                    dateTo = today.plusDays(30).format(formatter)
+                )
                 viewModel.refreshGrades()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
             }
         }
     }
+
     var hasSavedPassword by remember { mutableStateOf(false) }
 
     LaunchedEffect(currentRoute) {
@@ -194,12 +183,11 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
         hasSavedPassword =
             !prefs.getString("saved_password", null).isNullOrBlank()
     }
+
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate
-                .toEpochDay() * 86_400_000L
+            initialSelectedDateMillis = selectedDate.toEpochDay() * 86_400_000L
         )
-
 
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
@@ -222,6 +210,7 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
             DatePicker(state = datePickerState)
         }
     }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -231,21 +220,31 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 onBack = { navController.popBackStack() },
                 actions = {
                     Box(contentAlignment = Alignment.CenterEnd) {
-
                         AnimatedContent(
                             targetState = when {
-
-                                currentRoute=="home" || currentRoute=="settings"||currentRoute=="school" -> "user"
+                                currentRoute == "home" || currentRoute == "settings" || currentRoute == "school" -> "user"
                                 else -> "none"
                             },
                             transitionSpec = {
                                 (fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
-                                        scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)) +
-                                        slideInHorizontally(initialOffsetX = { it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
+                                        scaleIn(
+                                            initialScale = 0.92f,
+                                            animationSpec = spring(
+                                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                                stiffness = Spring.StiffnessLow
+                                            )
+                                        ) +
+                                        slideInHorizontally(
+                                            initialOffsetX = { it / 2 },
+                                            animationSpec = spring(stiffness = Spring.StiffnessLow)
+                                        ))
                                     .togetherWith(
                                         fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
                                                 scaleOut(targetScale = 0.92f) +
-                                                slideOutHorizontally(targetOffsetX = { it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow))
+                                                slideOutHorizontally(
+                                                    targetOffsetX = { it / 2 },
+                                                    animationSpec = spring(stiffness = Spring.StiffnessLow)
+                                                )
                                     )
                             },
                             label = "RightActionsContent"
@@ -266,7 +265,6 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                                         IconButton(
                                             onClick = { navController.navigate("account") },
                                             modifier = Modifier
-                                                //.padding(end = 12.dp)
                                                 .size(48.dp)
                                                 .clip(CircleShape)
                                         ) {
@@ -278,46 +276,54 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                                         }
                                     }
                                 }
-
                             }
-                        }    }
-                },
-                navigationIcon = {AnimatedContent(targetState = currentRoute,
-                    transitionSpec = {
-                        (fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
-                                scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)) +
-                                slideInHorizontally(initialOffsetX = { -it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
-                            .togetherWith(
-                                fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
-                                        scaleOut(targetScale = 0.92f) +
-                                        slideOutHorizontally(targetOffsetX = { -it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow))
-                            )
-                    },
-                    label = "RightActionsContent"
-                ) { currentRoute -> when (currentRoute) {
-                    "home" -> {
-                        IconButton(onClick = {showDatePicker = true}, modifier = Modifier.padding(start = 12.dp)) {
-                            Icon(Icons.Default.Event, contentDescription = "Open menu")
                         }
                     }
-//                        "school" -> {
-//                            IconButton(onClick = onSchoolAction) {
-//                                Icon(Icons.Default.Search, contentDescription = "Search")
-//                            }
-//                        }
-//                        "settings" -> {
-//                            IconButton(onClick = onSettingsAction) {
-//                                Icon(Icons.Default.Settings, contentDescription = "Settings")
-//                            }
-              } }
-
+                },
+                navigationIcon = {
+                    AnimatedContent(
+                        targetState = currentRoute,
+                        transitionSpec = {
+                            (fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                                    scaleIn(
+                                        initialScale = 0.92f,
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioLowBouncy,
+                                            stiffness = Spring.StiffnessLow
+                                        )
+                                    ) +
+                                    slideInHorizontally(
+                                        initialOffsetX = { -it / 2 },
+                                        animationSpec = spring(stiffness = Spring.StiffnessLow)
+                                    ))
+                                .togetherWith(
+                                    fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                                            scaleOut(targetScale = 0.92f) +
+                                            slideOutHorizontally(
+                                                targetOffsetX = { -it / 2 },
+                                                animationSpec = spring(stiffness = Spring.StiffnessLow)
+                                            )
+                                )
+                        },
+                        label = "LeftActionsContent"
+                    ) { route ->
+                        when (route) {
+                            "home" -> {
+                                IconButton(
+                                    onClick = { showDatePicker = true },
+                                    modifier = Modifier.padding(start = 12.dp)
+                                ) {
+                                    Icon(Icons.Default.Event, contentDescription = "Open menu")
+                                }
+                            }
+                        }
                     }
-
+                }
             )
         },
         bottomBar = {
             AppBottomBar(
-                showBottomBar = currentRoute!="account",
+                showBottomBar = currentRoute != "account" && currentRoute != "all_grades",
                 navController = navController,
                 navBackStackEntry = navBackStackEntry,
                 activeTabRoute = currentRoute,
@@ -333,10 +339,7 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep =
-                    targetRoute == "account"
-                val isInitialDeep =
-                    initialRoute == "account"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "all_grades"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioLowBouncy,
@@ -369,11 +372,8 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep =
-                    targetRoute == "account"
-
-                val isInitialDeep =
-                    initialRoute == "account"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "all_grades"
+                val isInitialDeep = initialRoute == "account" || initialRoute == "all_grades"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -426,16 +426,32 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 ) + fadeOut()
             }
         ) {
+            composable("all_grades") {
+                AllGradesScreen(
+                    viewModel = viewModel,
+                    contentPadding = contentPadding,
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable("home") {
                 HomeScreen(
                     contentPadding = contentPadding,
-                    viewModel=viewModel,
-                    selectedDate=selectedDate,
+                    viewModel = viewModel,
+                    selectedDate = selectedDate,
                     onSelectedDateChange = { selectedDate = it }
                 )
             }
             composable("school") {
-                SchoolScreen(contentPadding = contentPadding,navController = navController,viewModel=viewModel)
+                SchoolScreen(
+                    contentPadding = contentPadding,
+                    navController = navController,
+                    viewModel = viewModel,
+                    onOpenAllGrades = {
+                        navController.navigate("all_grades") {
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
             composable("settings") {
                 SettingsScreen(
@@ -448,15 +464,14 @@ fun SchoolApp(viewModel: AgendaViewModel = viewModel(),
                 )
             }
             composable("account") {
-                AccountScreen(contentPadding = contentPadding,viewModel=viewModel)
+                AccountScreen(contentPadding = contentPadding, viewModel = viewModel)
             }
         }
     }
 }
 
-
 @Composable
-fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
+fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
     var username by remember { mutableStateOf(prefs.getString("saved_username", "") ?: "") }
@@ -502,7 +517,8 @@ fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
                         val today = LocalDate.now()
                         viewModel.refreshAgenda(
                             dateFrom = today.minusDays(30).format(formatter),
-                            dateTo = today.plusDays(30).format(formatter))
+                            dateTo = today.plusDays(30).format(formatter)
+                        )
                         message = loginSuccessful
 
                         prefs.edit()
@@ -510,7 +526,7 @@ fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
                             .putString("saved_password", password)
                             .putBoolean("is_logged", true)
                             .apply()
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         message = loginFailed
                     } finally {
                         isLoading = false
@@ -527,15 +543,8 @@ fun AccountScreen(contentPadding: PaddingValues,viewModel: AgendaViewModel) {
             )
         }
         Text(message.toString())
-
-
     }
 }
-
-
-
-
-
 
 @Composable
 fun TestScreen() {
@@ -583,4 +592,3 @@ fun TestScreen() {
         Text(output2)
     }
 }
-
