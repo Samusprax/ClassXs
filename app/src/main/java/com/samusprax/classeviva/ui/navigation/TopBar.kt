@@ -221,7 +221,7 @@ fun TopBar(
                             text = when (currentStage) {
                                 0 -> greeting
                                 1 -> userName
-                                else -> "Classeviva"
+                                else -> stringResource(R.string.app_name)
                             },
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = if (currentStage == 2) FontWeight.ExtraBold else FontWeight.Bold,

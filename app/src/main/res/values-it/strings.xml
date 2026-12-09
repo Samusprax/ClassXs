@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Classeviva</string>
+    <string name="app_name">ClassFlow</string>
     <string name="login_successful">Accesso effettuato</string>
     <string name="login_failed">Accesso non riuscito</string>
     <string name="logging_in">Accesso in corso…</string>
@@ -24,8 +24,7 @@
     <string name="school">Scuola</string>
     <string name="settings">Impostazioni</string>
     <string name="user">Utente</string>
-    <string name="app_info">Info sull\'app</string>
-    <string name="app_version">Versione %1$s</string>
+    <string name="app_info">Info</string>
     <string name="preferences">Preferenze</string>
     <string name="app_language">Lingua dell\'app</string>
     <string name="language_system">Lingua di sistema</string>
@@ -36,5 +35,5 @@
     <string name="theme_dark">Scuro</string>
     <string name="oled_background">Sfondo OLED</string>
     <string name="oled_background_subtitle">Ottimizzato per schermi OLED/AMOLED</string>
-
+    <string name="view_repo">Vedi repository</string>
 </resources>

@@ -381,29 +381,29 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                                .height(180.dp)
-                                .clip(MaterialTheme.shapes.extraLarge)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "work in progress widgets",
-                                modifier = Modifier.padding(24.dp),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+//                        Box(
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .padding(horizontal = 20.dp)
+//                                .height(180.dp)
+//                                .clip(MaterialTheme.shapes.extraLarge)
+//                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+//                            contentAlignment = Alignment.Center
+//                        ) {
+//                            Text(
+//                                text = "work in progress widgets",
+//                                modifier = Modifier.padding(24.dp),
+//                                style = MaterialTheme.typography.titleMedium,
+//                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+//                                textAlign = TextAlign.Center
+//                            )
+//                        }
                     }
                 }
             }
 
 
-            item { Spacer(Modifier.height(6.dp)) }
+            item { Spacer(Modifier.height(6000.dp)) }
         }
     }
 }
