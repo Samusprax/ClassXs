@@ -2,7 +2,7 @@
   <img src="assets/logo.png" width="128" height="128">
 </p>
 
-<h1 align="center">Classeviva</h1>
+<h1 align="center">ClassFlow</h1>
 
 <p align="center">
   <a href="README.md">Italiano</a> | <a href="README.en.md">English</a>
@@ -16,15 +16,15 @@
 </p>
 
 <p align="center">
-  <strong>Classeviva 2.0</strong> is an unofficial Android app that connects to ClasseViva services to retrieve homework assignments and display them in a clean interface built with <strong>Material 3 Expressive</strong>.
+  <strong>ClassFlow</strong> is an unofficial Android app that connects to ClasseViva services to retrieve homework assignments and display them in a clean interface built with <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Samusprax/Classeviva2.0/releases">
-    <img src="https://img.shields.io/github/v/release/Samusprax/Classeviva2.0?include_prereleases&label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
+  <a href="https://github.com/Samusprax/ClassFlow/releases">
+    <img src="https://img.shields.io/github/v/release/Samusprax/ClassFlow?include_prereleases&label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
   </a>&nbsp;&nbsp;
-  <a href="https://github.com/Samusprax/Classeviva2.0/releases">
-    <img src="https://img.shields.io/github/downloads/Samusprax/Classeviva2.0/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
+  <a href="https://github.com/Samusprax/ClassFlow/releases">
+    <img src="https://img.shields.io/github/downloads/Samusprax/ClassFlow/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
   </a>
 </p>
 
@@ -59,7 +59,7 @@
 
 ## Privacy
 
-The app communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
+ClassFlow communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
 
 ## Special Thanks
 
