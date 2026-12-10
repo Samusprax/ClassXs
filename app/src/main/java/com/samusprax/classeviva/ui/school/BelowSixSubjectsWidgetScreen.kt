@@ -64,8 +64,7 @@ private data class SubjectRecoveryDetail(
 @Composable
 fun BelowSixSubjectsWidgetScreen(
     viewModel: AgendaViewModel,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    contentPadding : PaddingValues
 ) {
     val details = remember(viewModel.grades) {
         viewModel.grades
@@ -109,35 +108,9 @@ fun BelowSixSubjectsWidgetScreen(
 
     val edgeCount = remember(details) { details.count { it.isOnTheEdge } }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Materie sotto il 6",
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Indietro"
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
+    LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                top = innerPadding.calculateTopPadding() + 12.dp,
-                end = 16.dp,
-                bottom = innerPadding.calculateBottomPadding() + 20.dp
-            ),
+            contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "summary_header") {
@@ -215,7 +188,7 @@ fun BelowSixSubjectsWidgetScreen(
             }
         }
     }
-}
+
 
 @Composable
 private fun BelowSixOverviewCard(

@@ -113,9 +113,7 @@ val routes = navItems.map { it.route }
 fun SchoolScreen(
     contentPadding: PaddingValues,
     navController: NavController,
-    viewModel: AgendaViewModel,
-    onOpenAllGrades: () -> Unit = { navController.navigate("grades") },
-    onOpenBelowSix: () -> Unit = { navController.navigate("below_six_subjects") }
+    viewModel: AgendaViewModel
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -123,7 +121,8 @@ fun SchoolScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     var refreshComplete by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
-
+    val onOpenAllGrades = { navController.navigate("grades/Grades") }
+    val onOpenBelowSix = { navController.navigate("grades/Insuff") }
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
             compareByDescending<Grade> { grade ->

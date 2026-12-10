@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.Badge
@@ -167,8 +168,8 @@ fun SchoolApp(
                 val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                 val today = LocalDate.now()
                 viewModel.refreshAgenda(
-                    dateFrom = today.minusDays(30).format(formatter),
-                    dateTo = today.plusDays(30).format(formatter)
+                    dateFrom = today.minusDays(7).format(formatter),
+                    dateTo = today.plusDays(14).format(formatter)
                 )
                 viewModel.refreshGrades()
             } catch (_: Exception) {
@@ -219,6 +220,7 @@ fun SchoolApp(
         topBar = {
             TopBar(
                 currentRoute = currentRoute,
+                navController = navController,
                 scrollBehavior = scrollBehavior,
                 onBack = { navController.popBackStack() },
                 actions = {
@@ -319,6 +321,14 @@ fun SchoolApp(
                                     Icon(Icons.Default.Event, contentDescription = "Open menu")
                                 }
                             }
+                            "school" -> {
+                                IconButton(
+                                    onClick = { showDatePicker = true },
+                                    modifier = Modifier.padding(start = 12.dp)
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = "Open menu")
+                                }
+                            }
                         }
                     }
                 }
@@ -326,7 +336,7 @@ fun SchoolApp(
         },
         bottomBar = {
             AppBottomBar(
-                showBottomBar = currentRoute != "account" && currentRoute != "grades",
+                showBottomBar = currentRoute != "account" && currentRoute != "grades/{state}",
                 navController = navController,
                 navBackStackEntry = navBackStackEntry,
                 activeTabRoute = currentRoute,
@@ -342,7 +352,7 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "grades"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioLowBouncy,
@@ -375,8 +385,8 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "grades"
-                val isInitialDeep = initialRoute == "account" || initialRoute == "grades"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}"
+                val isInitialDeep = initialRoute == "account" || initialRoute == "grades/{state}"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -429,12 +439,6 @@ fun SchoolApp(
                 ) + fadeOut()
             }
         ) {
-            composable("below_six_subjects") {
-                BelowSixSubjectsWidgetScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
-                )
-            }
             composable("home") {
                 HomeScreen(
                     contentPadding = contentPadding,
@@ -447,12 +451,7 @@ fun SchoolApp(
                 SchoolScreen(
                     contentPadding = contentPadding,
                     navController = navController,
-                    viewModel = viewModel,
-                    onOpenAllGrades = {
-                        navController.navigate("grades") {
-                            launchSingleTop = true
-                        }
-                    }
+                    viewModel = viewModel
                 )
             }
             composable("settings") {
@@ -468,10 +467,13 @@ fun SchoolApp(
             composable("account") {
                 AccountScreen(contentPadding = contentPadding, viewModel = viewModel)
             }
-            composable("grades") {
+            composable("grades/{state}") { backStackEntry ->
+                val state = backStackEntry.arguments?.getString("state") ?: "Grades"
+
                 GradesScreen(
                     viewModel = viewModel,
                     contentPadding = contentPadding,
+                    state = state
                 )
             }
         }
@@ -524,8 +526,8 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
                         val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                         val today = LocalDate.now()
                         viewModel.refreshAgenda(
-                            dateFrom = today.minusDays(30).format(formatter),
-                            dateTo = today.plusDays(30).format(formatter)
+                            dateFrom = today.minusDays(7).format(formatter),
+                            dateTo = today.plusDays(14).format(formatter)
                         )
                         message = loginSuccessful
 
@@ -551,52 +553,5 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
             )
         }
         Text(message.toString())
-    }
-}
-
-@Composable
-fun TestScreen() {
-    var output by remember { mutableStateOf("") }
-    var output2 by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(30.dp)
-    ) {
-        Button(
-            onClick = {
-                scope.launch {
-                    output = try {
-                        login("redacted", "redacted").toString()
-                    } catch (e: Exception) {
-                        e.message ?: "Login failed"
-                    }
-                }
-            }
-        ) {
-            Text("Log in")
-        }
-
-        Text(output)
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = {
-                scope.launch {
-                    output2 = try {
-                        whoAmI().toString()
-                    } catch (e: Exception) {
-                        e.message ?: "whoami request failed"
-                    }
-                }
-            }
-        ) {
-            Text("Who am I?")
-        }
-
-        Text(output2)
     }
 }

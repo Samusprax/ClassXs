@@ -38,5 +38,6 @@
     <string name="view_repo">View Repository</string>
     <string name="grades">Grades</string>
     <string name="no_grades">No grades</string>
-    <string name="grades_registered">%1$d Grades registered</string>
+    <string name="grades_registered">%1$d Total grades</string>
+    <string name="insuff">Averages below 6</string>
 </resources>

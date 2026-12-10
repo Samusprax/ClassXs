@@ -38,5 +38,6 @@
     <string name="view_repo">Vedi repository</string>
     <string name="grades">Voti</string>
     <string name="no_grades">Non ci sono voti</string>
-    <string name="grades_registered">%1$d Voti registati</string>
+    <string name="grades_registered">%1$d Voti totali</string>
+    <string name="insuff">Insufficienze</string>
 </resources>

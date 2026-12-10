@@ -73,6 +73,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.samusprax.classeviva.R
 
 private class SmoothedHeaderValues(
@@ -109,14 +111,17 @@ fun TopBar(
     showInfoButton: Boolean = false,
     onInfoClick: () -> Unit = {},
     infoNextToAction: Boolean = false,
-    actions: @Composable RowScope.() -> Unit = {}
+    actions: @Composable RowScope.() -> Unit = {},
+    navController : NavController
 ) {
     val isHome = currentRoute == "home"
     val isDeepScreen =
-        currentRoute == "account" || currentRoute == "grades"
+        currentRoute == "account" || currentRoute == "grades/{state}"
 
     val sideSlotWidth = 68.dp
-
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val gradesState = backStackEntry?.arguments?.getString("state")
     val smoothed = rememberSmoothedHeaderValues(scrollBehavior.state)
     val smoothedAlpha = smoothed.alpha
     val smoothedOffset = smoothed.offset
@@ -180,7 +185,8 @@ fun TopBar(
                 currentRoute == "settings" -> stringResource(R.string.settings)
                 currentRoute == "school" -> stringResource(R.string.school)
                 currentRoute == "account" -> "Account"
-                currentRoute == "grades" -> stringResource(R.string.grades)
+                currentRoute == "grades/{state}" && gradesState == "Grades" -> stringResource(R.string.grades)
+                currentRoute == "grades/{state}" && gradesState == "Insuff" -> stringResource(R.string.insuff)
                 else -> ""
             }
 

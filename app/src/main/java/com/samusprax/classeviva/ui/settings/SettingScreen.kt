@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Language
@@ -57,6 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,46 +87,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.graphics.shapes.toPath
-
-fun Modifier.swipeBetweenScreens(
-    currentRoute: String,
-    routes: List<String>,
-    navController: NavController
-): Modifier = pointerInput(currentRoute, routes) {
-    var dragAmount = 0f
-
-    detectHorizontalDragGestures(
-        onHorizontalDrag = { change, amount ->
-            dragAmount += amount
-            change.consume()
-        },
-        onDragEnd = {
-            val currentIndex = routes.indexOf(currentRoute)
-
-            val targetIndex = when {
-                currentIndex < 0 -> currentIndex
-                dragAmount < -80f && currentIndex < routes.lastIndex -> currentIndex + 1
-                dragAmount > 80f && currentIndex > 0 -> currentIndex - 1
-                else -> currentIndex
-            }
-
-            dragAmount = 0f
-
-            if (targetIndex >= 0 && targetIndex != currentIndex) {
-                navController.navigate(routes[targetIndex]) {
-                    popUpTo(navController.graph.findStartDestination().id) {
-                        saveState = true
-                    }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
-        },
-        onDragCancel = {
-            dragAmount = 0f
-        }
-    )
-}
+import com.samusprax.classeviva.ui.components.ThemeSelector
+import com.samusprax.classeviva.ui.components.swipeBetweenScreens
+import com.samusprax.classeviva.ui.components.AboutActionCard
+import com.samusprax.classeviva.ui.components.PreferenceCategory
+import com.samusprax.classeviva.ui.components.SettingsActionItem
+import com.samusprax.classeviva.ui.components.SettingsToggle
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -137,10 +105,6 @@ fun SettingsScreen(
     onPureBlackChange: (Boolean) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val dropdownArrowRotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        label = "dropdownArrowRotation"
-    )
     val routes = remember { navItems.map { it.route } }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -158,13 +122,7 @@ fun SettingsScreen(
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
         item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.preferences),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-            )
+            PreferenceCategory(stringResource(R.string.preferences))
         }
 
         item {
@@ -172,139 +130,86 @@ fun SettingsScreen(
                 ?.displayLanguage
                 ?.replaceFirstChar { it.uppercase() }
                 ?: stringResource(R.string.language_system)
+            Box {
+                SettingsActionItem(
+                    title = stringResource(R.string.app_language),
+                    summary = currentLocale,
+                    icon = Icons.Outlined.Language,
+                    shape = RoundedCornerShape(
+                        topStart = 24.dp,
+                        topEnd = 24.dp,
+                        bottomStart = 8.dp,
+                        bottomEnd = 8.dp
+                    ),
+                    onClick = { expanded = true }
+                )
 
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(vertical = 8.dp)
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
                 ) {
-                    Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                        SettingClickableItem(
-                            title = stringResource(R.string.app_language),
-                            subtitle = currentLocale,
-                            leadingIcon = Icons.Outlined.Language,
-                            trailingIcon = Icons.Outlined.ArrowDropDown,
-                            trailingIconModifier = Modifier.rotate(dropdownArrowRotation),
-                            onClick = { expanded = true }
-                        )
-
-                        DropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("English") },
-                                onClick = {
-                                    expanded = false
-                                    AppCompatDelegate.setApplicationLocales(
-                                        LocaleListCompat.forLanguageTags("en")
-                                    )
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Italiano") },
-                                onClick = {
-                                    expanded = false
-                                    AppCompatDelegate.setApplicationLocales(
-                                        LocaleListCompat.forLanguageTags("it")
-                                    )
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.use_system_language)) },
-                                onClick = {
-                                    expanded = false
-                                    AppCompatDelegate.setApplicationLocales(
-                                        LocaleListCompat.getEmptyLocaleList()
-                                    )
-                                }
+                    DropdownMenuItem(
+                        text = { Text("English") },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.forLanguageTags("en")
                             )
                         }
-                    }
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.theme),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            ThemeMode.entries.forEachIndexed { index, mode ->
-                                SegmentedButton(
-                                    selected = themeMode == mode,
-                                    onClick = { onThemeModeChange(mode) },
-                                    shape = SegmentedButtonDefaults.itemShape(
-                                        index = index,
-                                        count = ThemeMode.entries.size
-                                    ),
-                                    icon = {
-                                        val icon = when (mode) {
-                                            ThemeMode.System -> Icons.Outlined.SettingsBrightness
-                                            ThemeMode.Light -> Icons.Outlined.LightMode
-                                            ThemeMode.Dark -> Icons.Outlined.DarkMode
-                                        }
-                                        Icon(
-                                            imageVector = icon,
-                                            contentDescription = null,
-                                            modifier = Modifier.height(18.dp)
-                                        )
-                                    }
-                                ) {
-                                    Text(
-                                        text = when (mode) {
-                                            ThemeMode.System -> stringResource(R.string.theme_system)
-                                            ThemeMode.Light -> stringResource(R.string.theme_light)
-                                            ThemeMode.Dark -> stringResource(R.string.theme_dark)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    AnimatedVisibility(visible = themeMode == ThemeMode.Dark) {
-                        Column {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    DropdownMenuItem(
+                        text = { Text("Italiano") },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.forLanguageTags("it")
                             )
-                            Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                                SettingSwitchItem(
-                                    title = stringResource(R.string.oled_background),
-                                    subtitle = stringResource(R.string.oled_background_subtitle),
-                                    checked = pureBlack,
-                                    onCheckedChange = onPureBlackChange
-                                )
-                            }
                         }
-                    }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.use_system_language)) },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.getEmptyLocaleList()
+                            )
+                        }
+                    )
                 }
             }
         }
 
+
         item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.app_info),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-            )
+            Spacer(modifier = Modifier.height(4.dp))
+            ThemeSelector(selectedTheme = themeMode,onThemeChange = onThemeModeChange, shape = if (themeMode == ThemeMode.Dark){RoundedCornerShape(topStart = 8.dp,
+            topEnd = 8.dp,
+            bottomStart = 8.dp,
+            bottomEnd = 8.dp)} else {
+            RoundedCornerShape(topStart = 8.dp,
+                topEnd = 8.dp,
+                bottomStart = 24.dp,
+                bottomEnd = 24.dp)}) }
+
+        item{
+            Spacer(modifier = Modifier.height(4.dp))
+            AnimatedVisibility(visible = themeMode == ThemeMode.Dark) {
+            Column {
+                SettingsToggle(
+                    title = stringResource(R.string.oled_background),
+                    description = stringResource(R.string.oled_background_subtitle),
+                    checked = pureBlack,
+                    onCheckedChange = onPureBlackChange,
+                    icon = Icons.Outlined.Contrast,
+                    shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                )
+            }
+        }
+        }
 
 
+        item {
+            PreferenceCategory(stringResource(R.string.app_info))
 
             val logoShape = remember {
                 GenericShape { size, _ ->
@@ -414,178 +319,5 @@ fun SettingsScreen(
             )
         }
 
-    }
-}
-
-@Composable
-fun SettingSwitchItem(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    leadingIcon: ImageVector? = null
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable { onCheckedChange(!checked) }
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (leadingIcon != null) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
-}
-
-@Composable
-fun SettingClickableItem(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    leadingIcon: ImageVector? = null,
-    trailingIcon: ImageVector? = null,
-    trailingIconModifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (leadingIcon != null) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        if (trailingIcon != null) {
-            Icon(
-                imageVector = trailingIcon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = trailingIconModifier.size(24.dp)
-            )
-        }
-    }
-}
-
-@Composable
-fun AboutActionCard(
-    title: String,
-    icon: ImageVector,
-    shape: Shape,
-    onClick: () -> Unit
-) {
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "scale"
-    )
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(shape)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(),
-                onClick = {
-                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                    onClick()
-                }
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(24.dp)
-            )
-        }
     }
 }

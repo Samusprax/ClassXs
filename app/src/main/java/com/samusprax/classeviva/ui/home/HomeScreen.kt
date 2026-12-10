@@ -76,115 +76,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.samusprax.classeviva.ui.components.Bar
+import com.samusprax.classeviva.ui.components.HomeworkCard
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-
-@Composable
-fun Bar(
-    selectedDate: LocalDate,
-    onDateSelected: (LocalDate) -> Unit
-) {
-    val tomorrow = remember { LocalDate.now().plusDays(1) }
-    val dates = remember(tomorrow) {
-        (-30L..30L).map { tomorrow.plusDays(it) }
-    }
-
-    val pagerState = rememberPagerState(
-        initialPage = dates.indexOf(selectedDate).coerceAtLeast(0),
-        pageCount = { dates.size }
-    )
-
-    LaunchedEffect(selectedDate) {
-        val page = dates.indexOf(selectedDate)
-        if (page >= 0 && page != pagerState.currentPage) {
-            pagerState.animateScrollToPage(page)
-        }
-    }
-
-    LaunchedEffect(pagerState, dates) {
-        snapshotFlow { pagerState.settledPage }
-            .distinctUntilChanged()
-            .collect { page ->
-                onDateSelected(dates[page])
-            }
-    }
-
-    val configuration = LocalConfiguration.current
-    val locale = remember(configuration) {
-        configuration.locales[0] ?: Locale.getDefault()
-    }
-    val weekdayFormat = remember(locale) {
-        DateTimeFormatter.ofPattern("EEE", locale)
-    }
-
-    val scope = rememberCoroutineScope()
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(104.dp),
-            pageSize = PageSize.Fixed(72.dp),
-            contentPadding = PaddingValues(horizontal = 24.dp),
-            pageSpacing = 8.dp,
-            snapPosition = SnapPosition.Center
-        ) { page ->
-            val date = dates[page]
-            val selected = page == pagerState.currentPage
-
-            val circleSize by animateDpAsState(
-                targetValue = if (selected) 64.dp else 48.dp,
-                label = "dateCircleSize"
-            )
-
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                val isTomorrow = date == tomorrow
-
-                Surface(
-                    onClick = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(page)
-                        }
-                    },
-                    modifier = Modifier.size(circleSize),
-                    shape = CircleShape,
-                    color = when {
-                        selected -> MaterialTheme.colorScheme.primaryContainer
-                        isTomorrow -> MaterialTheme.colorScheme.secondaryContainer
-                        else -> MaterialTheme.colorScheme.surfaceContainer
-                    },
-                    contentColor = when {
-                        selected -> MaterialTheme.colorScheme.onPrimaryContainer
-                        isTomorrow -> MaterialTheme.colorScheme.onSecondaryContainer
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = date.format(weekdayFormat).take(1).uppercase(),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                        Text(
-                            text = date.dayOfMonth.toString(),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
@@ -211,8 +106,8 @@ fun HomeScreen(
                     val today = LocalDate.now()
 
                     viewModel.refreshAgenda(
-                        dateFrom = today.minusDays(30).format(formatter),
-                        dateTo = today.plusDays(30).format(formatter)
+                        dateFrom = today.minusDays(7).format(formatter),
+                        dateTo = today.plusDays(14).format(formatter)
                     )
                     delay(400.milliseconds)
                     refreshComplete  = true
@@ -353,7 +248,6 @@ fun HomeScreen(
                                     .padding(horizontal = 20.dp)
                                     .height(180.dp)
                                     .clip(MaterialTheme.shapes.extraLarge)
-                                    //.background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
@@ -403,7 +297,7 @@ fun HomeScreen(
             }
 
 
-            item { Spacer(Modifier.height(6000.dp)) }
+            item { Spacer(Modifier.height(600.dp)) }
         }
     }
 }
