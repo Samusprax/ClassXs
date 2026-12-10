@@ -2,7 +2,7 @@
   <img src="assets/logo.png" width="128" height="128">
 </p>
 
-<h1 align="center">Classeviva</h1>
+<h1 align="center">ClassFlow</h1>
 
 <p align="center">
   <a href="README.md">Italiano</a> | <a href="README.en.md">English</a>
@@ -17,15 +17,15 @@
 
 
 <p align="center">
-  <strong>Classeviva 2.0</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i compiti e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
+  <strong>ClassFlow</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i compiti e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Samusprax/Classeviva2.0/releases">
-    <img src="https://img.shields.io/github/v/release/Samusprax/Classeviva2.0?include_prereleases&label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
+  <a href="https://github.com/Samusprax/ClassFlow/releases">
+    <img src="https://img.shields.io/github/v/release/Samusprax/ClassFlow?include_prereleases&label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
   </a>&nbsp;&nbsp;
-  <a href="https://github.com/Samusprax/Classeviva2.0/releases">
-    <img src="https://img.shields.io/github/downloads/Samusprax/Classeviva2.0/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
+  <a href="https://github.com/Samusprax/ClassFlow/releases">
+    <img src="https://img.shields.io/github/downloads/Samusprax/ClassFlow/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
   </a>
 </p>
 
@@ -60,7 +60,7 @@
 
 ## Privacy
 
-L’app comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
+ClassFlow comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
 
 ## Crediti e riconoscimenti
 
