@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -156,6 +157,7 @@ fun SchoolApp(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     var selectedDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var isEditMode by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
@@ -323,10 +325,10 @@ fun SchoolApp(
                             }
                             "school" -> {
                                 IconButton(
-                                    onClick = { showDatePicker = true },
+                                    onClick = { isEditMode = !isEditMode },
                                     modifier = Modifier.padding(start = 12.dp)
                                 ) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Open menu")
+                                    Icon(if(isEditMode) {Icons.Default.Check} else {Icons.Default.Edit}, contentDescription = "Open menu")
                                 }
                             }
                         }
@@ -451,7 +453,8 @@ fun SchoolApp(
                 SchoolScreen(
                     contentPadding = contentPadding,
                     navController = navController,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    isEditMode = isEditMode
                 )
             }
             composable("settings") {

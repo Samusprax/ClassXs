@@ -16,11 +16,12 @@ suspend fun loaduser(): String? {
 }
 
 class AgendaViewModel : ViewModel() {
-
     var agenda by mutableStateOf<List<Agenda>>(emptyList())
         private set
+
     var grades by mutableStateOf<List<Grade>>(emptyList())
         private set
+
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
@@ -54,6 +55,7 @@ class AgendaViewModel : ViewModel() {
             eventDate == date
         }
     }
+
     fun refreshGrades() {
         viewModelScope.launch {
             try {

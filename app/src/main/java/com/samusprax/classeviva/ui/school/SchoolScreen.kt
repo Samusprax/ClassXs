@@ -22,12 +22,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +61,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.ui.components.SchoolWidgetType
 import com.samusprax.classeviva.ui.navigation.navItems
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -113,7 +118,8 @@ val routes = navItems.map { it.route }
 fun SchoolScreen(
     contentPadding: PaddingValues,
     navController: NavController,
-    viewModel: AgendaViewModel
+    viewModel: AgendaViewModel,
+    isEditMode: Boolean
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -123,6 +129,7 @@ fun SchoolScreen(
     val pullState = rememberPullToRefreshState()
     val onOpenAllGrades = { navController.navigate("grades/Grades") }
     val onOpenBelowSix = { navController.navigate("grades/Insuff") }
+
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
             compareByDescending<Grade> { grade ->
@@ -217,6 +224,9 @@ fun SchoolScreen(
             }
         }
     ) {
+        val controller = viewModel.dashboardController
+        val visibleWidgets = controller.widgets.filter { it.isVisible }
+
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -227,20 +237,105 @@ fun SchoolScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "grades_widget") {
-                GradesSummaryWidget(
-                    grades = sortedGrades,
-                    average = average,
-                    onClick = onOpenAllGrades
-                )
-            }
+            items(
+                count = visibleWidgets.size,
+                key = { index -> visibleWidgets[index].type.name }
+            ) { index ->
+                val widgetConfig = visibleWidgets[index]
 
-            item(key = "below_six_subjects_widget") {
-                BelowSixSubjectsWidget(
-                    grades = sortedGrades,
-                    onClick = onOpenBelowSix
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (isEditMode) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = widgetConfig.type.name,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { controller.moveUp(widgetConfig.type) },
+                                        enabled = index > 0
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.KeyboardArrowUp,
+                                            contentDescription = "Sposta su"
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick = { controller.moveDown(widgetConfig.type) },
+                                        enabled = index < visibleWidgets.lastIndex
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.KeyboardArrowDown,
+                                            contentDescription = "Sposta giù"
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick = { controller.toggleVisibility(widgetConfig.type) }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.VisibilityOff,
+                                            contentDescription = "Nascondi widget"
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    RenderSchoolWidget(
+                        type = widgetConfig.type,
+                        sortedGrades = sortedGrades,
+                        average = average,
+                        onOpenAllGrades = onOpenAllGrades,
+                        onOpenBelowSix = onOpenBelowSix
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun RenderSchoolWidget(
+    type: SchoolWidgetType,
+    sortedGrades: List<Grade>,
+    average: Double?,
+    onOpenAllGrades: () -> Unit,
+    onOpenBelowSix: () -> Unit
+) {
+    when (type) {
+        SchoolWidgetType.GRADES_SUMMARY -> {
+            GradesSummaryWidget(
+                grades = sortedGrades,
+                average = average,
+                onClick = onOpenAllGrades
+            )
+        }
+
+        SchoolWidgetType.BELOW_SIX_SUBJECTS -> {
+            BelowSixSubjectsWidget(
+                grades = sortedGrades,
+                onClick = onOpenBelowSix
+            )
         }
     }
 }

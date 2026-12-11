@@ -99,7 +99,7 @@ fun BelowSixSubjectsWidgetScreen(
                     average = avg,
                     grades = sorted,
                     neededForSix = neededFor(6.0),
-                    neededForSixHalf = neededFor(6.5),
+                    neededForSixHalf = neededFor(5.75),
                     isOnTheEdge = avg >= 5.5
                 )
             }
@@ -376,7 +376,7 @@ private fun SubjectRecoveryDetailCard(
                     modifier = Modifier.weight(1f)
                 )
                 GoalChip(
-                    label = "Per il 6,5",
+                    label = "Per il 5,5",
                     valueText = detail.neededForSixHalf?.let {
                         "%.1f".format(it).replace('.', ',')
                     } ?: "2+ prove",
