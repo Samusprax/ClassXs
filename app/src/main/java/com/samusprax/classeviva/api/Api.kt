@@ -152,9 +152,55 @@ data class HomeworkItem(
     val subjectId: Int? = null,
     val subjectDesc: String? = null
 )
+
+
+data class NTTE(
+    val evtId: Int? = null,
+    val evtText: String? = null,
+    val evtDate: String? = null,
+    val authorName: String? = null,
+    val readStatus: Boolean? = null
+)
+
+data class NTCL(
+    val evtId: Int? = null,
+    val evtText: String? = null,
+    val evtDate: String? = null,
+    val authorName: String? = null,
+    val readStatus: Boolean? = null
+)
+
+data class NTWN(
+    val evtId: Int? = null,
+    val evtText: String? = null,
+    val evtDate: String? = null,
+    val authorName: String? = null,
+    val readStatus: Boolean? = null
+)
+
+data class NTST(
+    val evtId: Int? = null,
+    val evtText: String? = null,
+    val evtDate: String? = null,
+    val authorName: String? = null,
+    val readStatus: Boolean? = null
+)
+
+data class NotesResponse(
+    val NTTE: List<NTTE> = emptyList(),
+    val NTCL: List<NTCL> = emptyList(),
+    val NTWN: List<NTWN> = emptyList(),
+    val NTST: List<NTST> = emptyList()
+)
 // interfaccie
 
 interface ClasseVivaApi {
+
+    @GET("students/{studentId}/notes/all/")
+    suspend fun note(
+        @Path("studentId") studentId: String
+    ): Response<NotesResponse>
+
     @GET("misc/whoami")
     suspend fun whoAmI(): Response<WhoAmI>
 
@@ -178,6 +224,18 @@ interface ClasseVivaApi {
 
 
 // funzioni
+
+
+suspend fun notes(studentId: String): NotesResponse {
+    val response = classeVivaApi.note(studentId)
+
+    if (!response.isSuccessful) {
+        throw Exception("Notes request failed: HTTP ${response.code()}")
+    }
+
+    return response.body()
+        ?: throw Exception("Notes request returned an empty response")
+}
 
 suspend fun whoAmI(): WhoAmI {
     val response = classeVivaApi.whoAmI()
