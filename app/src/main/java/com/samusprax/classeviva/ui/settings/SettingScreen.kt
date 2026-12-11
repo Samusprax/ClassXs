@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.SettingsBrightness
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -134,7 +135,7 @@ fun SettingsScreen(
                 SettingsActionItem(
                     title = stringResource(R.string.app_language),
                     summary = currentLocale,
-                    icon = Icons.Outlined.Language,
+                    icon = Icons.Outlined.Translate,
                     shape = RoundedCornerShape(
                         topStart = 24.dp,
                         topEnd = 24.dp,

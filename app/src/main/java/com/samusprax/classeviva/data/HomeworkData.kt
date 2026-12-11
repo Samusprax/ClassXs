@@ -16,6 +16,7 @@ suspend fun loaduser(): String? {
 }
 
 class AgendaViewModel : ViewModel() {
+
     var agenda by mutableStateOf<List<Agenda>>(emptyList())
         private set
 

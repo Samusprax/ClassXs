@@ -1,7 +1,44 @@
 package com.samusprax.classeviva.ui.components
 
 import android.content.Context
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.samusprax.classeviva.R
+import com.samusprax.classeviva.api.Grade
+import com.samusprax.classeviva.ui.components.AverageBadge
 
 enum class SchoolWidgetType(val defaultOrder: Int) {
     GRADES_SUMMARY(defaultOrder = 0),
@@ -44,7 +81,7 @@ class WidgetStorage(context: Context) {
         .sortedBy { it.defaultOrder }
         .mapIndexed { i, type -> SchoolWidgetItem(type, isVisible = true, order = i) }
 }
-// Esempio di gestione stato reattivo
+
 class SchoolDashboardController(context: Context) {
     private val storage = WidgetStorage(context)
     private val _widgets = mutableStateListOf<SchoolWidgetItem>().apply {
@@ -94,5 +131,402 @@ class SchoolDashboardController(context: Context) {
             if (i >= 0) _widgets[i] = item.copy(order = idx)
         }
         storage.save(widgets)
+    }
+}
+
+private data class SubjectBelowSixInfo(
+    val subject: String,
+    val average: Double,
+    val neededForSix: Double?,
+    val isOnTheEdge: Boolean
+)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BelowSixSubjectsWidget(
+    grades: List<Grade>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val belowSixList = remember(grades) {
+        grades
+            .mapNotNull { grade ->
+                val subj = grade.subjectDesc?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val num = grade.decimalValue ?: return@mapNotNull null
+                subj to num
+            }
+            .groupBy({ it.first }, { it.second })
+            .mapNotNull { (subj, values) ->
+                val avg = values.average()
+                if (avg >= 6.0) return@mapNotNull null
+                val rawNeeded = 6.0 * (values.size + 1) - values.sum()
+                val needed = if (rawNeeded <= 10.0) rawNeeded.coerceAtLeast(1.0) else null
+                SubjectBelowSixInfo(
+                    subject = subj,
+                    average = avg,
+                    neededForSix = needed,
+                    isOnTheEdge = avg >= 5.5
+                )
+            }
+            .sortedBy { it.average }
+    }
+
+    val edgeCount = remember(belowSixList) { belowSixList.count { it.isOnTheEdge } }
+    val visibleItems = remember(belowSixList) { belowSixList.take(3) }
+
+    val rowShapes = listOf(
+        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+        RoundedCornerShape(8.dp),
+        RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+    )
+
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Materie sotto il 6",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = when {
+                            belowSixList.isEmpty() -> "Nessuna materia insufficiente"
+                            edgeCount > 0 -> "$edgeCount in bilico • ordinati dalla media più bassa"
+                            else -> "Ordinati dalla media più bassa"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Surface(
+                    shape = CircleShape,
+                    color = if (belowSixList.isEmpty()) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer
+                    },
+                    contentColor = if (belowSixList.isEmpty()) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    },
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = belowSixList.size.toString(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+            }
+
+            if (visibleItems.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    visibleItems.forEachIndexed { index, item ->
+                        val shape = if (visibleItems.size == 1) {
+                            RoundedCornerShape(20.dp)
+                        } else {
+                            rowShapes[index.coerceAtMost(rowShapes.lastIndex)]
+                        }
+
+                        val barColor = if (item.isOnTheEdge) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        }
+
+                        val progress by animateFloatAsState(
+                            targetValue = (item.average / 6.0).toFloat().coerceIn(0f, 1f),
+                            animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                            label = "BelowSixProgress_${item.subject}"
+                        )
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = shape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = item.subject,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = when {
+                                                item.isOnTheEdge && item.neededForSix != null ->
+                                                    "In bilico • serve ~${"%.1f".format(item.neededForSix).replace('.', ',')}"
+                                                item.neededForSix != null ->
+                                                    "Serve ~${"%.1f".format(item.neededForSix).replace('.', ',')} per il 6"
+                                                else ->
+                                                    "Serve più di un voto per il 6"
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(12.dp))
+
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = barColor.copy(alpha = 0.16f),
+                                        contentColor = barColor
+                                    ) {
+                                        Text(
+                                            text = "%.2f".format(item.average).replace('.', ','),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+
+                                LinearWavyProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = barColor,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GradesSummaryWidget(
+    grades: List<Grade>,
+    average: Double?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val recentGrades = remember(grades) { grades.take(3) }
+
+    val (avgBg, avgFg) = when {
+        average == null ->
+            MaterialTheme.colorScheme.secondaryContainer to
+                    MaterialTheme.colorScheme.onSecondaryContainer
+
+        average >= 6.0 ->
+            Color(0xFF1B5E20).copy(alpha = 0.14f) to Color(0xFF2E7D32)
+
+        else ->
+            Color(0xFFC62828).copy(alpha = 0.14f) to Color(0xFFC62828)
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Card(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 24.dp,
+                bottomStart = 8.dp,
+                bottomEnd = 8.dp
+            ),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        modifier = Modifier.size(64.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.School,
+                                contentDescription = null,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(20.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.grades),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiary,
+                                shape = CircleShape
+                            ) {
+                                Text(
+                                    text = if (grades.isEmpty()) {
+                                        stringResource(R.string.no_grades)
+                                    } else {
+                                        stringResource(
+                                            R.string.grades_registered,
+                                            grades.size
+                                        )
+                                    },
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onTertiary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    AverageBadge(
+                        average = average,
+                        avgBg = avgBg,
+                        avgFg = avgFg
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Card(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(
+                topStart = 8.dp,
+                topEnd = 8.dp,
+                bottomStart = 24.dp,
+                bottomEnd = 24.dp
+            ),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
+            if (recentGrades.isNotEmpty()) {
+                val gradeCardShapes = listOf(
+                    RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+                    RoundedCornerShape(8.dp),
+                    RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                )
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(8.dp)
+                ) {
+                    recentGrades.forEachIndexed { index, grade ->
+                        val cardShape = gradeCardShapes[index % gradeCardShapes.size]
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = cardShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            tonalElevation = 1.dp
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = grade.subjectDesc ?: "Materia sconosciuta",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    grade.componentDesc
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?.let { comp ->
+                                            Text(
+                                                text = comp,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                }
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Surface(
+                                    shape = CircleShape,
+                                    color = avgBg,
+                                    contentColor = avgFg,
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = grade.displayValue
+                                                ?: grade.decimalValue?.toString()
+                                                ?: "—",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

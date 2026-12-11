@@ -41,6 +41,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
@@ -50,6 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.DarkMode
@@ -60,14 +63,23 @@ import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +99,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -107,6 +120,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.api.Agenda
+import com.samusprax.classeviva.api.Grade
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -1338,6 +1352,158 @@ private fun ZenithButtonCore(
                                             maxLines = 1
                                         )
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun AverageBadge(
+    average: Double?,
+    avgBg: Color,
+    avgFg: Color
+) {
+    val targetProgress = ((average ?: 0.0) / 10.0)
+        .coerceIn(0.0, 1.0)
+        .toFloat()
+
+    val progress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        label = "AverageProgress"
+    )
+
+    Surface(
+        shape = CircleShape,
+        color = avgBg,
+        contentColor = avgFg
+    ) {
+        Box(
+            modifier = Modifier.size(92.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularWavyProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxSize().padding(4.dp),
+                color = avgFg,
+                trackColor = avgFg.copy(alpha = 0.18f)
+            )
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = average?.let {
+                        "%.2f".format(it).replace('.', ',')
+                    } ?: "—",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddWidgetsBottomSheet(
+    controller: SchoolDashboardController,
+    grades: List<Grade>,
+    average: Double?,
+    onDismiss: () -> Unit,
+    sheetState: SheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+) {
+    val hiddenWidgets = controller.widgets.filterNot { it.isVisible }
+
+    ModalBottomSheet(onDismissRequest = onDismiss,sheetState = sheetState) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            Text("Widget", style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(12.dp))
+
+            if (hiddenWidgets.isEmpty()) {
+                Text(
+                    stringResource(R.string.no_widget),
+                    modifier = Modifier.padding(vertical = 16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
+                ) {
+                    items(
+                        items = hiddenWidgets,
+                        key = { it.type.name }
+                    ) { widget ->
+                        Card(shape = RoundedCornerShape(24.dp)) {
+                            Box(Modifier.fillMaxWidth()) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    val previewHeight = when (widget.type) {
+                                        SchoolWidgetType.GRADES_SUMMARY -> 330.dp
+                                        SchoolWidgetType.BELOW_SIX_SUBJECTS -> 70.dp
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(previewHeight)
+                                            .clip(RoundedCornerShape(24.dp))
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .graphicsLayer {
+                                                    scaleX = 1f
+                                                    scaleY = 1f
+                                                    transformOrigin = TransformOrigin(0f, 0f)
+                                                }
+                                        ) {
+                                            when (widget.type) {
+                                                SchoolWidgetType.GRADES_SUMMARY ->
+                                                    GradesSummaryWidget(
+                                                        grades = grades,
+                                                        average = average,
+                                                        onClick = {},
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    )
+
+                                                SchoolWidgetType.BELOW_SIX_SUBJECTS ->
+                                                    BelowSixSubjectsWidget(
+                                                        grades = grades,
+                                                        onClick = {},
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    )
+                                            }
+                                        }
+                                    }
+                                }
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        controller.toggleVisibility(widget.type)
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd),
+                                    shape = CircleShape
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = "Aggiungi widget"
+                                    )
                                 }
                             }
                         }
