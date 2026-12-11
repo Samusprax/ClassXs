@@ -9,6 +9,9 @@ import java.net.CookieManager
 import java.net.CookiePolicy
 
 import okhttp3.logging.HttpLoggingInterceptor
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlinx.serialization.Serializable
 
 val cookieManager = CookieManager().apply {
     setCookiePolicy(CookiePolicy.ACCEPT_ALL)
@@ -186,12 +189,7 @@ data class NTST(
     val readStatus: Boolean? = null
 )
 
-data class NotesResponse(
-    val NTTE: List<NTTE> = emptyList(),
-    val NTCL: List<NTCL> = emptyList(),
-    val NTWN: List<NTWN> = emptyList(),
-    val NTST: List<NTST> = emptyList()
-)
+
 // interfaccie
 
 interface ClasseVivaApi {
@@ -225,6 +223,62 @@ interface ClasseVivaApi {
 
 // funzioni
 
+
+
+@Serializable
+data class NotesResponse(
+    val NTTE: List<RawNote> = emptyList(),
+    val NTCL: List<RawNote> = emptyList(),
+    val NTWN: List<RawNote> = emptyList(),
+    val NTST: List<RawNote> = emptyList()
+)
+
+@Serializable
+data class RawNote(
+    val evtId: Int? = null,
+    val evtText: String? = null,
+    val evtDate: String? = null,
+    val authorName: String? = null,
+    val readStatus: Boolean? = null
+)
+
+enum class NoteCategory(val label: String) {
+    NTTE("Annotazione"),
+    NTCL("Nota di classe"),
+    NTWN("Richiamo"),
+    NTST("Nota disciplinare")
+}
+
+data class SchoolNote(
+    val evtId: Int?,
+    val evtText: String?,
+    val evtDate: String?,
+    val authorName: String?,
+    val readStatus: Boolean?,
+    val category: NoteCategory
+)
+
+fun NotesResponse.toSortedNotes(): List<SchoolNote> {
+    val all = buildList {
+        NTTE.forEach { add(it.toSchoolNote(NoteCategory.NTTE)) }
+        NTCL.forEach { add(it.toSchoolNote(NoteCategory.NTCL)) }
+        NTWN.forEach { add(it.toSchoolNote(NoteCategory.NTWN)) }
+        NTST.forEach { add(it.toSchoolNote(NoteCategory.NTST)) }
+    }
+    return all.sortedWith(
+        compareByDescending<SchoolNote> { it.evtDate ?: "" }
+            .thenByDescending { it.evtId ?: 0 }
+    )
+}
+
+private fun RawNote.toSchoolNote(category: NoteCategory) = SchoolNote(
+    evtId = evtId,
+    evtText = evtText,
+    evtDate = evtDate,
+    authorName = authorName,
+    readStatus = readStatus,
+    category = category
+)
 
 suspend fun notes(studentId: String): NotesResponse {
     val response = classeVivaApi.note(studentId)

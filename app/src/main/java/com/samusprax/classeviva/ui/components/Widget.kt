@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,11 +39,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.Grade
-import com.samusprax.classeviva.ui.components.AverageBadge
+import com.samusprax.classeviva.api.SchoolNote
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 enum class SchoolWidgetType(val defaultOrder: Int) {
     GRADES_SUMMARY(defaultOrder = 0),
-    BELOW_SIX_SUBJECTS(defaultOrder = 1)
+    BELOW_SIX_SUBJECTS(defaultOrder = 1),
+    NOTES_SUMMARY(defaultOrder = 2)
 }
 
 data class SchoolWidgetItem(
@@ -50,6 +54,7 @@ data class SchoolWidgetItem(
     val isVisible: Boolean = true,
     val order: Int = type.defaultOrder
 )
+
 class WidgetStorage(context: Context) {
     private val prefs = context.getSharedPreferences("school_widgets", Context.MODE_PRIVATE)
 
@@ -521,6 +526,118 @@ fun GradesSummaryWidget(
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NotesSummaryWidget(
+    notes: List<SchoolNote>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val recentNotes = remember(notes) { notes.take(2) }
+    val unreadCount = remember(notes) { notes.count { it.readStatus == false } }
+
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.size(52.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Description,
+                            contentDescription = null,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Note",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = when {
+                            notes.isEmpty() -> "Nessuna nota registrata"
+                            unreadCount > 0 -> "$unreadCount non lette • ${notes.size} totali"
+                            else -> "${notes.size} note registrate"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            if (recentNotes.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    recentNotes.forEach { note ->
+                        val formattedDate = note.evtDate?.let { raw ->
+                            runCatching {
+                                LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE)
+                                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                            }.getOrDefault(raw)
+                        }
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = note.evtText?.trim().orEmpty(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                val meta = listOfNotNull(note.category.label, formattedDate).joinToString(" • ")
+                                if (meta.isNotEmpty()) {
+                                    Text(
+                                        text = meta,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }

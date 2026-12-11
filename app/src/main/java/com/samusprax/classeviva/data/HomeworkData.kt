@@ -23,6 +23,9 @@ class AgendaViewModel : ViewModel() {
     var grades by mutableStateOf<List<Grade>>(emptyList())
         private set
 
+    var notes by mutableStateOf<List<SchoolNote>>(emptyList())
+        private set
+
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
@@ -65,6 +68,18 @@ class AgendaViewModel : ViewModel() {
                 grades = grades(studentId = studentId)
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load grades"
+            }
+        }
+    }
+
+    fun refreshNotes() {
+        viewModelScope.launch {
+            try {
+                errorMessage = null
+                val studentId = loaduser().toString()
+                notes = notes(studentId = studentId).toSortedNotes()
+            } catch (error: Exception) {
+                errorMessage = error.message ?: "Could not load notes"
             }
         }
     }

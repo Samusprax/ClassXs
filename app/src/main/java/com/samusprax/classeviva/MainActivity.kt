@@ -77,6 +77,7 @@ import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
 import com.samusprax.classeviva.ui.school.BelowSixSubjectsWidgetScreen
 import com.samusprax.classeviva.ui.school.GradesScreen
+import com.samusprax.classeviva.ui.school.NotesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
@@ -174,6 +175,7 @@ fun SchoolApp(
                     dateTo = today.plusDays(14).format(formatter)
                 )
                 viewModel.refreshGrades()
+                viewModel.refreshNotes()
             } catch (_: Exception) {
             }
         }
@@ -354,7 +356,7 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}" || targetRoute == "notes"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioLowBouncy,
@@ -387,8 +389,8 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}"
-                val isInitialDeep = initialRoute == "account" || initialRoute == "grades/{state}"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}" || targetRoute == "notes"
+                val isInitialDeep = initialRoute == "account" || initialRoute == "grades/{state}" || initialRoute == "notes"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -477,6 +479,13 @@ fun SchoolApp(
                     viewModel = viewModel,
                     contentPadding = contentPadding,
                     state = state
+                )
+            }
+
+            composable("notes") {
+                NotesScreen(
+                    notes = viewModel.notes,
+                    contentPadding = contentPadding
                 )
             }
         }

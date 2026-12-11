@@ -16,43 +16,29 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -63,25 +49,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.Grade
-import com.samusprax.classeviva.api.grades
+import com.samusprax.classeviva.api.SchoolNote
+import com.samusprax.classeviva.api.toSortedNotes
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
 import com.samusprax.classeviva.ui.components.GradesSummaryWidget
+import com.samusprax.classeviva.ui.components.NotesSummaryWidget
 import com.samusprax.classeviva.ui.components.SchoolDashboardController
 import com.samusprax.classeviva.ui.components.SchoolWidgetType
 import com.samusprax.classeviva.ui.navigation.navItems
@@ -151,6 +134,7 @@ fun SchoolScreen(
     val pullState = rememberPullToRefreshState()
     val onOpenAllGrades = { navController.navigate("grades/Grades") }
     val onOpenBelowSix = { navController.navigate("grades/Insuff") }
+    val onOpenNotes = { navController.navigate("notes") }
 
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
@@ -163,6 +147,8 @@ fun SchoolScreen(
             }.thenByDescending { it.evtId }
         )
     }
+
+    val sortedNotes = viewModel.notes
 
     val average = remember(sortedGrades) {
         val nums = sortedGrades.mapNotNull { it.decimalValue }
@@ -183,6 +169,7 @@ fun SchoolScreen(
                 isRefreshing = true
                 try {
                     viewModel.refreshGrades()
+                    viewModel.refreshNotes()
                     delay(400.milliseconds)
                     refreshComplete = true
                 } catch (_: Exception) {
@@ -251,7 +238,7 @@ fun SchoolScreen(
             SchoolDashboardController(context.applicationContext)
         }
         val visibleWidgets = dashboardController.widgets.filter { it.isVisible }
-        Box() {
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -276,9 +263,11 @@ fun SchoolScreen(
                         RenderSchoolWidget(
                             type = widgetConfig.type,
                             sortedGrades = sortedGrades,
+                            sortedNotes = sortedNotes,
                             average = average,
                             onOpenAllGrades = onOpenAllGrades,
-                            onOpenBelowSix = onOpenBelowSix
+                            onOpenBelowSix = onOpenBelowSix,
+                            onOpenNotes = onOpenNotes
                         )
 
                         AnimatedVisibility(
@@ -358,16 +347,15 @@ fun SchoolScreen(
                 }
             }
 
-
             if (showAddWidgets) {
                 AddWidgetsBottomSheet(
                     grades = sortedGrades,
+                    notes = sortedNotes,
                     average = average,
                     controller = dashboardController,
                     onDismiss = { showAddWidgets = false }
                 )
             }
-
         }
     }
 }
@@ -376,9 +364,11 @@ fun SchoolScreen(
 private fun RenderSchoolWidget(
     type: SchoolWidgetType,
     sortedGrades: List<Grade>,
+    sortedNotes: List<SchoolNote>,
     average: Double?,
     onOpenAllGrades: () -> Unit,
-    onOpenBelowSix: () -> Unit
+    onOpenBelowSix: () -> Unit,
+    onOpenNotes: () -> Unit
 ) {
     when (type) {
         SchoolWidgetType.GRADES_SUMMARY -> {
@@ -395,7 +385,12 @@ private fun RenderSchoolWidget(
                 onClick = onOpenBelowSix
             )
         }
+
+        SchoolWidgetType.NOTES_SUMMARY -> {
+            NotesSummaryWidget(
+                notes = sortedNotes,
+                onClick = onOpenNotes
+            )
+        }
     }
 }
-
-

@@ -121,6 +121,7 @@ import com.samusprax.classeviva.R
 import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.api.Agenda
 import com.samusprax.classeviva.api.Grade
+import com.samusprax.classeviva.api.SchoolNote
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -1414,6 +1415,7 @@ fun AverageBadge(
 fun AddWidgetsBottomSheet(
     controller: SchoolDashboardController,
     grades: List<Grade>,
+    notes: List<SchoolNote>,
     average: Double?,
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(
@@ -1457,6 +1459,7 @@ fun AddWidgetsBottomSheet(
                                     val previewHeight = when (widget.type) {
                                         SchoolWidgetType.GRADES_SUMMARY -> 330.dp
                                         SchoolWidgetType.BELOW_SIX_SUBJECTS -> 70.dp
+                                        SchoolWidgetType.NOTES_SUMMARY -> 190.dp
                                     }
                                     Box(
                                         modifier = Modifier
@@ -1485,6 +1488,13 @@ fun AddWidgetsBottomSheet(
                                                 SchoolWidgetType.BELOW_SIX_SUBJECTS ->
                                                     BelowSixSubjectsWidget(
                                                         grades = grades,
+                                                        onClick = {},
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    )
+
+                                                SchoolWidgetType.NOTES_SUMMARY ->
+                                                    NotesSummaryWidget(
+                                                        notes = notes,
                                                         onClick = {},
                                                         modifier = Modifier.fillMaxWidth()
                                                     )

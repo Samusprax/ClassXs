@@ -114,13 +114,12 @@ fun TopBar(
     actions: @Composable RowScope.() -> Unit = {},
     navController : NavController
 ) {
-    val isHome = currentRoute == "home"
-    val isDeepScreen =
-        currentRoute == "account" || currentRoute == "grades/{state}"
-
     val sideSlotWidth = 68.dp
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val isHome = currentRoute == "home"
+    val isDeepScreen =
+        currentRoute == "account" || currentRoute == "grades/{state}" || currentRoute == "notes"
     val gradesState = backStackEntry?.arguments?.getString("state")
     val smoothed = rememberSmoothedHeaderValues(scrollBehavior.state)
     val smoothedAlpha = smoothed.alpha
@@ -185,6 +184,7 @@ fun TopBar(
                 currentRoute == "settings" -> stringResource(R.string.settings)
                 currentRoute == "school" -> stringResource(R.string.school)
                 currentRoute == "account" -> "Account"
+                currentRoute == "notes" -> "Note"
                 currentRoute == "grades/{state}" && gradesState == "Grades" -> stringResource(R.string.grades)
                 currentRoute == "grades/{state}" && gradesState == "Insuff" -> stringResource(R.string.insuff)
                 else -> ""
