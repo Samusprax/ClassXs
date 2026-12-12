@@ -38,14 +38,14 @@
 <div align="center">
   <table border="0" cellpadding="0" cellspacing="2" style="border-collapse: collapse;">
     <tr style="border: none;">
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen1"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen2"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen3"></td>
+      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen1.png"></td>
+      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen2.png"></td>
+      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen3.png"></td>
     </tr>
     <tr style="border: none;">
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen4"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen5"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen6"></td>
+      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen4.png"></td>
+      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen5.png"></td>
+      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen6.png"></td>
     </tr>
   </table>
 </div>
