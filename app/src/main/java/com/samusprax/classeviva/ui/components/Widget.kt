@@ -510,11 +510,15 @@ fun GradesSummaryWidget(
                                 }
 
                                 Spacer(modifier = Modifier.width(12.dp))
-
+                                val (GradBg, GradFg) = when {
+                                    grade.decimalValue == null -> Color(0xFF1565C0).copy(alpha = 0.15f) to Color(0xFF1565C0)
+                                    grade.decimalValue >= 6.0 -> Color(0xFF1B5E20).copy(alpha = 0.15f) to Color(0xFF2E7D32)
+                                    else -> Color(0xFFC62828).copy(alpha = 0.15f) to Color(0xFFC62828)
+                                }
                                 Surface(
                                     shape = CircleShape,
-                                    color = avgBg,
-                                    contentColor = avgFg,
+                                    color = GradBg,
+                                    contentColor = GradFg,
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {

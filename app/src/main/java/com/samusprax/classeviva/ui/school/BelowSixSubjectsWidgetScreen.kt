@@ -109,7 +109,7 @@ fun BelowSixSubjectsWidgetScreen(
     val edgeCount = remember(details) { details.count { it.isOnTheEdge } }
 
     LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
