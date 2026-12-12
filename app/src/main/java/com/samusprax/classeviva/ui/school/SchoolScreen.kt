@@ -58,7 +58,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.samusprax.classeviva.api.Grade
-import com.samusprax.classeviva.api.SchoolNote
+import com.samusprax.classeviva.api.Notes
 import com.samusprax.classeviva.api.toSortedNotes
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
@@ -134,7 +134,7 @@ fun SchoolScreen(
     val pullState = rememberPullToRefreshState()
     val onOpenAllGrades = { navController.navigate("grades/Grades") }
     val onOpenBelowSix = { navController.navigate("grades/Insuff") }
-    val onOpenNotes = { navController.navigate("notes") }
+    val onOpenNotes = { navController.navigate("grades/Notes") }
 
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
@@ -364,7 +364,7 @@ fun SchoolScreen(
 private fun RenderSchoolWidget(
     type: SchoolWidgetType,
     sortedGrades: List<Grade>,
-    sortedNotes: List<SchoolNote>,
+    sortedNotes: List<Notes>,
     average: Double?,
     onOpenAllGrades: () -> Unit,
     onOpenBelowSix: () -> Unit,

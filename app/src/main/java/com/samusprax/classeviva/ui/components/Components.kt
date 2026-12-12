@@ -121,7 +121,7 @@ import com.samusprax.classeviva.R
 import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.api.Agenda
 import com.samusprax.classeviva.api.Grade
-import com.samusprax.classeviva.api.SchoolNote
+import com.samusprax.classeviva.api.Notes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -1415,7 +1415,7 @@ fun AverageBadge(
 fun AddWidgetsBottomSheet(
     controller: SchoolDashboardController,
     grades: List<Grade>,
-    notes: List<SchoolNote>,
+    notes: List<Notes>,
     average: Double?,
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(

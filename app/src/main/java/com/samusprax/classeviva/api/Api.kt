@@ -156,8 +156,16 @@ data class HomeworkItem(
     val subjectDesc: String? = null
 )
 
+@Serializable
+data class NotesResponse(
+    val NTTE: List<RawNote> = emptyList(),
+    val NTCL: List<RawNote> = emptyList(),
+    val NTWN: List<RawNote> = emptyList(),
+    val NTST: List<RawNote> = emptyList()
+)
 
-data class NTTE(
+@Serializable
+data class RawNote(
     val evtId: Int? = null,
     val evtText: String? = null,
     val evtDate: String? = null,
@@ -165,28 +173,44 @@ data class NTTE(
     val readStatus: Boolean? = null
 )
 
-data class NTCL(
-    val evtId: Int? = null,
-    val evtText: String? = null,
-    val evtDate: String? = null,
-    val authorName: String? = null,
-    val readStatus: Boolean? = null
+enum class NoteCategory(val label: String) {
+    NTTE("Annotazione"),
+    NTCL("Nota di classe"),
+    NTWN("Richiamo"),
+    NTST("Nota disciplinare")
+}
+
+data class Notes(
+    val evtId: Int?,
+    val evtText: String?,
+    val evtDate: String?,
+    val authorName: String?,
+    val readStatus: Boolean?,
+    val category: NoteCategory
 )
 
-data class NTWN(
-    val evtId: Int? = null,
-    val evtText: String? = null,
-    val evtDate: String? = null,
-    val authorName: String? = null,
-    val readStatus: Boolean? = null
-)
+fun NotesResponse.toSortedNotes(): List<Notes> =
+    listOf(
+        NTTE to NoteCategory.NTTE,
+        NTCL to NoteCategory.NTCL,
+        NTWN to NoteCategory.NTWN,
+        NTST to NoteCategory.NTST
+    )
+        .flatMap { (notes, category) ->
+            notes.map { it.toSchoolNote(category) }
+        }
+        .sortedWith(
+            compareByDescending<Notes> { it.evtDate.orEmpty() }
+                .thenByDescending { it.evtId ?: 0 }
+        )
 
-data class NTST(
-    val evtId: Int? = null,
-    val evtText: String? = null,
-    val evtDate: String? = null,
-    val authorName: String? = null,
-    val readStatus: Boolean? = null
+private fun RawNote.toSchoolNote(category: NoteCategory) = Notes(
+    evtId = evtId,
+    evtText = evtText,
+    evtDate = evtDate,
+    authorName = authorName,
+    readStatus = readStatus,
+    category = category
 )
 
 
@@ -222,63 +246,6 @@ interface ClasseVivaApi {
 
 
 // funzioni
-
-
-
-@Serializable
-data class NotesResponse(
-    val NTTE: List<RawNote> = emptyList(),
-    val NTCL: List<RawNote> = emptyList(),
-    val NTWN: List<RawNote> = emptyList(),
-    val NTST: List<RawNote> = emptyList()
-)
-
-@Serializable
-data class RawNote(
-    val evtId: Int? = null,
-    val evtText: String? = null,
-    val evtDate: String? = null,
-    val authorName: String? = null,
-    val readStatus: Boolean? = null
-)
-
-enum class NoteCategory(val label: String) {
-    NTTE("Annotazione"),
-    NTCL("Nota di classe"),
-    NTWN("Richiamo"),
-    NTST("Nota disciplinare")
-}
-
-data class SchoolNote(
-    val evtId: Int?,
-    val evtText: String?,
-    val evtDate: String?,
-    val authorName: String?,
-    val readStatus: Boolean?,
-    val category: NoteCategory
-)
-
-fun NotesResponse.toSortedNotes(): List<SchoolNote> {
-    val all = buildList {
-        NTTE.forEach { add(it.toSchoolNote(NoteCategory.NTTE)) }
-        NTCL.forEach { add(it.toSchoolNote(NoteCategory.NTCL)) }
-        NTWN.forEach { add(it.toSchoolNote(NoteCategory.NTWN)) }
-        NTST.forEach { add(it.toSchoolNote(NoteCategory.NTST)) }
-    }
-    return all.sortedWith(
-        compareByDescending<SchoolNote> { it.evtDate ?: "" }
-            .thenByDescending { it.evtId ?: 0 }
-    )
-}
-
-private fun RawNote.toSchoolNote(category: NoteCategory) = SchoolNote(
-    evtId = evtId,
-    evtText = evtText,
-    evtDate = evtDate,
-    authorName = authorName,
-    readStatus = readStatus,
-    category = category
-)
 
 suspend fun notes(studentId: String): NotesResponse {
     val response = classeVivaApi.note(studentId)

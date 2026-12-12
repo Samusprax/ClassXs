@@ -39,7 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.Grade
-import com.samusprax.classeviva.api.SchoolNote
+import com.samusprax.classeviva.api.Notes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -206,7 +206,7 @@ fun BelowSixSubjectsWidget(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Materie sotto il 6",
+                        text = stringResource(R.string.insuff),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -538,7 +538,7 @@ fun GradesSummaryWidget(
 
 @Composable
 fun NotesSummaryWidget(
-    notes: List<SchoolNote>,
+    notes: List<Notes>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

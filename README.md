@@ -2,7 +2,7 @@
   <img src="assets/logo.png" width="128" height="128">
 </p>
 
-<h1 align="center">ClassFlow</h1>
+<h1 align="center">ClassXs</h1>
 
 <p align="center">
   <a href="README.md">Italiano</a> | <a href="README.en.md">English</a>
@@ -17,7 +17,7 @@
 
 
 <p align="center">
-  <strong>ClassFlow</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i compiti e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
+  <strong>ClassXs</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i compiti e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@
 
 ## Privacy
 
-ClassFlow comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
+ClassXs comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
 
 ## Crediti e riconoscimenti
 
@@ -70,12 +70,3 @@ ClassFlow comunica esclusivamente con i server di ClasseViva per recuperare i tu
 
 Questo progetto è stato realizzato a scopo didattico e di crescita personale.  
 [GNU GPL v3.0](LICENSE)
-
-Notes:
-nel home bar aggiungi selettore data
-home aggiungi mese o sotto titolo o selettore
-metti icone
-metti immagine se non ci sono compiti e sotto mettere widget orario/cosa vuoi
-quando reloadi e funziona appare un check
-
-voti con circular wavy progress

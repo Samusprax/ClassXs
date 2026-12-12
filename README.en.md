@@ -2,7 +2,7 @@
   <img src="assets/logo.png" width="128" height="128">
 </p>
 
-<h1 align="center">ClassFlow</h1>
+<h1 align="center">ClassXs</h1>
 
 <p align="center">
   <a href="README.md">Italiano</a> | <a href="README.en.md">English</a>
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <strong>ClassFlow</strong> is an unofficial Android app that connects to ClasseViva services to retrieve homework assignments and display them in a clean interface built with <strong>Material 3 Expressive</strong>.
+  <strong>ClassXs</strong> is an unofficial Android app that connects to ClasseViva services to retrieve homework assignments and display them in a clean interface built with <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
@@ -59,7 +59,7 @@
 
 ## Privacy
 
-ClassFlow communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
+ClassXs communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
 
 ## Special Thanks
 

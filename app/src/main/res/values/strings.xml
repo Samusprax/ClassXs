@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ClassFlow</string>
+    <string name="app_name">ClassXs</string>
     <string name="login_successful">Login successful</string>
     <string name="login_failed">Login failed</string>
     <string name="logging_in">Logging in…</string>

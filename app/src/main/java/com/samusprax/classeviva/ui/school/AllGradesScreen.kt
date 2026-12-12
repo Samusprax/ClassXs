@@ -197,5 +197,6 @@ fun GradesScreen(
     when (state) {
         "Grades" -> AllGradesScreen(viewModel, contentPadding)
         "Insuff" -> BelowSixSubjectsWidgetScreen(viewModel, contentPadding)
+        "Notes" -> NotesScreen(viewModel,contentPadding)
     }
 }

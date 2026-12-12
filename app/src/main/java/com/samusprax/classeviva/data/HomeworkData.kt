@@ -23,11 +23,24 @@ class AgendaViewModel : ViewModel() {
     var grades by mutableStateOf<List<Grade>>(emptyList())
         private set
 
-    var notes by mutableStateOf<List<SchoolNote>>(emptyList())
+    var notes by mutableStateOf<List<Notes>>(emptyList())
+        private set
+
+    var user by mutableStateOf<WhoAmI?>(null)
         private set
 
     var errorMessage by mutableStateOf<String?>(null)
         private set
+
+    fun refreshUser() {
+        viewModelScope.launch {
+            try {
+                user = whoAmI()
+            } catch (error: Exception) {
+            }
+        }
+    }
+
 
     fun refreshAgenda(
         dateFrom: String,
@@ -36,9 +49,8 @@ class AgendaViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 errorMessage = null
-                val studentId = loaduser().toString()
                 agenda = agenda(
-                    studentId = studentId,
+                    studentId = loaduser().toString(),
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )

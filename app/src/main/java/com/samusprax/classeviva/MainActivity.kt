@@ -19,10 +19,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -62,22 +60,18 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.samusprax.classeviva.api.login
-import com.samusprax.classeviva.api.whoAmI
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
-import com.samusprax.classeviva.ui.school.BelowSixSubjectsWidgetScreen
 import com.samusprax.classeviva.ui.school.GradesScreen
-import com.samusprax.classeviva.ui.school.NotesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
@@ -176,6 +170,7 @@ fun SchoolApp(
                 )
                 viewModel.refreshGrades()
                 viewModel.refreshNotes()
+                viewModel.refreshUser()
             } catch (_: Exception) {
             }
         }
@@ -335,7 +330,11 @@ fun SchoolApp(
                             }
                         }
                     }
-                }
+                },
+                userName = viewModel.user?.nome
+                    ?.lowercase()
+                    ?.replaceFirstChar { it.uppercase() }
+                    ?: stringResource(R.string.user)
             )
         },
         bottomBar = {
@@ -356,7 +355,7 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}" || targetRoute == "notes"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioLowBouncy,
@@ -389,8 +388,8 @@ fun SchoolApp(
                 val initialRoute = initialState.destination.route
                 val targetRoute = targetState.destination.route
 
-                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}" || targetRoute == "notes"
-                val isInitialDeep = initialRoute == "account" || initialRoute == "grades/{state}" || initialRoute == "notes"
+                val isTargetDeep = targetRoute == "account" || targetRoute == "grades/{state}"
+                val isInitialDeep = initialRoute == "account" || initialRoute == "grades/{state}"
 
                 val animationSpec = spring<IntOffset>(
                     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -479,13 +478,6 @@ fun SchoolApp(
                     viewModel = viewModel,
                     contentPadding = contentPadding,
                     state = state
-                )
-            }
-
-            composable("notes") {
-                NotesScreen(
-                    notes = viewModel.notes,
-                    contentPadding = contentPadding
                 )
             }
         }

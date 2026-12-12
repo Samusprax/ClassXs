@@ -25,22 +25,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.NoteCategory
-import com.samusprax.classeviva.api.SchoolNote
+import com.samusprax.classeviva.api.Notes
+import com.samusprax.classeviva.data.AgendaViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun NotesScreen(
-    notes: List<SchoolNote>,
+    viewModel: AgendaViewModel,
     contentPadding: PaddingValues,
-    modifier: Modifier = Modifier
 ) {
+    val notes = viewModel.notes
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
             top = contentPadding.calculateTopPadding() + 16.dp,
@@ -71,7 +73,7 @@ fun NotesScreen(
                     Spacer(Modifier.height(12.dp))
 
                     Text(
-                        text = "Nessuna nota",
+                        text = stringResource(R.string.no_notes),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
@@ -90,7 +92,7 @@ fun NotesScreen(
 }
 
 @Composable
-private fun FullNoteCard(note: SchoolNote) {
+private fun FullNoteCard(note: Notes) {
     val isWarningOrDisciplinary = note.category == NoteCategory.NTWN || note.category == NoteCategory.NTST
     val badgeContainer = if (isWarningOrDisciplinary) {
         MaterialTheme.colorScheme.errorContainer
