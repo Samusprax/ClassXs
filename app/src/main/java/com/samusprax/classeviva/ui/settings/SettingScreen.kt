@@ -304,7 +304,7 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(8.dp),
                 onClick = {
                     uriHandler.openUri(
-                        "https://github.com/samusprax/ClassFlow"
+                        "https://github.com/samusprax/ClassXs"
                     )
                 }
             )
@@ -315,7 +315,7 @@ fun SettingsScreen(
                 icon = Icons.Outlined.Description,
                 shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
                 onClick = {
-                    uriHandler.openUri("https://github.com/samusprax/ClassFlow/blob/main/LICENSE")
+                    uriHandler.openUri("https://github.com/samusprax/ClassXs/blob/main/LICENSE")
                 }
             )
         }

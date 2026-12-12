@@ -21,11 +21,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Samusprax/ClassFlow/releases">
-    <img src="https://img.shields.io/github/v/release/Samusprax/ClassFlow?include_prereleases&label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
+  <a href="https://github.com/Samusprax/ClassXs/releases">
+    <img src="https://img.shields.io/github/v/release/Samusprax/ClassXs?label=Download%20ClassXs&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
   </a>&nbsp;&nbsp;
-  <a href="https://github.com/Samusprax/ClassFlow/releases">
-    <img src="https://img.shields.io/github/downloads/Samusprax/ClassFlow/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
+  <a href="https://github.com/Samusprax/ClassXs/releases">
+    <img src="https://img.shields.io/github/downloads/Samusprax/ClassXs/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
   </a>
 </p>
 
