@@ -36,16 +36,28 @@
 ## Screenshots
 
 <div align="center">
-  <table border="0" cellpadding="0" cellspacing="2" style="border-collapse: collapse;">
-    <tr style="border: none;">
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen1.png"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen2.png"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen3.png"></td>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td style="width: 33%; padding: 4px;">
+        <img src="assets/screen1.png" style="display: block; width: 100%; height: auto;">
+      </td>
+      <td style="width: 33%; padding: 4px;">
+        <img src="assets/screen2.png" style="display: block; width: 100%; height: auto;">
+      </td>
+      <td style="width: 33%; padding: 4px;">
+        <img src="assets/screen3.png" style="display: block; width: 100%; height: auto;">
+      </td>
     </tr>
-    <tr style="border: none;">
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen4.png"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen5.png"></td>
-      <td width="32%" style="border: none; padding: 2px;"><img src="assets/screen6.png"></td>
+    <tr>
+      <td style="width: 33%; padding: 4px;">
+        <img src="assets/screen4.png" style="display: block; width: 100%; height: auto;">
+      </td>
+      <td style="width: 33%; padding: 4px;">
+        <img src="assets/screen5.png" style="display: block; width: 100%; height: auto;">
+      </td>
+      <td style="width: 33%; padding: 4px;">
+        <img src="assets/screen6.png" style="display: block; width: 100%; height: auto;">
+      </td>
     </tr>
   </table>
 </div>
