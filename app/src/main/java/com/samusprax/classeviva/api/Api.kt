@@ -175,9 +175,9 @@ data class RawNote(
 
 enum class NoteCategory(val label: String) {
     NTTE("Annotazione"),
-    NTCL("Nota di classe"),
+    NTCL("Nota disciplinare"),
     NTWN("Richiamo"),
-    NTST("Nota disciplinare")
+    NTST("Sanzione disciplinare")
 }
 
 data class Notes(
