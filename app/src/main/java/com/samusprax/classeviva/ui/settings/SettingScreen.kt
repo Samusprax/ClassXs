@@ -125,14 +125,13 @@ fun SettingsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(contentPadding)
-            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp)
             .swipeBetweenScreens(
                 currentRoute = currentRoute,
                 routes = routes,
                 navController = navController
             ),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = contentPadding,
     ) {
         item {
             PreferenceCategory(stringResource(R.string.preferences))
@@ -351,7 +350,7 @@ fun SettingsScreen(
                     uriHandler.openUri("https://github.com/samusprax/ClassXs/blob/main/LICENSE")
                 }
             )
+            Spacer(modifier = Modifier.height(16.dp))
         }
-
     }
 }
