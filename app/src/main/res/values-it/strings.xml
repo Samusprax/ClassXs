@@ -41,4 +41,6 @@
     <string name="grades_registered">%1$d Voti totali</string>
     <string name="insuff">Insufficienze</string>
     <string name="no_widget">Nessun altro widget</string>
+    <string name="notif">Notifiche</string>
+    <string name="notif_desc">Per nuovi eventi in agenda, voti e note</string>
 </resources>

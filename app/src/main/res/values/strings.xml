@@ -41,4 +41,6 @@
     <string name="grades_registered">%1$d Total grades</string>
     <string name="insuff">Averages below 6</string>
     <string name="no_widget">No widgets left</string>
+    <string name="notif">Notifications</string>
+    <string name="notif_desc">About new events, grades, and notes</string>
 </resources>

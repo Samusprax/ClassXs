@@ -1,5 +1,6 @@
 package com.samusprax.classeviva.ui.settings
 
+import android.content.Context
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedVisibility
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.SettingsBrightness
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Card
@@ -88,12 +90,15 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.graphics.shapes.toPath
+import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.components.ThemeSelector
 import com.samusprax.classeviva.ui.components.swipeBetweenScreens
 import com.samusprax.classeviva.ui.components.AboutActionCard
 import com.samusprax.classeviva.ui.components.PreferenceCategory
 import com.samusprax.classeviva.ui.components.SettingsActionItem
 import com.samusprax.classeviva.ui.components.SettingsToggle
+import androidx.core.content.edit
+import androidx.work.WorkManager
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -109,7 +114,14 @@ fun SettingsScreen(
     val routes = remember { navItems.map { it.route } }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
+    val context = LocalContext.current
+    val prefs = remember {
+        context.getSharedPreferences("notification_prefs", Context.MODE_PRIVATE)
+    }
 
+    var notificationsEnabled by remember {
+        mutableStateOf(prefs.getBoolean("background_updates_enabled", false))
+    }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -183,14 +195,11 @@ fun SettingsScreen(
 
         item {
             Spacer(modifier = Modifier.height(4.dp))
-            ThemeSelector(selectedTheme = themeMode,onThemeChange = onThemeModeChange, shape = if (themeMode == ThemeMode.Dark){RoundedCornerShape(topStart = 8.dp,
+            ThemeSelector(selectedTheme = themeMode,onThemeChange = onThemeModeChange, shape = RoundedCornerShape(topStart = 8.dp,
             topEnd = 8.dp,
             bottomStart = 8.dp,
-            bottomEnd = 8.dp)} else {
-            RoundedCornerShape(topStart = 8.dp,
-                topEnd = 8.dp,
-                bottomStart = 24.dp,
-                bottomEnd = 24.dp)}) }
+            bottomEnd = 8.dp))
+        }
 
         item{
             Spacer(modifier = Modifier.height(4.dp))
@@ -202,12 +211,36 @@ fun SettingsScreen(
                     checked = pureBlack,
                     onCheckedChange = onPureBlackChange,
                     icon = Icons.Outlined.Contrast,
-                    shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                    shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                 )
             }
+            }
         }
-        }
+        item {
+            Spacer(Modifier.height(4.dp))
+            SettingsToggle(
+                title = stringResource(R.string.notif),
+                description = stringResource(R.string.notif_desc),
+                checked = notificationsEnabled,
+                onCheckedChange = { enabled ->
+                    notificationsEnabled = enabled
 
+                    context.getSharedPreferences("notification_prefs", Context.MODE_PRIVATE)
+                        .edit {
+                            putBoolean("background_updates_enabled", enabled)
+                        }
+
+                    if (enabled) {
+                        scheduleUpdateChecks(context)
+                    } else {
+                        WorkManager.getInstance(context)
+                            .cancelUniqueWork("school_update_check")
+                    }
+                },
+                icon = Icons.Outlined.Notifications,
+                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+            )
+        }
 
         item {
             PreferenceCategory(stringResource(R.string.app_info))
