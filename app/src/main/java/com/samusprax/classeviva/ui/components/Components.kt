@@ -124,6 +124,7 @@ import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -144,16 +145,21 @@ fun Bar(
         pageCount = { dates.size }
     )
 
+    var syncingPager by remember { mutableStateOf(true) }
+
     LaunchedEffect(selectedDate) {
         val page = dates.indexOf(selectedDate)
         if (page >= 0 && page != pagerState.currentPage) {
+            syncingPager = true
             pagerState.animateScrollToPage(page)
         }
+        syncingPager = false
     }
 
     LaunchedEffect(pagerState, dates) {
         snapshotFlow { pagerState.settledPage }
             .distinctUntilChanged()
+            .drop(1)
             .collect { page ->
                 onDateSelected(dates[page])
             }

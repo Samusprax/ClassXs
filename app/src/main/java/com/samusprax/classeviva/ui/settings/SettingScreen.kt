@@ -99,6 +99,10 @@ import com.samusprax.classeviva.ui.components.SettingsActionItem
 import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
+import com.samusprax.classeviva.data.UpdateSettings
+import com.samusprax.classeviva.ui.components.ZenithButtonSize
+import com.samusprax.classeviva.ui.components.ZenithToggleButtonGroup
+import com.samusprax.classeviva.ui.components.ZenithToggleOption
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -237,8 +241,79 @@ fun SettingsScreen(
                     }
                 },
                 icon = Icons.Outlined.Notifications,
-                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                shape = if(notificationsEnabled) {
+                    RoundedCornerShape(size = 8.dp)} else {RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)}
             )
+            Spacer(Modifier.height(4.dp))
+            AnimatedVisibility(visible = notificationsEnabled) {
+
+                val agendaLabel = stringResource(R.string.homework)
+                val gradesLabel = stringResource(R.string.grades)
+                val notesLabel = stringResource(R.string.notes)
+
+                val options = listOf(
+                    ZenithToggleOption(text = agendaLabel, weight = 1f),
+                    ZenithToggleOption(text = gradesLabel, weight = 1f),
+                    ZenithToggleOption(text = notesLabel, weight = 1f)
+                )
+
+                val prefs = remember(context) {
+                    context.getSharedPreferences(
+                        UpdateSettings.PREFS_NAME,
+                        Context.MODE_PRIVATE
+                    )
+                }
+
+                var selectedIndices by remember(prefs) {
+                    mutableStateOf(
+                        buildSet {
+                            if (prefs.getBoolean(UpdateSettings.AGENDA_NOTIFICATIONS, true)) add(0)
+                            if (prefs.getBoolean(UpdateSettings.GRADE_NOTIFICATIONS, true)) add(1)
+                            if (prefs.getBoolean(UpdateSettings.NOTE_NOTIFICATIONS, true)) add(2)
+                        }
+                    )
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(
+                        topStart = 8.dp,
+                        topEnd = 8.dp,
+                        bottomStart = 8.dp,
+                        bottomEnd = 8.dp
+                    ),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    )
+                ) {
+                    Column() {
+                        ZenithToggleButtonGroup(
+                            options = options,
+                            isMultiSelect = true,
+                            selectedIndices = selectedIndices,
+                            onToggle = { index ->
+                                val newSelection = if (index in selectedIndices) {
+                                    selectedIndices - index
+                                } else {
+                                    selectedIndices + index
+                                }
+
+                                selectedIndices = newSelection
+
+                                prefs.edit()
+                                    .putBoolean(UpdateSettings.AGENDA_NOTIFICATIONS, 0 in newSelection)
+                                    .putBoolean(UpdateSettings.GRADE_NOTIFICATIONS, 1 in newSelection)
+                                    .putBoolean(UpdateSettings.NOTE_NOTIFICATIONS, 2 in newSelection)
+                                    .apply()
+
+                            },
+                            size = ZenithButtonSize.Medium,
+                            isInsideContainer = true,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+            }
         }
 
         item {

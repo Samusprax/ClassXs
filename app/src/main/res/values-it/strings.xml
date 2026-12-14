@@ -43,4 +43,6 @@
     <string name="no_widget">Nessun altro widget</string>
     <string name="notif">Notifiche</string>
     <string name="notif_desc">Per nuovi eventi in agenda, voti e note</string>
+    <string name="agenda_homework_title">Compiti di %1$s</string>
+    <string name="grade_notification_title">Nuovo voto: %1$s</string>
 </resources>

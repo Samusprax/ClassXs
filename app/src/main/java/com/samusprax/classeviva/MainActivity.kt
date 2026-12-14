@@ -1,9 +1,11 @@
 package com.samusprax.classeviva
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -64,15 +66,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.data.UpdateWorker
 import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
@@ -89,11 +96,12 @@ import java.time.format.DateTimeFormatter
 enum class ThemeMode { System, Light, Dark }
 
 class MainActivity : AppCompatActivity() {
-
+    private val notificationDate = mutableStateOf<LocalDate?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleNotificationIntent(intent)
         scheduleUpdateChecks(applicationContext)
         setContent {
             val context = LocalContext.current
@@ -137,9 +145,33 @@ class MainActivity : AppCompatActivity() {
                     themeMode = themeMode,
                     onThemeModeChange = { themeMode = it },
                     pureBlack = pureBlack,
-                    onPureBlackChange = { pureBlack = it }
+                    onPureBlackChange = { pureBlack = it },
+                    notificationDate = notificationDate.value,
+                    onNotificationDateConsumed = { notificationDate.value = null }
                 )
             }
+        }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        cancelTappedNotification(intent)
+
+        val dateText = intent?.getStringExtra("selectedDate")
+            ?: intent?.data?.getQueryParameter("selectedDate")
+
+        notificationDate.value = dateText
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    }
+
+    private fun cancelTappedNotification(intent: Intent?) {
+        val id = intent?.getIntExtra("notification_id", -1) ?: -1
+        if (id != -1) {
+            NotificationManagerCompat.from(this).cancel(id)
         }
     }
 }
@@ -150,7 +182,9 @@ fun SchoolApp(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     pureBlack: Boolean,
-    onPureBlackChange: (Boolean) -> Unit
+    onPureBlackChange: (Boolean) -> Unit,
+    notificationDate : LocalDate?,
+    onNotificationDateConsumed: () -> Unit
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -464,6 +498,12 @@ fun SchoolApp(
             }
         ) {
             composable("home") {
+                LaunchedEffect(notificationDate) {
+                    notificationDate?.let { date ->
+                        selectedDate = date
+                        onNotificationDateConsumed()
+                    }
+                }
                 HomeScreen(
                     contentPadding = contentPadding,
                     viewModel = viewModel,
@@ -492,7 +532,12 @@ fun SchoolApp(
             composable("account") {
                 AccountScreen(contentPadding = contentPadding, viewModel = viewModel)
             }
-            composable("grades/{state}") { backStackEntry ->
+            composable(
+                route = "grades/{state}",
+                deepLinks = listOf(
+                    navDeepLink { uriPattern = "schoolapp://grades/{state}" }
+                )
+            ) { backStackEntry ->
                 val state = backStackEntry.arguments?.getString("state") ?: "Grades"
 
                 GradesScreen(
