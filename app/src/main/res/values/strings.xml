@@ -45,4 +45,6 @@
     <string name="notif_desc">About new events, grades, and notes</string>
     <string name="agenda_homework_title">Homework: %1$s</string>
     <string name="grade_notification_title">New grade: %1$s</string>
+    <string name="all">All</string>
+    <string name="avg">Averages</string>
 </resources>
