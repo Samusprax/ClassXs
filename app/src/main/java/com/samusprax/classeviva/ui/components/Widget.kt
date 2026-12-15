@@ -48,7 +48,8 @@ import java.time.format.DateTimeFormatter
 enum class SchoolWidgetType(val defaultOrder: Int) {
     GRADES_SUMMARY(defaultOrder = 0),
     BELOW_SIX_SUBJECTS(defaultOrder = 1),
-    NOTES_SUMMARY(defaultOrder = 2)
+    NOTES_SUMMARY(defaultOrder = 2),
+    ABSENCES_SUMMARY(defaultOrder = 3)
 }
 
 data class SchoolWidgetItem(

@@ -57,9 +57,11 @@ import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
 import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.ui.components.AbsencesSummaryWidget
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
 import com.samusprax.classeviva.ui.components.GradesSummaryWidget
@@ -150,6 +152,9 @@ fun SchoolScreen(
     val onOpenNotes = remember(navController) {
         { navController.navigate("grades/Notes") }
     }
+    val onOpenAbsences = remember(navController) {
+        { navController.navigate("absences") }
+    }
 
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
@@ -164,6 +169,18 @@ fun SchoolScreen(
     }
 
     val sortedNotes = viewModel.notes
+
+    val sortedAbsences = remember(viewModel.absences) {
+        viewModel.absences.sortedWith(
+            compareByDescending<AbsenceEvent> { event ->
+                event.evtDate?.let { rawDate ->
+                    runCatching {
+                        LocalDate.parse(rawDate, DateTimeFormatter.ISO_LOCAL_DATE)
+                    }.getOrNull()
+                }
+            }.thenByDescending { it.evtId }
+        )
+    }
 
     val average = remember(sortedGrades) {
         val validGrades = sortedGrades.filter {
@@ -202,6 +219,7 @@ fun SchoolScreen(
                 try {
                     viewModel.refreshGrades()
                     viewModel.refreshNotes()
+                    viewModel.refreshAbsences()
                     delay(400.milliseconds)
                     refreshComplete = true
                 } catch (_: Exception) {
@@ -291,10 +309,12 @@ fun SchoolScreen(
                             type = widgetConfig.type,
                             sortedGrades = sortedGrades,
                             sortedNotes = sortedNotes,
+                            sortedAbsences = sortedAbsences,
                             average = average,
                             onOpenAllGrades = onOpenAllGrades,
                             onOpenBelowSix = onOpenBelowSix,
-                            onOpenNotes = onOpenNotes
+                            onOpenNotes = onOpenNotes,
+                            onOpenAbsences = onOpenAbsences
                         )
 
                         AnimatedVisibility(
@@ -377,6 +397,7 @@ fun SchoolScreen(
                 AddWidgetsBottomSheet(
                     grades = sortedGrades,
                     notes = sortedNotes,
+                    absences = sortedAbsences,
                     average = average,
                     controller = dashboardController,
                     onDismiss = { showAddWidgets = false }
@@ -391,10 +412,12 @@ private fun RenderSchoolWidget(
     type: SchoolWidgetType,
     sortedGrades: List<Grade>,
     sortedNotes: List<Notes>,
+    sortedAbsences: List<AbsenceEvent>,
     average: Double?,
     onOpenAllGrades: () -> Unit,
     onOpenBelowSix: () -> Unit,
-    onOpenNotes: () -> Unit
+    onOpenNotes: () -> Unit,
+    onOpenAbsences: () -> Unit
 ) {
     when (type) {
         SchoolWidgetType.GRADES_SUMMARY -> {
@@ -416,6 +439,13 @@ private fun RenderSchoolWidget(
             NotesSummaryWidget(
                 notes = sortedNotes,
                 onClick = onOpenNotes
+            )
+        }
+
+        SchoolWidgetType.ABSENCES_SUMMARY -> {
+            AbsencesSummaryWidget(
+                events = sortedAbsences,
+                onClick = onOpenAbsences
             )
         }
     }

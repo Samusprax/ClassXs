@@ -26,6 +26,9 @@ class AgendaViewModel : ViewModel() {
     var notes by mutableStateOf<List<Notes>>(emptyList())
         private set
 
+    var absences by mutableStateOf<List<AbsenceEvent>>(emptyList())
+        private set
+
     var user by mutableStateOf<WhoAmI?>(null)
         private set
 
@@ -40,7 +43,6 @@ class AgendaViewModel : ViewModel() {
             }
         }
     }
-
 
     fun refreshAgenda(
         dateFrom: String,
@@ -96,11 +98,24 @@ class AgendaViewModel : ViewModel() {
         }
     }
 
-//    init {
-//        agenda = sampleAgenda
-//        grades = sampleGrades
-//        notes = sampleNotes
-//    }
+    fun refreshAbsences(
+        dateFrom: String? = null,
+        dateTo: String? = null
+    ) {
+        viewModelScope.launch {
+            try {
+                errorMessage = null
+                val studentId = loaduser().toString()
+                absences = absences(
+                    studentId = studentId,
+                    dateFrom = dateFrom,
+                    dateTo = dateTo
+                )
+            } catch (error: Exception) {
+                errorMessage = error.message ?: "Could not load absences"
+            }
+        }
+    }
 }
 
 

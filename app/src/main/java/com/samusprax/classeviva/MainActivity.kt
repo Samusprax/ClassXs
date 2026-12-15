@@ -86,6 +86,7 @@ import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
+import com.samusprax.classeviva.ui.school.AbsencesScreen
 import com.samusprax.classeviva.ui.school.GradesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
@@ -227,6 +228,7 @@ fun SchoolApp(
                 )
                 viewModel.refreshGrades()
                 viewModel.refreshNotes()
+                viewModel.refreshAbsences()
                 viewModel.refreshUser()
             } catch (_: Exception) {
             }
@@ -499,6 +501,12 @@ fun SchoolApp(
                 ) + fadeOut()
             }
         ) {
+            composable("absences") {
+                AbsencesScreen(
+                    viewModel = viewModel,
+                    contentPadding = contentPadding
+                )
+            }
             composable("home") {
                 LaunchedEffect(notificationDate) {
                     notificationDate?.let { date ->

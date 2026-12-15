@@ -228,6 +228,17 @@ private fun RawNote.toSchoolNote(category: NoteCategory) = Notes(
 
 interface ClasseVivaApi {
 
+    @GET("students/{studentId}/absences/details/")
+    suspend fun absencesAll(
+        @Path("studentId") studentId: String
+    ): Response<AbsencesResponse>
+
+    @GET("students/{studentId}/absences/details/{dateFrom}/{dateTo}")
+    suspend fun absencesRange(
+        @Path("studentId") studentId: String,
+        @Path("dateFrom") dateFrom: String,
+        @Path("dateTo") dateTo: String
+    ): Response<AbsencesResponse>
     @GET("students/{studentId}/notes/all/")
     suspend fun note(
         @Path("studentId") studentId: String
@@ -332,7 +343,54 @@ suspend fun grades(studentId: String): List<Grade> {
     return result
 }
 
+data class AbsenceEvent(
+    val evtId: Int? = null,
+    val evtCode: String? = null,
+    val evtDate: String? = null,
+    val evtHPos: Int? = null,
+    val evtValue: String? = null,
+    val isJustified: Boolean? = null,
+    val justifReasonCode: String? = null,
+    val justifReasonDesc: String? = null,
+    val hoursAbsence: List<Int> = emptyList(),
+    val webJustifStatus: Int? = null
+)
 
+data class AbsencesResponse(
+    val events: List<AbsenceEvent> = emptyList()
+)
+
+enum class AbsenceCategory(val label: String) {
+    ABSENCE("Assenza"),
+    LATE("Ritardo"),
+    EARLY_EXIT("Uscita anticipata"),
+    OTHER("Altro")
+}
+
+fun AbsenceEvent.toCategory(): AbsenceCategory = when (evtCode?.uppercase()) {
+    "ABA0", "AB0" -> AbsenceCategory.ABSENCE
+    "ABR0", "ABR1", "AR0" -> AbsenceCategory.LATE
+    "ABU0", "AU0" -> AbsenceCategory.EARLY_EXIT
+    else -> AbsenceCategory.OTHER
+}
+suspend fun absences(
+    studentId: String,
+    dateFrom: String? = null,
+    dateTo: String? = null
+): List<AbsenceEvent> {
+    val response = if (!dateFrom.isNullOrBlank() && !dateTo.isNullOrBlank()) {
+        classeVivaApi.absencesRange(studentId, dateFrom, dateTo)
+    } else {
+        classeVivaApi.absencesAll(studentId)
+    }
+
+    if (!response.isSuccessful) {
+        throw Exception("Absences request failed: HTTP ${response.code()}")
+    }
+
+    return response.body()?.events
+        ?: throw Exception("Absences request returned an empty response")
+}
 
 //github
 data class GitHubRelease(
