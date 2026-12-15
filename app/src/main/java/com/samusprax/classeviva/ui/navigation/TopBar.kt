@@ -113,10 +113,7 @@ fun TopBar(
     val currentRoute = backStackEntry?.destination?.route
     val isHome = currentRoute == "home"
     val isDeepScreen =
-        currentRoute == "account" ||
-                currentRoute == "grades/{state}" ||
-                currentRoute == "notes" ||
-                currentRoute == "absences"
+        currentRoute == "account" || currentRoute == "grades/{state}"
     val gradesState = backStackEntry?.arguments?.getString("state")
     val smoothed = rememberSmoothedHeaderValues(scrollBehavior.state)
     val smoothedAlpha = smoothed.alpha
@@ -181,10 +178,10 @@ fun TopBar(
                 currentRoute == "settings" -> stringResource(R.string.settings)
                 currentRoute == "school" -> stringResource(R.string.school)
                 currentRoute == "account" -> "Account"
-                currentRoute == "absences" -> "Assenze"
                 currentRoute == "grades/{state}" && gradesState == "Notes" -> stringResource(R.string.notes)
                 currentRoute == "grades/{state}" && gradesState == "Grades" -> stringResource(R.string.grades)
                 currentRoute == "grades/{state}" && gradesState == "Insuff" -> stringResource(R.string.insuff)
+                currentRoute == "grades/{state}" && gradesState == "Abs" -> stringResource(R.string.absences)
                 else -> ""
             }
 

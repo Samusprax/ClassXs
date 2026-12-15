@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Card
@@ -40,8 +41,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.samusprax.classeviva.R
+import com.samusprax.classeviva.api.AbsenceCategory
+import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
+import com.samusprax.classeviva.api.toCategory
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -697,6 +701,255 @@ fun NotesSummaryWidget(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+@Composable
+fun AbsencesSummaryWidget(
+    events: List<AbsenceEvent>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val recentEvents = remember(events) { events.take(3) }
+    val unjustifiedCount = remember(events) { events.count { it.isJustified == false } }
+
+    val absencesCount = remember(events) {
+        events.count { it.toCategory() == AbsenceCategory.ABSENCE }
+    }
+    val latesCount = remember(events) {
+        events.count { it.toCategory() == AbsenceCategory.LATE }
+    }
+    val earlyExitsCount = remember(events) {
+        events.count { it.toCategory() == AbsenceCategory.EARLY_EXIT }
+    }
+
+    val (badgeBg, badgeFg) = when {
+        events.isEmpty() ->
+            MaterialTheme.colorScheme.secondaryContainer to
+                    MaterialTheme.colorScheme.onSecondaryContainer
+
+        unjustifiedCount > 0 ->
+            Color(0xFFC62828).copy(alpha = 0.14f) to Color(0xFFC62828)
+
+        else ->
+            Color(0xFF1B5E20).copy(alpha = 0.14f) to Color(0xFF2E7D32)
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Card(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 24.dp,
+                bottomStart = 8.dp,
+                bottomEnd = 8.dp
+            ),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        modifier = Modifier.size(64.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.EventBusy,
+                                contentDescription = null,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(20.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Assenze e ritardi",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiary,
+                            shape = CircleShape
+                        ) {
+                            Text(
+                                text = when {
+                                    events.isEmpty() -> "Nessun evento"
+                                    unjustifiedCount > 0 -> "$unjustifiedCount da giustificare"
+                                    else -> "Tutto giustificato"
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onTertiary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Surface(
+                        shape = CircleShape,
+                        color = badgeBg,
+                        contentColor = badgeFg,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = events.size.toString(),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = "$absencesCount assenze • $latesCount ritardi • $earlyExitsCount uscite",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        if (recentEvents.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+
+            Card(
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(
+                    topStart = 8.dp,
+                    topEnd = 8.dp,
+                    bottomStart = 24.dp,
+                    bottomEnd = 24.dp
+                ),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                )
+            ) {
+                val eventCardShapes = listOf(
+                    RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+                    RoundedCornerShape(8.dp),
+                    RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                )
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(8.dp)
+                ) {
+                    recentEvents.forEachIndexed { index, event ->
+                        val cardShape = if (recentEvents.size == 1) {
+                            RoundedCornerShape(24.dp)
+                        } else {
+                            eventCardShapes[index.coerceAtMost(eventCardShapes.lastIndex)]
+                        }
+
+                        val formattedDate = event.evtDate?.let { raw ->
+                            runCatching {
+                                LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE)
+                                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                            }.getOrDefault(raw)
+                        } ?: "Data n/d"
+
+                        val categoryLabel = event.toCategory().label
+                        val subtitle = event.justifReasonDesc?.takeIf { it.isNotBlank() }
+                            ?: event.evtValue?.takeIf { it.isNotBlank() }?.let { "Valore: $it" }
+                            ?: if (event.hoursAbsence.isNotEmpty()) {
+                                "Ore: ${event.hoursAbsence.joinToString(", ")}"
+                            } else {
+                                null
+                            }
+
+                        val justified = event.isJustified == true
+                        val (statusBg, statusFg, statusText) = if (justified) {
+                            Triple(
+                                Color(0xFF1B5E20).copy(alpha = 0.15f),
+                                Color(0xFF2E7D32),
+                                "OK"
+                            )
+                        } else {
+                            Triple(
+                                Color(0xFFC62828).copy(alpha = 0.15f),
+                                Color(0xFFC62828),
+                                "!"
+                            )
+                        }
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = cardShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            tonalElevation = 1.dp
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "$categoryLabel • $formattedDate",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (subtitle != null) {
+                                        Text(
+                                            text = subtitle,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Surface(
+                                    shape = CircleShape,
+                                    color = statusBg,
+                                    contentColor = statusFg,
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = statusText,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
                         }

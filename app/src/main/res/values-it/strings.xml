@@ -53,4 +53,5 @@
     <string name="update_downloading">Scaricamento…</string>
     <string name="update_new_version_available">Nuova versione disponibile</string>
     <string name="update_check">Controlla aggiornamenti</string>
+    <string name="absences">Assenze</string>
 </resources>

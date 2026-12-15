@@ -226,10 +226,10 @@ fun SchoolApp(
                     dateFrom = today.minusDays(7).format(formatter),
                     dateTo = today.plusDays(14).format(formatter)
                 )
+                viewModel.refreshUser()
                 viewModel.refreshGrades()
                 viewModel.refreshNotes()
                 viewModel.refreshAbsences()
-                viewModel.refreshUser()
             } catch (_: Exception) {
             }
         }
@@ -501,12 +501,6 @@ fun SchoolApp(
                 ) + fadeOut()
             }
         ) {
-            composable("absences") {
-                AbsencesScreen(
-                    viewModel = viewModel,
-                    contentPadding = contentPadding
-                )
-            }
             composable("home") {
                 LaunchedEffect(notificationDate) {
                     notificationDate?.let { date ->

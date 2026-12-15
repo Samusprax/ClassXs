@@ -27,30 +27,8 @@ val cookieManager = CookieManager().apply {
     setCookiePolicy(CookiePolicy.ACCEPT_ALL)
 }
 
-
-
-
-val logging = HttpLoggingInterceptor(
-    object : HttpLoggingInterceptor.Logger {
-        override fun log(message: String) {
-            android.util.Log.d("HTTP", message)
-        }
-    }
-).apply {
-    level = HttpLoggingInterceptor.Level.HEADERS
-    redactHeader("Cookie")
-    redactHeader("Authorization")
-}
-
-
-
-
-
-
 val okHttpClient = OkHttpClient.Builder()
     .cookieJar(okhttp3.JavaNetCookieJar(cookieManager))
-
-    .addInterceptor(logging)
 
     .addInterceptor { chain ->
         val request = chain.request()
@@ -223,26 +201,40 @@ private fun RawNote.toSchoolNote(category: NoteCategory) = Notes(
     category = category
 )
 
+data class AbsenceEvent(
+    val evtId: Int? = null,
+    val evtCode: String? = null,
+    val evtDate: String? = null,
+    val evtHPos: Int? = null,
+    val evtValue: String? = null,
+    val isJustified: Boolean? = null,
+    val justifReasonCode: String? = null,
+    val justifReasonDesc: String? = null,
+    val hoursAbsence: List<Int> = emptyList(),
+    val webJustifStatus: Int? = null
+)
+
+data class AbsencesResponse(
+    val events: List<AbsenceEvent> = emptyList()
+)
+
+enum class AbsenceCategory(val label: String) {
+    ABSENCE("Assenza"),
+    LATE("Ritardo"),
+    EARLY_EXIT("Uscita anticipata"),
+    OTHER("Altro")
+}
+
+fun AbsenceEvent.toCategory(): AbsenceCategory = when (evtCode?.uppercase()) {
+    "ABA0", "AB0" -> AbsenceCategory.ABSENCE
+    "ABR0", "ABR1", "AR0" -> AbsenceCategory.LATE
+    "ABU0", "AU0" -> AbsenceCategory.EARLY_EXIT
+    else -> AbsenceCategory.OTHER
+}
 
 // interfaccie
 
 interface ClasseVivaApi {
-
-    @GET("students/{studentId}/absences/details/")
-    suspend fun absencesAll(
-        @Path("studentId") studentId: String
-    ): Response<AbsencesResponse>
-
-    @GET("students/{studentId}/absences/details/{dateFrom}/{dateTo}")
-    suspend fun absencesRange(
-        @Path("studentId") studentId: String,
-        @Path("dateFrom") dateFrom: String,
-        @Path("dateTo") dateTo: String
-    ): Response<AbsencesResponse>
-    @GET("students/{studentId}/notes/all/")
-    suspend fun note(
-        @Path("studentId") studentId: String
-    ): Response<NotesResponse>
 
     @GET("misc/whoami")
     suspend fun whoAmI(): Response<WhoAmI>
@@ -263,6 +255,22 @@ interface ClasseVivaApi {
     suspend fun homeworks(
         @Path("studentId") studentId: String
     ): Response<HomeworkResponse>
+    @GET("students/{studentId}/absences/details/")
+    suspend fun absencesAll(
+        @Path("studentId") studentId: String
+    ): Response<AbsencesResponse>
+
+    @GET("students/{studentId}/absences/details/{dateFrom}/{dateTo}")
+    suspend fun absencesRange(
+        @Path("studentId") studentId: String,
+        @Path("dateFrom") dateFrom: String,
+        @Path("dateTo") dateTo: String
+    ): Response<AbsencesResponse>
+    @GET("students/{studentId}/notes/all/")
+    suspend fun note(
+        @Path("studentId") studentId: String
+    ): Response<NotesResponse>
+
 }
 
 
@@ -343,36 +351,6 @@ suspend fun grades(studentId: String): List<Grade> {
     return result
 }
 
-data class AbsenceEvent(
-    val evtId: Int? = null,
-    val evtCode: String? = null,
-    val evtDate: String? = null,
-    val evtHPos: Int? = null,
-    val evtValue: String? = null,
-    val isJustified: Boolean? = null,
-    val justifReasonCode: String? = null,
-    val justifReasonDesc: String? = null,
-    val hoursAbsence: List<Int> = emptyList(),
-    val webJustifStatus: Int? = null
-)
-
-data class AbsencesResponse(
-    val events: List<AbsenceEvent> = emptyList()
-)
-
-enum class AbsenceCategory(val label: String) {
-    ABSENCE("Assenza"),
-    LATE("Ritardo"),
-    EARLY_EXIT("Uscita anticipata"),
-    OTHER("Altro")
-}
-
-fun AbsenceEvent.toCategory(): AbsenceCategory = when (evtCode?.uppercase()) {
-    "ABA0", "AB0" -> AbsenceCategory.ABSENCE
-    "ABR0", "ABR1", "AR0" -> AbsenceCategory.LATE
-    "ABU0", "AU0" -> AbsenceCategory.EARLY_EXIT
-    else -> AbsenceCategory.OTHER
-}
 suspend fun absences(
     studentId: String,
     dateFrom: String? = null,

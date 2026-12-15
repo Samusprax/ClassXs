@@ -153,7 +153,7 @@ fun SchoolScreen(
         { navController.navigate("grades/Notes") }
     }
     val onOpenAbsences = remember(navController) {
-        { navController.navigate("absences") }
+        { navController.navigate("grades/Abs") }
     }
 
     val sortedGrades = remember(viewModel.grades) {

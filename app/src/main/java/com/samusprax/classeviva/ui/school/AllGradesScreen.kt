@@ -488,5 +488,6 @@ fun GradesScreen(
         "Grades" -> AllGradesScreen(viewModel, contentPadding)
         "Insuff" -> BelowSixSubjectsWidgetScreen(viewModel, contentPadding)
         "Notes" -> NotesScreen(viewModel,contentPadding)
+        "Abs" -> AbsencesScreen(viewModel,contentPadding)
     }
 }
