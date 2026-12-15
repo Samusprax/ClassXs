@@ -361,7 +361,7 @@ suspend fun getLatestRelease(): GitHubRelease = withContext(Dispatchers.IO) {
         .let { assets ->
             (0 until assets.length())
                 .map { assets.getJSONObject(it) }
-                .firstOrNull { it.getString("name") == "app-debug.apk" }
+                .firstOrNull { it.getString("name") == "app-release.apk" }
         } ?: error("Release has no app-release.apk asset")
 
     GitHubRelease(
