@@ -69,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Shape
@@ -91,6 +92,8 @@ import com.samusprax.classeviva.ui.navigation.navItems
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.graphics.shapes.toPath
 import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.components.ThemeSelector
@@ -164,9 +167,18 @@ fun SettingsScreen(
                     onClick = { expanded = true }
                 )
 
+                val itemShapes = listOf(
+                    RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp),
+                    RoundedCornerShape(6.dp),
+                    RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)
+                )
+
                 DropdownMenu(
                     expanded = expanded,
-                    onDismissRequest = { expanded = false }
+                    onDismissRequest = { expanded = false },
+                    containerColor = Color.Transparent,
+                    shadowElevation = 0.dp,
+                    offset = DpOffset(0.dp,-6.dp)
                 ) {
                     DropdownMenuItem(
                         text = { Text("English") },
@@ -175,8 +187,13 @@ fun SettingsScreen(
                             AppCompatDelegate.setApplicationLocales(
                                 LocaleListCompat.forLanguageTags("en")
                             )
-                        }
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clip(itemShapes[0])
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     )
+
                     DropdownMenuItem(
                         text = { Text("Italiano") },
                         onClick = {
@@ -184,8 +201,13 @@ fun SettingsScreen(
                             AppCompatDelegate.setApplicationLocales(
                                 LocaleListCompat.forLanguageTags("it")
                             )
-                        }
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clip(itemShapes[1])
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     )
+
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.use_system_language)) },
                         onClick = {
@@ -193,7 +215,11 @@ fun SettingsScreen(
                             AppCompatDelegate.setApplicationLocales(
                                 LocaleListCompat.getEmptyLocaleList()
                             )
-                        }
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clip(itemShapes[2])
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     )
                 }
             }

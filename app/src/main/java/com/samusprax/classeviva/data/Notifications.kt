@@ -405,7 +405,7 @@ fun scheduleUpdateChecks(context: Context) {
 
     workManager.enqueueUniquePeriodicWork(
         "school_update_check",
-        ExistingPeriodicWorkPolicy.REPLACE,
+        ExistingPeriodicWorkPolicy.KEEP,
         periodicRequest
     )
 }
