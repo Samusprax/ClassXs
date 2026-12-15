@@ -59,7 +59,6 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
-import com.samusprax.classeviva.api.toSortedNotes
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
@@ -131,10 +130,26 @@ fun SchoolScreen(
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     var refreshComplete by remember { mutableStateOf(false) }
+    var showAddWidgets by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
-    val onOpenAllGrades = { navController.navigate("grades/Grades") }
-    val onOpenBelowSix = { navController.navigate("grades/Insuff") }
-    val onOpenNotes = { navController.navigate("grades/Notes") }
+
+    val context = LocalContext.current
+    val dashboardController = remember(context.applicationContext) {
+        SchoolDashboardController(context.applicationContext)
+    }
+    val visibleWidgets = remember(dashboardController.widgets) {
+        dashboardController.widgets.filter { it.isVisible }
+    }
+
+    val onOpenAllGrades = remember(navController) {
+        { navController.navigate("grades/Grades") }
+    }
+    val onOpenBelowSix = remember(navController) {
+        { navController.navigate("grades/Insuff") }
+    }
+    val onOpenNotes = remember(navController) {
+        { navController.navigate("grades/Notes") }
+    }
 
     val sortedGrades = remember(viewModel.grades) {
         viewModel.grades.sortedWith(
@@ -151,8 +166,25 @@ fun SchoolScreen(
     val sortedNotes = viewModel.notes
 
     val average = remember(sortedGrades) {
-        val nums = sortedGrades.mapNotNull { it.decimalValue }
-        if (nums.isNotEmpty()) nums.average() else null
+        val validGrades = sortedGrades.filter {
+            it.canceled != true && it.noAverage != true && it.decimalValue != null
+        }
+        if (validGrades.isEmpty()) {
+            null
+        } else {
+            val totalWeight = validGrades.sumOf { grade ->
+                grade.weightFactor?.takeIf { it > 0 }?.toDouble() ?: 1.0
+            }
+            if (totalWeight > 0.0) {
+                validGrades.sumOf { grade ->
+                    val value = grade.decimalValue ?: 0.0
+                    val weight = grade.weightFactor?.takeIf { it > 0 }?.toDouble() ?: 1.0
+                    value * weight
+                } / totalWeight
+            } else {
+                null
+            }
+        }
     }
 
     PullToRefreshBox(
@@ -233,11 +265,6 @@ fun SchoolScreen(
             }
         }
     ) {
-        val context = LocalContext.current
-        val dashboardController = remember {
-            SchoolDashboardController(context.applicationContext)
-        }
-        val visibleWidgets = dashboardController.widgets.filter { it.isVisible }
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -247,7 +274,7 @@ fun SchoolScreen(
                     end = 16.dp,
                     bottom = contentPadding.calculateBottomPadding() + 16.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(
                     count = visibleWidgets.size,
@@ -322,7 +349,6 @@ fun SchoolScreen(
                     }
                 }
             }
-            var showAddWidgets by remember { mutableStateOf(false) }
 
             AnimatedVisibility(
                 visible = isEditMode,
