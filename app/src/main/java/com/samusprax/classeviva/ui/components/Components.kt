@@ -1,5 +1,9 @@
 package com.samusprax.classeviva.ui.components
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.util.Log
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -37,6 +41,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,14 +57,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsSuggest
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -68,9 +82,11 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
@@ -83,6 +99,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +123,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -120,12 +138,18 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.ThemeMode
 import com.samusprax.classeviva.api.Agenda
+import com.samusprax.classeviva.api.GitHubRelease
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
+import com.samusprax.classeviva.api.downloadApk
+import com.samusprax.classeviva.api.getLatestRelease
+import com.samusprax.classeviva.api.normalizeVersion
+import com.samusprax.classeviva.api.openApkInstaller
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -1528,4 +1552,276 @@ fun AddWidgetsBottomSheet(
             }
         }
     }
+}
+@Composable
+fun UpdateChecker(requestId : Int) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var release by remember { mutableStateOf<GitHubRelease?>(null) }
+    var apkFile by remember { mutableStateOf<File?>(null) }
+    var buttonLabel by remember { mutableStateOf("") }
+    buttonLabel = stringResource(R.string.update_download)
+    var buttonUpdate = stringResource(R.string.update_install)
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(requestId) {
+        if (requestId == 0) return@LaunchedEffect
+        try {
+            val latest = getLatestRelease()
+            val installedVersion = context.packageManager
+                .getPackageInfo(context.packageName, 0)
+                .versionName
+                .orEmpty()
+
+            if (normalizeVersion(latest.tagName) != normalizeVersion(installedVersion)) {
+                release = latest
+            }
+        } catch (e: Exception) {
+            errorMessage = e.message ?: "Could not check for updates."
+        }
+    }
+
+    val update = release
+
+    if (update != null) {
+        UpdateBottomSheet(
+            release = update,
+            onUpdate = {
+                scope.launch {
+                    val file = apkFile
+                    if (file != null && file.exists()) {
+                        if (!context.packageManager.canRequestPackageInstalls()) {
+                            val settingsIntent = Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:${context.packageName}")
+                            )
+                            context.startActivity(settingsIntent)
+                        } else {
+                            openApkInstaller(context, file)
+                        }
+                    } else {
+                        busy = true
+                        try {
+                            val downloaded = downloadApk(context, update.apkUrl)
+                            apkFile = downloaded
+                            buttonLabel = buttonUpdate
+                            openApkInstaller(context, downloaded)
+                        } catch (e: Exception) {
+                            errorMessage = e.message ?: "Download failed."
+                        } finally {
+                            busy = false
+                        }
+                    }
+                }
+            },
+            buttonLabel = buttonLabel,
+            busy = busy,
+            errorMessage = errorMessage
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UpdateBottomSheet(
+    release: GitHubRelease,
+    buttonLabel: String,
+    busy: Boolean,
+    errorMessage: String?,
+    onUpdate: () -> Unit
+) {
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp-200.dp
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val iconScale by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "updateIconScale"
+    )
+    val scope = rememberCoroutineScope()
+    var showUpdateSheet by remember { mutableStateOf(true) }
+    if (showUpdateSheet) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                scope.launch {
+                    sheetState.hide()
+                    showUpdateSheet = false
+                }
+            },
+            sheetState = sheetState,
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = screenHeight * 0.9f)
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 24.dp,
+                        top = 12.dp,
+                        end = 24.dp,
+                        bottom = 140.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    item {
+                        UpdateHeaderSection(
+                            release = release,
+                            iconScale = iconScale
+                        )
+                    }
+                    item { Text(release.body) }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    MaterialTheme.colorScheme.surface
+                                )
+                            )
+                        )
+                        .padding(24.dp)
+                        .navigationBarsPadding(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (errorMessage != null) {
+                        Text(
+                            text = errorMessage,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    ZenithGroupedButton(size = ZenithButtonSize.ExtraLarge) {
+                        ZenithButtonWeighted(
+                            onClick = {
+                                scope.launch {
+                                    sheetState.hide()
+                                    showUpdateSheet = false
+                                }
+                            },
+                            weight = 1f,
+                            text = stringResource(R.string.update_later),
+                            type = ZenithButtonType.Tonal,
+                            size = ZenithButtonSize.ExtraLarge,
+                            isFirst = true,
+                            isLast = false
+                        )
+
+                        ZenithButtonWeighted(
+                            onClick = {
+                                if (!busy) onUpdate()
+                            },
+                            weight = 1.5f,
+                            text = if (busy) stringResource(R.string.update_downloading) else buttonLabel,
+                            icon = if (busy) null else Icons.Outlined.Download,
+                            type = ZenithButtonType.Filled,
+                            size = ZenithButtonSize.ExtraLarge,
+                            isFirst = false,
+                            isLast = true
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+@Composable
+private fun UpdateHeaderSection(
+    release: GitHubRelease,
+    iconScale: Float
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            modifier = Modifier
+                .size(80.dp)
+                .graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(40.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = stringResource(R.string.update_new_version_available),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center
+        )
+
+        Row(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.tertiary,
+                shape = CircleShape
+            ) {
+                Text(
+                    text = release.tagName,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onTertiary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+    }
+}
+
+@Composable
+fun ZenithGroupedButton(
+    modifier: Modifier = Modifier,
+    size: ZenithButtonSize = ZenithButtonSize.Large,
+    content: @Composable RowScope.() -> Unit
+) {
+    val spacing = when(size) {
+        ZenithButtonSize.Small -> 2.dp
+        ZenithButtonSize.Medium -> 4.dp
+        ZenithButtonSize.Large -> 4.dp
+        ZenithButtonSize.ExtraLarge -> 4.dp
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(
+                spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessLow
+                )
+            ),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
 }

@@ -81,6 +81,7 @@ import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.data.UpdateWorker
 import com.samusprax.classeviva.data.scheduleUpdateChecks
+import com.samusprax.classeviva.ui.components.UpdateChecker
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
@@ -197,7 +198,7 @@ fun SchoolApp(
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
-
+    UpdateChecker(1)
     LaunchedEffect(Unit) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -210,6 +211,7 @@ fun SchoolApp(
         }
     }
     LaunchedEffect(Unit) {
+
         val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
         val savedUser = prefs.getString("saved_username", null)
         val savedPass = prefs.getString("saved_password", null)
@@ -526,7 +528,7 @@ fun SchoolApp(
                     themeMode = themeMode,
                     onThemeModeChange = onThemeModeChange,
                     pureBlack = pureBlack,
-                    onPureBlackChange = onPureBlackChange
+                    onPureBlackChange = onPureBlackChange,
                 )
             }
             composable("account") {

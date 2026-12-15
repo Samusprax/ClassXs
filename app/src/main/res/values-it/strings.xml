@@ -47,4 +47,10 @@
     <string name="grade_notification_title">Nuovo voto: %1$s</string>
     <string name="all">Tutti</string>
     <string name="avg">Medie</string>
+    <string name="update_later">Dopo</string>
+    <string name="update_download">Scarica</string>
+    <string name="update_install">Installa</string>
+    <string name="update_downloading">Scaricamento…</string>
+    <string name="update_new_version_available">Nuova versione disponibile</string>
+    <string name="update_check">Controlla aggiornamenti</string>
 </resources>

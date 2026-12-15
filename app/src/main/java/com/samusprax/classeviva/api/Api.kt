@@ -1,5 +1,12 @@
 package com.samusprax.classeviva.api
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -12,6 +19,9 @@ import okhttp3.logging.HttpLoggingInterceptor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlinx.serialization.Serializable
+import okhttp3.Request
+import org.json.JSONObject
+import java.io.File
 
 val cookieManager = CookieManager().apply {
     setCookiePolicy(CookiePolicy.ACCEPT_ALL)
@@ -320,4 +330,85 @@ suspend fun grades(studentId: String): List<Grade> {
         ?: throw Exception("Grades request returned an empty response")
 
     return result
+}
+
+
+
+//github
+data class GitHubRelease(
+    val tagName: String,
+    val name: String,
+    val body: String,
+    val apkUrl: String
+)
+
+private val client = OkHttpClient()
+
+suspend fun getLatestRelease(): GitHubRelease = withContext(Dispatchers.IO) {
+    val request = Request.Builder()
+        .url("https://api.github.com/repos/samusprax/ClassXs/releases/latest")
+        .header("Accept", "application/vnd.github+json")
+        .build()
+
+    val json = client.newCall(request).execute().use { response ->
+        check(response.isSuccessful) {
+            "GitHub API returned ${response.code}"
+        }
+        JSONObject(response.body!!.string())
+    }
+
+    val apkAsset = json.getJSONArray("assets")
+        .let { assets ->
+            (0 until assets.length())
+                .map { assets.getJSONObject(it) }
+                .firstOrNull { it.getString("name") == "app-debug.apk" }
+        } ?: error("Release has no app-release.apk asset")
+
+    GitHubRelease(
+        tagName = json.getString("tag_name"),
+        name = json.optString("name").ifBlank { json.getString("tag_name") },
+        body = json.optString("body"),
+        apkUrl = apkAsset.getString("browser_download_url")
+    )
+}
+
+fun normalizeVersion(version: String) =
+    version.trim().removePrefix("v").removePrefix("V")
+
+suspend fun downloadApk(context: Context, url: String): File =
+    withContext(Dispatchers.IO) {
+        val apkFile = File(context.cacheDir, "updates/app-release.apk").apply {
+            parentFile?.mkdirs()
+        }
+
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            check(response.isSuccessful) {
+                "APK download returned ${response.code}"
+            }
+
+            val body = response.body ?: error("Empty APK response")
+            body.byteStream().use { input ->
+                apkFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+
+        apkFile
+    }
+
+fun openApkInstaller(context: Context, apkFile: File) {
+    val apkUri = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        apkFile
+    )
+
+    val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+        data = apkUri
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        putExtra(Intent.EXTRA_RETURN_RESULT, true)
+    }
+
+    context.startActivity(intent)
 }

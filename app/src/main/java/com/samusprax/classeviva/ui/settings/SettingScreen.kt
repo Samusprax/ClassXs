@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.SettingsBrightness
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -61,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,9 +102,11 @@ import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
 import com.samusprax.classeviva.data.UpdateSettings
+import com.samusprax.classeviva.ui.components.UpdateChecker
 import com.samusprax.classeviva.ui.components.ZenithButtonSize
 import com.samusprax.classeviva.ui.components.ZenithToggleButtonGroup
 import com.samusprax.classeviva.ui.components.ZenithToggleOption
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -112,7 +116,7 @@ fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     pureBlack: Boolean,
-    onPureBlackChange: (Boolean) -> Unit
+    onPureBlackChange: (Boolean) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val routes = remember { navItems.map { it.route } }
@@ -333,7 +337,14 @@ fun SettingsScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)),
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = 24.dp,
+                            topEnd = 24.dp,
+                            bottomStart = 8.dp,
+                            bottomEnd = 8.dp
+                        )
+                    ),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -399,10 +410,15 @@ fun SettingsScreen(
                     }
                 }
             }
-
-
-
-
+            var requestId by remember { mutableIntStateOf(0) }
+            Spacer(modifier = Modifier.height(4.dp))
+            AboutActionCard(
+                title = stringResource(R.string.update_check),
+                icon = Icons.Outlined.Update,
+                shape = RoundedCornerShape(8.dp),
+                onClick = { requestId++ }
+            )
+            UpdateChecker(requestId = requestId)
             val uriHandler = LocalUriHandler.current
             Spacer(modifier = Modifier.height(4.dp))
             AboutActionCard(
