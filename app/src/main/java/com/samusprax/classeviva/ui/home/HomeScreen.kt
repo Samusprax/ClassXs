@@ -1,5 +1,6 @@
 package com.samusprax.classeviva.ui.home
 
+import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import com.samusprax.classeviva.ui.components.Bar
 import com.samusprax.classeviva.ui.components.HomeworkCard
 import kotlinx.coroutines.flow.distinctUntilChanged
+import java.time.DayOfWeek
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -88,6 +90,14 @@ fun HomeScreen(
     selectedDate: LocalDate,
     onSelectedDateChange: (LocalDate) -> Unit
 ) {
+    val context = LocalContext.current
+    val prefs = remember {
+        context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+    }
+
+    var hideSundays by remember {
+        mutableStateOf(prefs.getBoolean("hide_sundays", true))
+    }
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
@@ -184,9 +194,14 @@ fun HomeScreen(
                         onDragEnd = {
                             when {
                                 dragAmount < -60f ->
-                                    onSelectedDateChange(selectedDate.plusDays(1))
+                                    onSelectedDateChange(
+                                        selectedDate.nextVisibleDate(1, hideSundays)
+                                    )
+
                                 dragAmount > 60f ->
-                                    onSelectedDateChange(selectedDate.minusDays(1))
+                                    onSelectedDateChange(
+                                        selectedDate.nextVisibleDate(-1, hideSundays)
+                                    )
                             }
                             dragAmount = 0f
                         },
@@ -300,4 +315,11 @@ fun HomeScreen(
             item { Spacer(Modifier.height(600.dp)) }
         }
     }
+}
+fun LocalDate.nextVisibleDate(direction: Long, hideSundays: Boolean): LocalDate {
+    var date = plusDays(direction)
+    while (hideSundays && date.dayOfWeek == DayOfWeek.SUNDAY) {
+        date = date.plusDays(direction)
+    }
+    return date
 }

@@ -54,4 +54,6 @@
     <string name="update_new_version_available">Nuova versione disponibile</string>
     <string name="update_check">Controlla aggiornamenti</string>
     <string name="absences">Assenze</string>
+    <string name="hide_sundays_title">Nascondi domeniche</string>
+    <string name="hide_sundays_description">Non mostrare le domeniche nella home.</string>
 </resources>

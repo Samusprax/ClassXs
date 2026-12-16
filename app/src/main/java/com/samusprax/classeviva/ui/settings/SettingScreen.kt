@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
@@ -129,7 +130,12 @@ fun SettingsScreen(
     val prefs = remember {
         context.getSharedPreferences("notification_prefs", Context.MODE_PRIVATE)
     }
-
+    val uprefs = remember {
+        context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+    }
+    var showSundays by remember {
+        mutableStateOf(uprefs.getBoolean("hide_sundays", true))
+    }
     var notificationsEnabled by remember {
         mutableStateOf(prefs.getBoolean("background_updates_enabled", false))
     }
@@ -248,6 +254,20 @@ fun SettingsScreen(
                 )
             }
             }
+            Spacer(modifier = Modifier.height(4.dp))
+            SettingsToggle(
+                title = stringResource(R.string.hide_sundays_title),
+                description = stringResource(R.string.hide_sundays_description),
+                checked = showSundays,
+                onCheckedChange = { enabled ->
+                    showSundays = enabled
+                    uprefs.edit()
+                        .putBoolean("hide_sundays", enabled)
+                        .apply()
+                },
+                icon = Icons.Outlined.CalendarMonth,
+                shape = RoundedCornerShape(size = 8.dp)
+            )
         }
         item {
             Spacer(Modifier.height(4.dp))

@@ -1,5 +1,6 @@
 package com.samusprax.classeviva.ui.components
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -157,15 +158,26 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.toCategory
+import java.time.DayOfWeek
 
 @Composable
 fun Bar(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit
 ) {
+    val context = LocalContext.current
+    val prefs = remember {
+        context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+    }
+
+    var hideSundays by remember {
+        mutableStateOf(prefs.getBoolean("hide_sundays", true))
+    }
     val tomorrow = remember { LocalDate.now().plusDays(1) }
-    val dates = remember(tomorrow) {
-        (-7L..14L).map { tomorrow.plusDays(it) }
+    val dates = remember(tomorrow, hideSundays) {
+        (-7L..14L)
+            .map { tomorrow.plusDays(it) }
+            .filter { !hideSundays || it.dayOfWeek != DayOfWeek.SUNDAY }
     }
 
     val pagerState = rememberPagerState(

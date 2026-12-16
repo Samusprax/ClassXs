@@ -54,4 +54,6 @@
     <string name="update_new_version_available">New Version Available</string>
     <string name="update_check">Check for updates</string>
     <string name="absences">Absences</string>
+    <string name="hide_sundays_title">Hide Sundays</string>
+    <string name="hide_sundays_description">Don’t show Sundays in home.</string>
 </resources>
