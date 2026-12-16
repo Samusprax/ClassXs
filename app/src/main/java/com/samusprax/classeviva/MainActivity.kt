@@ -188,6 +188,7 @@ fun SchoolApp(
     notificationDate : LocalDate?,
     onNotificationDateConsumed: () -> Unit
 ) {
+    viewModel.loadSavedAgenda()
     val navController = rememberNavController()
     val context = LocalContext.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()

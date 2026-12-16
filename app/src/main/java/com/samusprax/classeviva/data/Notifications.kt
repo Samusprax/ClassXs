@@ -80,13 +80,13 @@ class UpdateWorker(
             val latestNotes = notes(studentId = studentId).toSortedNotes()
 
             val prefs = applicationContext.getSharedPreferences(
-                PREFS_NAME,
+                UpdateStorage.PREFS_NAME,
                 Context.MODE_PRIVATE
             )
 
-            val storageKey = "snapshot_$studentId"
+            val previousJson = prefs.getString(UpdateStorage.SNAPSHOT_KEY, null)
+
             val gson = Gson()
-            val previousJson = prefs.getString(storageKey, null)
 
             val notifyAgenda = userPrefs.getBoolean(
                 UpdateSettings.AGENDA_NOTIFICATIONS,
@@ -218,7 +218,7 @@ class UpdateWorker(
             )
 
             prefs.edit()
-                .putString(storageKey, gson.toJson(newSnapshot))
+                .putString(UpdateStorage.SNAPSHOT_KEY, gson.toJson(newSnapshot))
                 .apply()
 
             Result.success()
@@ -348,6 +348,11 @@ class UpdateWorker(
         }
     }
 }
+object UpdateStorage {
+    const val PREFS_NAME = "update_check_preferences"
+    const val SNAPSHOT_KEY = "snapshot"
+}
+
 object UpdateSettings {
     const val PREFS_NAME = "user_prefs"
 
@@ -410,19 +415,6 @@ fun scheduleUpdateChecks(context: Context) {
     )
 }
 
-
-/**
- * Optional: call this from a separate "Check now" button.
- * It is deliberately separate from scheduleUpdateChecks(), so saving
- * settings doesn't also start an extra immediate check.
- */
-fun runUpdateCheckNow(context: Context) {
-    val request = OneTimeWorkRequestBuilder<UpdateWorker>()
-        .build()
-
-    WorkManager.getInstance(context.applicationContext)
-        .enqueue(request)
-}
 private fun parseNotificationDate(raw: String?): LocalDate? {
     if (raw.isNullOrBlank()) return null
 

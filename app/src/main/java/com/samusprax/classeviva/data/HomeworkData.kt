@@ -1,10 +1,14 @@
 package com.samusprax.classeviva.data
 
+import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import com.samusprax.classeviva.api.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -15,10 +19,31 @@ suspend fun loaduser(): String? {
     return user.id
 }
 
-class AgendaViewModel : ViewModel() {
+class AgendaViewModel(application: Application) : AndroidViewModel(application) {
 
     var agenda by mutableStateOf<List<Agenda>>(emptyList())
         private set
+
+    fun loadSavedAgenda() {
+        val prefs = getApplication<Application>().getSharedPreferences(
+            UpdateStorage.PREFS_NAME,
+            Context.MODE_PRIVATE
+        )
+
+        val savedJson = prefs.getString(UpdateStorage.SNAPSHOT_KEY, null)
+
+        agenda = savedJson?.let { json ->
+            runCatching {
+                Gson().fromJson(json, AgendaSnapshot::class.java)
+                    ?.agenda
+                    .orEmpty()
+            }.getOrDefault(emptyList())
+        }.orEmpty()
+    }
+
+    private data class AgendaSnapshot(
+        val agenda: List<Agenda>? = emptyList()
+    )
 
     var grades by mutableStateOf<List<Grade>>(emptyList())
         private set
