@@ -1507,7 +1507,8 @@ fun AddWidgetsBottomSheet(
                                         SchoolWidgetType.GRADES_SUMMARY -> 330.dp
                                         SchoolWidgetType.BELOW_SIX_SUBJECTS -> 70.dp
                                         SchoolWidgetType.NOTES_SUMMARY -> 190.dp
-                                        SchoolWidgetType.ABSENCES_SUMMARY -> 220.dp
+                                        SchoolWidgetType.PRESENCE_AVERAGE -> 190.dp
+                                        SchoolWidgetType.ABSENCES_SUMMARY -> 190.dp
                                     }
                                     Box(
                                         modifier = Modifier
@@ -1525,6 +1526,14 @@ fun AddWidgetsBottomSheet(
                                                 }
                                         ) {
                                             when (widget.type) {
+                                                SchoolWidgetType.PRESENCE_AVERAGE ->
+                                                    PresenceAverageWidget(
+                                                        events = absences,
+                                                        average = average,
+                                                        onClick = {},
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    )
+
                                                 SchoolWidgetType.GRADES_SUMMARY ->
                                                     GradesSummaryWidget(
                                                         average = average,

@@ -2,11 +2,14 @@ package com.samusprax.classeviva.ui.components
 
 import android.content.Context
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,22 +26,27 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.remote.creation.dsl.sin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.AbsenceCategory
@@ -48,18 +56,38 @@ import com.samusprax.classeviva.api.Notes
 import com.samusprax.classeviva.api.toCategory
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlin.math.PI
+import kotlin.math.cos
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlin.math.sin
 
 enum class SchoolWidgetType(val defaultOrder: Int) {
     GRADES_SUMMARY(defaultOrder = 0),
     BELOW_SIX_SUBJECTS(defaultOrder = 1),
     NOTES_SUMMARY(defaultOrder = 2),
-    ABSENCES_SUMMARY(defaultOrder = 3)
+    ABSENCES_SUMMARY(defaultOrder = 3),
+    PRESENCE_AVERAGE(defaultOrder = 4)
 }
 
 data class SchoolWidgetItem(
     val type: SchoolWidgetType,
     val isVisible: Boolean = true,
     val order: Int = type.defaultOrder
+)
+
+data class DayPresenceItem(
+    val date: LocalDate,
+    val label: String,
+    val isPresent: Boolean,
+    val dayAverage: Double?,
+    val isCurrentDay: Boolean = false
 )
 
 class WidgetStorage(context: Context) {
@@ -153,6 +181,372 @@ private data class SubjectBelowSixInfo(
     val isOnTheEdge: Boolean
 )
 
+@Composable
+fun PresenceAverageWidget(
+    events: List<AbsenceEvent>,
+    average: Double?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    grades: List<Grade> = emptyList()
+) {
+    val items = remember(events, grades, average) {
+        buildLastSevenDaysPresence(
+            events = events,
+            grades = grades,
+            fallbackAverage = average
+        )
+    }
+
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(36.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.EventBusy,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = "Assenze & Media",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ) {
+                    Text(
+                        text = average?.let { "Ø %.2f".format(it).replace('.', ',') } ?: "Ø —",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            HorizontalDivider(
+                thickness = 1.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(112.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                items.forEachIndexed { index, item ->
+                    PresenceColumnItem(
+                        item = item,
+                        fallbackAverage = average,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (shouldInsertWeekendDivider(items, index)) {
+                        WeekendBlockDivider(
+                            modifier = Modifier
+                                .fillMaxHeight(0.76f)
+                                .padding(horizontal = 4.dp)
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEachIndexed { index, item ->
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (item.isCurrentDay) FontWeight.Bold else FontWeight.Medium,
+                            textDecoration = TextDecoration.Underline,
+                            color = if (item.isCurrentDay) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(12.dp)
+                                .height(2.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (item.isCurrentDay) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                    }
+                                )
+                        )
+                    }
+                    if (shouldInsertWeekendDivider(items, index)) {
+                        Box(
+                            modifier = Modifier
+                                .width(12.dp)
+                                .height(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(3.dp)
+                                    .height(10.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PresenceColumnItem(
+    item: DayPresenceItem,
+    fallbackAverage: Double?,
+    modifier: Modifier = Modifier
+) {
+    val barColor = if (item.isCurrentDay) {
+        MaterialTheme.colorScheme.inverseSurface
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val barTextColor = if (item.isCurrentDay) {
+        MaterialTheme.colorScheme.inverseOnSurface
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val badgeFill = if (item.isCurrentDay) {
+        MaterialTheme.colorScheme.inverseSurface
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val checkTint = if (item.isCurrentDay) {
+        MaterialTheme.colorScheme.inverseOnSurface
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
+    val effectiveAverage = (item.dayAverage ?: fallbackAverage ?: 6.0).coerceIn(1.0, 10.0)
+    val totalHeightFraction = (effectiveAverage / 10.0).toFloat().coerceIn(0.38f, 1.0f)
+    val avgLabel = "%.1f".format(effectiveAverage).replace('.', ',')
+
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .padding(horizontal = 3.dp),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(totalHeightFraction)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(barColor)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(top = 5.dp, bottom = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                if (item.isPresent) {
+                    ScallopedStatusBadge(
+                        icon = Icons.Outlined.Check,
+                        fillColor = badgeFill,
+                        iconTint = checkTint,
+                        size = 26.dp
+                    )
+                } else {
+                    ScallopedStatusBadge(
+                        icon = Icons.Outlined.Close,
+                        fillColor = if (item.isCurrentDay) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        iconTint = if (item.isCurrentDay) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                        size = 26.dp
+                    )
+                }
+
+                Text(
+                    text = avgLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = barTextColor,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+@Composable
+private fun ScallopedStatusBadge(
+    icon: ImageVector,
+    fillColor: Color,
+    iconTint: Color,
+    size: Dp,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.size(size),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val lobes = 12
+            val cx = this.size.width / 2f
+            val cy = this.size.height / 2f
+            val outerR = minOf(cx, cy) * 0.96f
+            val innerR = outerR * 0.78f
+            val path = Path()
+            val steps = lobes * 2
+            for (i in 0..steps) {
+                val angle = (i * PI / lobes).toFloat()
+                val r = if (i % 2 == 0) outerR else innerR
+                val x = cx + r * cos(angle)
+                val y = cy + r * sin(angle)
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            path.close()
+            drawPath(path = path, color = fillColor)
+            drawPath(
+                path = path,
+                color = iconTint.copy(alpha = 0.25f),
+                style = Stroke(width = 1.dp.toPx())
+            )
+        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(size * 0.52f)
+        )
+    }
+}
+
+private fun buildLastSevenDaysPresence(
+    events: List<AbsenceEvent>,
+    grades: List<Grade>,
+    fallbackAverage: Double?
+): List<DayPresenceItem> {
+    val today = LocalDate.now()
+    val absentDates = events
+        .filter { it.toCategory() == AbsenceCategory.ABSENCE }
+        .mapNotNull { event ->
+            event.evtDate?.let { raw ->
+                runCatching { LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull()
+            }
+        }
+        .toSet()
+
+    val datedGrades = grades.mapNotNull { grade ->
+        val value = grade.decimalValue ?: return@mapNotNull null
+        val date = grade.evtDate?.let { raw ->
+            runCatching { LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull()
+        } ?: return@mapNotNull null
+        date to value
+    }
+
+    val schoolDays = generateSequence(today) { it.minusDays(1) }
+        .filter { it.dayOfWeek != java.time.DayOfWeek.SUNDAY }
+        .take(6)
+        .toList()
+        .asReversed()
+
+    return schoolDays.map { date ->
+        val isAbsent = absentDates.contains(date)
+        val gradesUpToDate = datedGrades.filter { !it.first.isAfter(date) }.map { it.second }
+        val dayAvg = if (gradesUpToDate.isNotEmpty()) {
+            gradesUpToDate.average()
+        } else {
+            fallbackAverage
+        }
+
+        DayPresenceItem(
+            date = date,
+            label = date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()).uppercase(),
+            isPresent = !isAbsent,
+            dayAverage = dayAvg,
+            isCurrentDay = date == today
+        )
+    }
+}
+@Composable
+private fun WeekendBlockDivider(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.width(12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+        )
+    }
+}
+
+private fun shouldInsertWeekendDivider(
+    items: List<DayPresenceItem>,
+    index: Int
+): Boolean {
+    if (index !in 0 until items.lastIndex) return false
+    val currentDay = items[index].date.dayOfWeek
+    val nextDay = items[index + 1].date.dayOfWeek
+    return currentDay == java.time.DayOfWeek.SATURDAY && nextDay == java.time.DayOfWeek.MONDAY
+}
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BelowSixSubjectsWidget(
