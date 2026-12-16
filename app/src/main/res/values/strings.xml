@@ -56,4 +56,10 @@
     <string name="absences">Absences</string>
     <string name="hide_sundays_title">Hide Sundays</string>
     <string name="hide_sundays_description">Don’t show Sundays in home.</string>
+    <string name="background_check_title">Background Check Frequency</string>
+    <string name="background_check_description">Choose how often the app checks for notifications and runs background tasks.</string>
+    <string name="background_check_interval">Check Interval</string>
+    <string name="save">Save</string>
+    <string name="background_check_settings_title">Background check frequency</string>
+    <string name="background_check_settings_summary">How often the app checks for notifications.</string>
 </resources>

@@ -56,4 +56,10 @@
     <string name="absences">Assenze</string>
     <string name="hide_sundays_title">Nascondi domeniche</string>
     <string name="hide_sundays_description">Non mostrare le domeniche nella home.</string>
+    <string name="background_check_title">Frequenza dei controlli in background</string>
+    <string name="background_check_description">Scegli ogni quanto l’app controlla le notifiche ed esegue le attività in background.</string>
+    <string name="background_check_interval">Intervallo dei controlli</string>
+    <string name="save">Salva</string>
+    <string name="background_check_settings_title">Frequenza dei controlli in background</string>
+    <string name="background_check_settings_summary">Ogni quanto l’app controlla le notifiche.</string>
 </resources>

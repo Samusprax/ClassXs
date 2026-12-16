@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsBrightness
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Update
@@ -106,6 +107,7 @@ import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
 import com.samusprax.classeviva.data.UpdateSettings
+import com.samusprax.classeviva.ui.components.TimeBottomSheet
 import com.samusprax.classeviva.ui.components.UpdateChecker
 import com.samusprax.classeviva.ui.components.ZenithButtonSize
 import com.samusprax.classeviva.ui.components.ZenithToggleButtonGroup
@@ -313,7 +315,7 @@ fun SettingsScreen(
                         Context.MODE_PRIVATE
                     )
                 }
-
+                var showTimeSheet by remember { mutableStateOf(false) }
                 var selectedIndices by remember(prefs) {
                     mutableStateOf(
                         buildSet {
@@ -323,19 +325,19 @@ fun SettingsScreen(
                         }
                     )
                 }
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(
-                        topStart = 8.dp,
-                        topEnd = 8.dp,
-                        bottomStart = 8.dp,
-                        bottomEnd = 8.dp
-                    ),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                ) {
-                    Column() {
+                Column() {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(
+                            topStart = 8.dp,
+                            topEnd = 8.dp,
+                            bottomStart = 8.dp,
+                            bottomEnd = 8.dp
+                        ),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        )
+                    ) {
                         ZenithToggleButtonGroup(
                             options = options,
                             isMultiSelect = true,
@@ -361,8 +363,27 @@ fun SettingsScreen(
                             modifier = Modifier.padding(16.dp)
                         )
                     }
+                    Spacer(Modifier.height(4.dp))
+                    SettingsActionItem(
+                        title = stringResource(R.string.background_check_settings_title),
+                        summary = stringResource(R.string.background_check_settings_summary),
+                        onClick = {showTimeSheet = true},
+                        icon = Icons.Outlined.Schedule,
+                        shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
                 }
-                Spacer(Modifier.height(4.dp))
+                if (showTimeSheet) {
+                    TimeBottomSheet(
+                        initialMinutes = uprefs.getInt("refresh_minutes",15),
+                        onDismiss = { showTimeSheet = false },
+                        onSave = { minutes: Int ->
+                            uprefs.edit()
+                                .putInt("refresh_minutes",minutes)
+                            showTimeSheet = false
+                        }
+                    )
+                }
             }
         }
 
