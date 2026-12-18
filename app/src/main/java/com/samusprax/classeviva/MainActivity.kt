@@ -200,6 +200,10 @@ fun SchoolApp(
         ActivityResultContracts.RequestPermission()
     ) { }
     UpdateChecker(1)
+    LaunchedEffect(currentRoute) {
+        scrollBehavior.state.heightOffset = 0f
+        scrollBehavior.state.contentOffset = 0f
+    }
     LaunchedEffect(Unit) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -513,6 +517,10 @@ fun SchoolApp(
                         selectedDate = date
                         onNotificationDateConsumed()
                     }
+                }
+                LaunchedEffect(selectedDate) {
+                    scrollBehavior.state.heightOffset = 0f
+                    scrollBehavior.state.contentOffset = 0f
                 }
                 HomeScreen(
                     contentPadding = contentPadding,

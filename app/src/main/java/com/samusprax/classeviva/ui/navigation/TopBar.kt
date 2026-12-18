@@ -118,10 +118,6 @@ fun TopBar(
     val smoothed = rememberSmoothedHeaderValues(scrollBehavior.state)
     val smoothedAlpha = smoothed.alpha
     val smoothedOffset = smoothed.offset
-    LaunchedEffect(currentRoute) {
-        scrollBehavior.state.heightOffset = 0f
-        scrollBehavior.state.contentOffset = 0f
-    }
 
     Box(
         modifier = Modifier
