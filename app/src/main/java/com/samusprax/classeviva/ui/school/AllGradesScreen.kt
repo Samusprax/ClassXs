@@ -8,6 +8,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,11 +70,14 @@ import com.samusprax.classeviva.data.AgendaViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.ui.platform.LocalConfiguration
 
-private data class SubjectAverage(
+data class SubjectAverage(
     val subjectId: Int?,
     val subjectCode: String?,
     val subjectName: String,
@@ -125,6 +129,7 @@ fun AllGradesScreen(
     viewModel: AgendaViewModel,
     contentPadding: PaddingValues,
 ) {
+    var selectedSubject by remember {mutableStateOf<SubjectAverage?>(null)}
     var selectedTab by remember { mutableStateOf(AppTypeTab.ALL) }
     val subjects = calculateSubjectAverages(viewModel.grades)
     val sortedGrades = remember(viewModel.grades) {
@@ -252,7 +257,8 @@ fun AllGradesScreen(
                                         rowSubjects.forEach { subject ->
                                             SubjectAverageCard(
                                                 subject = subject,
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier.weight(1f),
+                                                onClick = { selectedSubject = subject }
                                             )
                                         }
 
@@ -262,6 +268,14 @@ fun AllGradesScreen(
                                     }
                                 }
                             }
+                            selectedSubject?.let { subject ->
+                                SubjectGradesSheet(
+                                    subject = subject,
+                                    grades = viewModel.grades,
+                                    onDismiss = { selectedSubject = null },
+                                    dateText = { grade -> formatGradeDate(grade.evtDate) }
+                                )
+                            }
                         }
                     }
                 }
@@ -269,11 +283,20 @@ fun AllGradesScreen(
         }
     }
 }
+private fun formatGradeDate(raw: String?): String {
+    if (raw.isNullOrBlank()) return "Date unavailable"
+
+    return runCatching {
+        LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE)
+            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    }.getOrDefault(raw)
+}
 
 @Composable
 private fun SubjectAverageCard(
     subject: SubjectAverage,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
     val value: Double? = subject.average
 
@@ -294,6 +317,7 @@ private fun SubjectAverageCard(
 
     Card(
         modifier = modifier,
+        onClick = onClick,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
@@ -477,6 +501,121 @@ private fun FullGradeCard(grade: Grade) {
         }
     }
 }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SubjectGradesSheet(
+    subject: SubjectAverage,
+    grades: List<Grade>,
+    onDismiss: () -> Unit,
+    dateText: (Grade) -> String
+) {
+    val subjectGrades = remember(subject, grades) {
+        grades.filter { grade ->
+            grade.subjectId == subject.subjectId &&
+                    grade.subjectCode == subject.subjectCode &&
+                    grade.canceled != true
+        }
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.8f)
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = subject.subjectName,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            if (subjectGrades.isEmpty()) {
+                Text(
+                    text = "No grades for this subject",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(subjectGrades) { grade ->
+                        val value = grade.decimalValue
+                        val (badgeBg, badgeText) = when {
+                            value == null -> Color(0xFF1565C0).copy(alpha = 0.15f) to Color(0xFF1565C0)
+                            value >= 6.0 -> Color(0xFF1B5E20).copy(alpha = 0.15f) to Color(0xFF2E7D32)
+                            else -> Color(0xFFC62828).copy(alpha = 0.15f) to Color(0xFFC62828)
+                        }
+                        var expanded by remember(grade) { mutableStateOf(false) }
+                        var hasOverflow by remember(grade) { mutableStateOf(false) }
+
+                        val note = grade.notesForFamily
+                            ?.takeIf { it.isNotBlank() }
+                            ?: grade.teacherName
+                                ?.takeIf { it.isNotBlank() }
+                                .orEmpty()
+
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            onClick = {expanded = !expanded}
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = note,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = if (expanded) Int.MAX_VALUE else 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        onTextLayout = { result ->
+                                            hasOverflow = result.hasVisualOverflow
+                                        }
+                                    )
+                                    Text(
+                                        text = formatGradeDate(grade.evtDate),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                Surface(
+                                    modifier = Modifier.size(52.dp),
+                                    shape = CircleShape,
+                                    color = badgeBg,
+                                    contentColor = badgeText
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = grade.displayValue ?: grade.decimalValue?.toString() ?: "—",
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 @Composable
 fun GradesScreen(
