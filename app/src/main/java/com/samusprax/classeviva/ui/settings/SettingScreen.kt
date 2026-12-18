@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,6 +61,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +108,9 @@ import com.samusprax.classeviva.ui.components.SettingsActionItem
 import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
+import com.samusprax.classeviva.api.GitHubRelease
+import com.samusprax.classeviva.api.getLatestRelease
+import com.samusprax.classeviva.api.normalizeVersion
 import com.samusprax.classeviva.data.UpdateSettings
 import com.samusprax.classeviva.ui.components.TimeBottomSheet
 import com.samusprax.classeviva.ui.components.UpdateChecker
@@ -478,13 +483,43 @@ fun SettingsScreen(
                 }
             }
             var requestId by remember { mutableIntStateOf(0) }
+            var release by remember { mutableStateOf<GitHubRelease?>(null) }
+            var isChecking by remember { mutableStateOf(false) }
+            val noUpdatesText = stringResource(R.string.no_updates)
             Spacer(modifier = Modifier.height(4.dp))
             AboutActionCard(
                 title = stringResource(R.string.update_check),
                 icon = Icons.Outlined.Update,
                 shape = RoundedCornerShape(8.dp),
-                onClick = { requestId++ }
+                onClick = {
+                    if (!isChecking) {
+                        requestId++
+                    }
+                }
             )
+
+            LaunchedEffect(requestId) {
+                if (requestId == 0) return@LaunchedEffect
+                isChecking = true
+                try {
+                    val latest = getLatestRelease()
+                    val installedVersion = context.packageManager
+                        .getPackageInfo(context.packageName, 0)
+                        .versionName
+                        .orEmpty()
+
+                    if (latest != null && normalizeVersion(latest.tagName) != normalizeVersion(installedVersion)) {
+                        release = latest
+                    } else {
+                        Toast.makeText(context, noUpdatesText, Toast.LENGTH_SHORT).show()
+                    }
+                } catch (_: Exception) {
+
+                } finally {
+                    isChecking = false
+                    requestId = 0
+                }
+            }
             UpdateChecker(requestId = requestId)
             val uriHandler = LocalUriHandler.current
             Spacer(modifier = Modifier.height(4.dp))
