@@ -66,12 +66,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material3.*
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -88,7 +90,8 @@ fun HomeScreen(
     contentPadding: PaddingValues,
     viewModel: AgendaViewModel,
     selectedDate: LocalDate,
-    onSelectedDateChange: (LocalDate) -> Unit
+    onSelectedDateChange: (LocalDate) -> Unit,
+    onCanScrollChange: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val prefs = remember {
@@ -103,6 +106,16 @@ fun HomeScreen(
     val pullState = rememberPullToRefreshState()
     var dragAmount by remember { mutableFloatStateOf(0f) }
     var refreshComplete by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    val canScroll by remember {
+        derivedStateOf {
+            listState.canScrollForward || listState.canScrollBackward
+        }
+    }
+    LaunchedEffect(canScroll) {
+        onCanScrollChange(canScroll)
+    }
 
     PullToRefreshBox(
         modifier = Modifier.fillMaxSize(),
@@ -214,7 +227,8 @@ fun HomeScreen(
                 top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding()
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            state = listState
         ) {
             item {
                 Bar(
@@ -312,7 +326,7 @@ fun HomeScreen(
             }
 
 
-            item { Spacer(Modifier.height(600.dp)) }
+            item { Spacer(Modifier.height(10.dp)) }
         }
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,6 +43,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,7 +130,8 @@ fun SchoolScreen(
     contentPadding: PaddingValues,
     navController: NavController,
     viewModel: AgendaViewModel,
-    isEditMode: Boolean
+    isEditMode: Boolean,
+    onCanScrollChange: (Boolean) -> Unit
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -205,7 +209,16 @@ fun SchoolScreen(
             }
         }
     }
+    val listState = rememberLazyListState()
 
+    val canScroll by remember {
+        derivedStateOf {
+            listState.canScrollForward || listState.canScrollBackward
+        }
+    }
+    LaunchedEffect(canScroll) {
+        onCanScrollChange(canScroll)
+    }
     PullToRefreshBox(
         modifier = Modifier
             .fillMaxSize()
@@ -294,7 +307,8 @@ fun SchoolScreen(
                     end = 16.dp,
                     bottom = contentPadding.calculateBottomPadding() + 16.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                state = listState
             ) {
                 items(
                     count = visibleWidgets.size,

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -70,23 +69,19 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.data.AgendaViewModel
-import com.samusprax.classeviva.data.UpdateWorker
 import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.components.UpdateChecker
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
 import com.samusprax.classeviva.ui.navigation.navItems
-import com.samusprax.classeviva.ui.school.AbsencesScreen
 import com.samusprax.classeviva.ui.school.GradesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
@@ -131,7 +126,8 @@ class MainActivity : AppCompatActivity() {
                     .putBoolean("pure_black", pureBlack)
                     .apply()
             }
-
+            val viewModel: AgendaViewModel = viewModel()
+            viewModel.loadSavedAgenda()
             val darkTheme = when (themeMode) {
                 ThemeMode.System -> isSystemInDarkTheme()
                 ThemeMode.Light -> false
@@ -143,7 +139,7 @@ class MainActivity : AppCompatActivity() {
                 pureBlack = pureBlack && darkTheme
             ) {
                 SchoolApp(
-                    viewModel = viewModel(),
+                    viewModel = viewModel,
                     themeMode = themeMode,
                     onThemeModeChange = { themeMode = it },
                     pureBlack = pureBlack,
@@ -188,12 +184,15 @@ fun SchoolApp(
     notificationDate : LocalDate?,
     onNotificationDateConsumed: () -> Unit
 ) {
-    viewModel.loadSavedAgenda()
     val navController = rememberNavController()
     val context = LocalContext.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val enterAlwaysScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val pinnedScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    val scrollBehavior = if ( currentRoute == "account"|| currentRoute == "grades/{state}") pinnedScrollBehavior else enterAlwaysScrollBehavior
+
     var selectedDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
     var showDatePicker by remember { mutableStateOf(false) }
     var isEditMode by remember { mutableStateOf(false) }
@@ -273,9 +272,15 @@ fun SchoolApp(
             DatePicker(state = datePickerState)
         }
     }
-
+    var screenCanScroll by remember { mutableStateOf(false) }
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.then(
+            if (screenCanScroll) {
+                Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            } else {
+                Modifier
+            }
+        ),
         topBar = {
             TopBar(
                 currentRoute = currentRoute,
@@ -511,6 +516,7 @@ fun SchoolApp(
                 }
                 HomeScreen(
                     contentPadding = contentPadding,
+                    onCanScrollChange = { screenCanScroll = it },
                     viewModel = viewModel,
                     selectedDate = selectedDate,
                     onSelectedDateChange = { selectedDate = it }
@@ -521,7 +527,8 @@ fun SchoolApp(
                     contentPadding = contentPadding,
                     navController = navController,
                     viewModel = viewModel,
-                    isEditMode = isEditMode
+                    isEditMode = isEditMode,
+                    onCanScrollChange = {screenCanScroll = it}
                 )
             }
             composable("settings") {
@@ -532,6 +539,7 @@ fun SchoolApp(
                     onThemeModeChange = onThemeModeChange,
                     pureBlack = pureBlack,
                     onPureBlackChange = onPureBlackChange,
+                    onCanScrollChange = {screenCanScroll = it},
                 )
             }
             composable("account") {
