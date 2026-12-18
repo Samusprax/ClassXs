@@ -177,7 +177,7 @@ fun Bar(
     }
     val tomorrow = remember { LocalDate.now().plusDays(1) }
     val dates = remember(tomorrow, hideSundays) {
-        (-7L..14L)
+        (-30L..30L)
             .map { tomorrow.plusDays(it) }
             .filter { !hideSundays || it.dayOfWeek != DayOfWeek.SUNDAY }
     }
