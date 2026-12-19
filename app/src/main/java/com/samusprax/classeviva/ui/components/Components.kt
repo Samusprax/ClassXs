@@ -175,7 +175,14 @@ fun Bar(
     var hideSundays by remember {
         mutableStateOf(prefs.getBoolean("hide_sundays", true))
     }
-    val tomorrow = remember { LocalDate.now().plusDays(1) }
+    val tomorrow = remember(hideSundays) {
+        val nextDay = LocalDate.now().plusDays(1)
+        if (hideSundays && nextDay.dayOfWeek == DayOfWeek.SUNDAY) {
+            nextDay.plusDays(1)
+        } else {
+            nextDay
+        }
+    }
     val dates = remember(tomorrow, hideSundays) {
         (-30L..30L)
             .map { tomorrow.plusDays(it) }
