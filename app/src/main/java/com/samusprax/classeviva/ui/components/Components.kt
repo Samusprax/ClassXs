@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -64,6 +65,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EventBusy
@@ -79,6 +81,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -104,6 +108,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,16 +130,21 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -294,7 +304,9 @@ fun Bar(
 @Composable
 fun HomeworkCard(task: Agenda) {
     var notesExpanded by remember { mutableStateOf(false) }
-    var showDetails by remember { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
 
     val title = task.subjectDesc
         ?.takeIf { it.isNotBlank() }
@@ -303,125 +315,169 @@ fun HomeworkCard(task: Agenda) {
 
     val notes = task.notes?.toString()?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.no_notes)
-
-    Card(
-        modifier = Modifier
-            .animateContentSize()
-            .clip(shape = RoundedCornerShape(24.dp))
-            .combinedClickable(
-                onClick = { notesExpanded = !notesExpanded },
-                onLongClick = { showDetails = true }
+    val text = stringResource(R.string.copied)
+    Box {
+        Card(
+            modifier = Modifier
+                .animateContentSize()
+                .clip(RoundedCornerShape(24.dp))
+                .combinedClickable(
+                    onClick = { notesExpanded = !notesExpanded },
+                    onLongClick = {menuExpanded = true }
+                ),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            val text = task.evtDatetimeBegin.toString()
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                val text = task.evtDatetimeBegin.toString()
 
-            val timeText = runCatching {
-                java.time.OffsetDateTime.parse(text)
-                    .toLocalTime()
-                    .format(DateTimeFormatter.ofPattern("HH:mm"))
-            }.recoverCatching {
-                java.time.LocalDateTime.parse(text)
-                    .toLocalTime()
-                    .format(DateTimeFormatter.ofPattern("HH:mm"))
-            }.getOrElse {
-                ""
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
-                    Text(
-                        text = title,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                val timeText = runCatching {
+                    java.time.OffsetDateTime.parse(text)
+                        .toLocalTime()
+                        .format(DateTimeFormatter.ofPattern("HH:mm"))
+                }.recoverCatching {
+                    java.time.LocalDateTime.parse(text)
+                        .toLocalTime()
+                        .format(DateTimeFormatter.ofPattern("HH:mm"))
+                }.getOrElse {
+                    ""
                 }
 
-                if (timeText.isNotBlank()) {
-                    Spacer(Modifier.weight(1f))
-
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.tertiaryContainer
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Text(
+                            text = title,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    if (timeText.isNotBlank()) {
+                        Spacer(Modifier.weight(1f))
+
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Schedule,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                            Text(
-                                text = timeText,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Schedule,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                                Text(
+                                    text = timeText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(14.dp))
 
-            Text(
-                text = notes,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = if (notesExpanded) Int.MAX_VALUE else 3,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-
-
-    if (showDetails) {
-        BasicAlertDialog(onDismissRequest = { showDetails = false }) {
-            Surface(
-                modifier = Modifier
-                    .widthIn(max = 420.dp)
-                    .heightIn(max = 600.dp),
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp)
+                Text(
+                    text = notes,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (notesExpanded) Int.MAX_VALUE else 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                    containerColor = Color.Transparent,
+                    shadowElevation = 0.dp,
+                    offset = DpOffset(-16.dp,0.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.homework_details),
-                        style = MaterialTheme.typography.headlineSmall
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.copy)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.ContentCopy,
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            clipboard.setText(AnnotatedString("$title\n$notes"))
+                            menuExpanded = false
+                            Toast.makeText(
+                                context,
+                                text,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clip(RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     )
-                    Spacer(Modifier.height(16.dp))
-                    TextButton(
-                        onClick = { showDetails = false },
-                        modifier = Modifier.align(Alignment.End)
-                    ) {
-                        Text(stringResource(R.string.close))
-                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.chatgpt)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.AutoAwesome,
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            openChatGPTWithHomework(context,"$title\n$notes")
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    )
                 }
             }
         }
     }
+}
+fun openChatGPTWithHomework(context: Context, homework: String) {
+    val prompt = """
+    Help with this homework. Reply in the same language as the homework.
+
+    If required source material is missing, respond only with:
+    - A short action request to upload photos or paste the text.
+    - A compact list of the page numbers mentioned in the homework.
+    Do not add greetings, emojis, explanations, questions about the book title,
+    or closing remarks. Do not invent page numbers.
+
+    Once the material is provided, give the answer in a compact, organized format.
+    Use short labels or numbered steps only when useful. Avoid conversational
+    filler and include only information needed to complete the homework.
+
+    Homework:
+    $homework
+""".trimIndent()
+
+
+
+    val uri = Uri.parse("https://chatgpt.com/")
+        .buildUpon()
+        .appendQueryParameter("q", prompt)
+        .build()
+
+    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
 }
 
 fun Modifier.swipeBetweenScreens(

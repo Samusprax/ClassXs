@@ -63,4 +63,7 @@
     <string name="background_check_settings_title">Frequenza dei controlli in background</string>
     <string name="background_check_settings_summary">Ogni quanto l’app controlla le notifiche.</string>
     <string name="no_updates">Nessun aggiornamento disponibile</string>
+    <string name="copy">Copia</string>
+    <string name="copied">Copiato</string>
+    <string name="chatgpt">Chiedi a ChatGPT</string>
 </resources>

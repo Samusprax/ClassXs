@@ -63,4 +63,7 @@
     <string name="background_check_settings_title">Background check frequency</string>
     <string name="background_check_settings_summary">How often the app checks for notifications.</string>
     <string name="no_updates">No updates available</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="chatgpt">Ask ChatGPT</string>
 </resources>

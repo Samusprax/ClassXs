@@ -225,9 +225,8 @@ fun HomeScreen(
                 },
             contentPadding = PaddingValues(
                 top = contentPadding.calculateTopPadding(),
-                bottom = contentPadding.calculateBottomPadding()
+                bottom = contentPadding.calculateBottomPadding() + 220.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
             state = listState
         ) {
             item {
@@ -324,9 +323,6 @@ fun HomeScreen(
                     }
                 }
             }
-
-
-            item { Spacer(Modifier.height(10.dp)) }
         }
     }
 }
