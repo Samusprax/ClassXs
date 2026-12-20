@@ -66,4 +66,6 @@
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="chatgpt">Ask ChatGPT</string>
+    <string name="no_widgets_title">Your dashboard is empty</string>
+    <string name="add_widget">Add widgets</string>
 </resources>

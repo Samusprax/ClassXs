@@ -112,14 +112,14 @@ class WidgetStorage(context: Context) {
         // Add any brand-new widgets you add to the enum later
         val missing = SchoolWidgetType.entries
             .filter { type -> saved.none { it.type == type } }
-            .mapIndexed { i, type -> SchoolWidgetItem(type, isVisible = true, order = saved.size + i) }
+            .mapIndexed { i, type -> SchoolWidgetItem(type, isVisible = false, order = saved.size + i) }
 
         return saved + missing
     }
 
     private fun defaultList() = SchoolWidgetType.entries
         .sortedBy { it.defaultOrder }
-        .mapIndexed { i, type -> SchoolWidgetItem(type, isVisible = true, order = i) }
+        .mapIndexed { i, type -> SchoolWidgetItem(type, isVisible = false, order = i) }
 }
 
 class SchoolDashboardController(context: Context) {

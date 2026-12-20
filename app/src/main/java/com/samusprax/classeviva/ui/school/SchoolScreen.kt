@@ -16,12 +16,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -32,6 +36,8 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -40,6 +46,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -55,11 +62,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
@@ -310,74 +320,122 @@ fun SchoolScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 state = listState
             ) {
-                items(
-                    count = visibleWidgets.size,
-                    key = { index -> visibleWidgets[index].type.name }
-                ) { index ->
-                    val widgetConfig = visibleWidgets[index]
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateItem()
-                    ) {
-                        RenderSchoolWidget(
-                            type = widgetConfig.type,
-                            sortedGrades = sortedGrades,
-                            sortedNotes = sortedNotes,
-                            sortedAbsences = sortedAbsences,
-                            average = average,
-                            onOpenAllGrades = onOpenAllGrades,
-                            onOpenBelowSix = onOpenBelowSix,
-                            onOpenNotes = onOpenNotes,
-                            onOpenAbsences = onOpenAbsences
-                        )
-
-                        AnimatedVisibility(
-                            visible = isEditMode,
+                if (visibleWidgets.isEmpty()) {
+                    item(key = "empty_state") {
+                        Column(
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(8.dp)
-                                .zIndex(1f),
-                            enter = fadeIn() + scaleIn() + slideInVertically { -it / 2 },
-                            exit = fadeOut() + scaleOut() + slideOutVertically { -it / 2 }
+                                .fillParentMaxSize()
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shadowElevation = 4.dp
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                modifier = Modifier.size(72.dp)
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(
-                                        onClick = { dashboardController.moveUp(widgetConfig.type) },
-                                        enabled = index > 0
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.KeyboardArrowUp,
-                                            contentDescription = "Sposta su"
-                                        )
-                                    }
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Widgets,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(36.dp)
+                                    )
+                                }
+                            }
 
-                                    IconButton(
-                                        onClick = { dashboardController.moveDown(widgetConfig.type) },
-                                        enabled = index < visibleWidgets.lastIndex
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.KeyboardArrowDown,
-                                            contentDescription = "Sposta giù"
-                                        )
-                                    }
+                            Spacer(Modifier.height(20.dp))
 
-                                    IconButton(
-                                        onClick = {
-                                            dashboardController.toggleVisibility(widgetConfig.type)
+                            Text(
+                                text = stringResource(R.string.no_widgets_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+
+                            Spacer(Modifier.height(20.dp))
+
+                            Button(onClick = { showAddWidgets = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.add_widget))
+                            }
+                        }
+
+                    }
+                } else {
+                    items(
+                        count = visibleWidgets.size,
+                        key = { index -> visibleWidgets[index].type.name }
+                    ) { index ->
+                        val widgetConfig = visibleWidgets[index]
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItem()
+                        ) {
+                            RenderSchoolWidget(
+                                type = widgetConfig.type,
+                                sortedGrades = sortedGrades,
+                                sortedNotes = sortedNotes,
+                                sortedAbsences = sortedAbsences,
+                                average = average,
+                                onOpenAllGrades = onOpenAllGrades,
+                                onOpenBelowSix = onOpenBelowSix,
+                                onOpenNotes = onOpenNotes,
+                                onOpenAbsences = onOpenAbsences
+                            )
+
+                            AnimatedVisibility(
+                                visible = isEditMode,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(8.dp)
+                                    .zIndex(1f),
+                                enter = fadeIn() + scaleIn() + slideInVertically { -it / 2 },
+                                exit = fadeOut() + scaleOut() + slideOutVertically { -it / 2 }
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    shadowElevation = 4.dp
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(
+                                            onClick = { dashboardController.moveUp(widgetConfig.type) },
+                                            enabled = index > 0
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.KeyboardArrowUp,
+                                                contentDescription = "Sposta su"
+                                            )
                                         }
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Delete,
-                                            contentDescription = "Nascondi widget",
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
+
+                                        IconButton(
+                                            onClick = { dashboardController.moveDown(widgetConfig.type) },
+                                            enabled = index < visibleWidgets.lastIndex
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.KeyboardArrowDown,
+                                                contentDescription = "Sposta giù"
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = {
+                                                dashboardController.toggleVisibility(widgetConfig.type)
+                                            }
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.Delete,
+                                                contentDescription = "Nascondi widget",
+                                                tint = MaterialTheme.colorScheme.error
+                                            )
+                                        }
                                     }
                                 }
                             }
