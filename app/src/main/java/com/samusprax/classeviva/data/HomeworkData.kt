@@ -59,6 +59,14 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
 
     var errorMessage by mutableStateOf<String?>(null)
         private set
+    suspend fun refreshUserAndWait(): Boolean {
+        return try {
+            user = whoAmI()
+            true
+        } catch (error: Exception) {
+            false
+        }
+    }
 
     fun refreshUser() {
         viewModelScope.launch {
@@ -74,10 +82,14 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
         dateTo: String
     ) {
         viewModelScope.launch {
+            if (user?.id == null) {
+                errorMessage = "User ID is missing."
+                return@launch
+            }
+
             try {
-                errorMessage = null
                 agenda = agenda(
-                    studentId = loaduser().toString(),
+                    studentId = user?.id.toString(),
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )
@@ -102,9 +114,7 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     fun refreshGrades() {
         viewModelScope.launch {
             try {
-                errorMessage = null
-                val studentId = loaduser().toString()
-                grades = grades(studentId = studentId)
+                grades = grades(studentId = user?.id.toString())
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load grades"
             }
@@ -114,9 +124,7 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     fun refreshNotes() {
         viewModelScope.launch {
             try {
-                errorMessage = null
-                val studentId = loaduser().toString()
-                notes = notes(studentId = studentId).toSortedNotes()
+                notes = notes(studentId = user?.id.toString()).toSortedNotes()
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load notes"
             }
@@ -129,10 +137,8 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         viewModelScope.launch {
             try {
-                errorMessage = null
-                val studentId = loaduser().toString()
                 absences = absences(
-                    studentId = studentId,
+                    studentId = user?.id.toString(),
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )

@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.webkit.CookieManager
+import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,6 +81,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import com.samusprax.classeviva.api.Cookies
 import com.samusprax.classeviva.api.login
+import com.samusprax.classeviva.api.whoAmI
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.components.UpdateChecker
@@ -221,42 +222,48 @@ fun SchoolApp(
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+    var loggedIn by remember { mutableStateOf(true) }
+
     LaunchedEffect(Unit) {
-
-        val prefs = context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE)
-        val savedUser = prefs.getString("saved_username", null)
-        val savedPass = prefs.getString("saved_password", null)
-
-        if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
-            try {
-                login(savedUser, savedPass)
-                val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-                val today = LocalDate.now()
-                viewModel.refreshAgenda(
-                    dateFrom = today.minusDays(7).format(formatter),
-                    dateTo = today.plusDays(14).format(formatter)
-                )
-                viewModel.refreshUser()
-                viewModel.refreshGrades()
-                viewModel.refreshNotes()
-                viewModel.refreshAbsences()
-            } catch (_: Exception) {
-            }
-        }
-    }
-
-    var hasSavedPassword by remember { mutableStateOf(false) }
-
-    LaunchedEffect(currentRoute) {
         val prefs = context.getSharedPreferences(
             "user_prefs",
             android.content.Context.MODE_PRIVATE
         )
-        hasSavedPassword =
-            !prefs.getString("saved_password", null).isNullOrBlank()
-    }
+        val savedUser = prefs.getString("saved_username", null)
+        val savedPass = prefs.getString("saved_password", null)
 
-    if (showDatePicker) {
+        val loggedIn = try {
+            whoAmI()
+            true
+        } catch (error: Exception) {
+            if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
+                try {
+                    login(savedUser, savedPass)
+                    whoAmI()
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            } else {
+                false
+            }
+        }
+
+        if (loggedIn && viewModel.refreshUserAndWait()) {
+            val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+            val today = LocalDate.now()
+
+            viewModel.refreshAgenda(
+                dateFrom = today.minusDays(7).format(formatter),
+                dateTo = today.plusDays(14).format(formatter)
+            )
+            viewModel.refreshGrades()
+            viewModel.refreshNotes()
+            viewModel.refreshAbsences()
+        }
+}
+
+        if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
             initialSelectedDateMillis = selectedDate.toEpochDay() * 86_400_000L
         )
@@ -333,7 +340,7 @@ fun SchoolApp(
                                     BadgedBox(
                                         modifier = Modifier.padding(end = 12.dp),
                                         badge = {
-                                            if (!hasSavedPassword) {
+                                            if (!loggedIn) {
                                                 Badge(
                                                     modifier = Modifier.size(8.dp),
                                                     containerColor = Color.Red
