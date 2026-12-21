@@ -50,14 +50,24 @@ class UpdateWorker(
         if (!backgroundPrefs.getBoolean("background_updates_enabled", false)) {
             return Result.success()
         }
+
         return try {
             val userPrefs = applicationContext.getSharedPreferences(
                 UpdateSettings.PREFS_NAME,
                 Context.MODE_PRIVATE
             )
+            val cipher = CredentialCipher()
 
-            val savedUser = userPrefs.getString("saved_username", null)
-            val savedPass = userPrefs.getString("saved_password", null)
+            val rawUser = userPrefs.getString("saved_username", null)
+            val rawPass = userPrefs.getString("saved_password", null)
+
+            val savedUser = rawUser
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
+
+            val savedPass = rawPass
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
 
             if (savedUser.isNullOrEmpty() || savedPass.isNullOrEmpty()) {
                 return Result.failure()
@@ -83,23 +93,12 @@ class UpdateWorker(
                 UpdateStorage.PREFS_NAME,
                 Context.MODE_PRIVATE
             )
-
             val previousJson = prefs.getString(UpdateStorage.SNAPSHOT_KEY, null)
-
             val gson = Gson()
 
-            val notifyAgenda = userPrefs.getBoolean(
-                UpdateSettings.AGENDA_NOTIFICATIONS,
-                true
-            )
-            val notifyGrades = userPrefs.getBoolean(
-                UpdateSettings.GRADE_NOTIFICATIONS,
-                true
-            )
-            val notifyNotes = userPrefs.getBoolean(
-                UpdateSettings.NOTE_NOTIFICATIONS,
-                true
-            )
+            val notifyAgenda = userPrefs.getBoolean(UpdateSettings.AGENDA_NOTIFICATIONS, true)
+            val notifyGrades = userPrefs.getBoolean(UpdateSettings.GRADE_NOTIFICATIONS, true)
+            val notifyNotes = userPrefs.getBoolean(UpdateSettings.NOTE_NOTIFICATIONS, true)
 
             if (previousJson != null) {
                 val previous = runCatching {
@@ -107,17 +106,9 @@ class UpdateWorker(
                 }.getOrNull()
 
                 if (previous != null) {
-                    val oldAgendaKeys = previous.agenda
-                        .orEmpty()
-                        .mapTo(mutableSetOf()) { it.key() }
-
-                    val oldGradeKeys = previous.grades
-                        .orEmpty()
-                        .mapTo(mutableSetOf()) { it.key() }
-
-                    val oldNoteKeys = previous.notes
-                        .orEmpty()
-                        .mapTo(mutableSetOf()) { it.key() }
+                    val oldAgendaKeys = previous.agenda.orEmpty().mapTo(mutableSetOf()) { it.key() }
+                    val oldGradeKeys = previous.grades.orEmpty().mapTo(mutableSetOf()) { it.key() }
+                    val oldNoteKeys = previous.notes.orEmpty().mapTo(mutableSetOf()) { it.key() }
 
                     if (notifyAgenda) {
                         latestAgenda
@@ -144,9 +135,7 @@ class UpdateWorker(
                                     title = title,
                                     text = text,
                                     notificationId = "agenda:${event.key()}".hashCode(),
-                                    clickUri = Uri.parse(
-                                        "schoolapp://home?selectedDate=$selectedDate"
-                                    )
+                                    clickUri = Uri.parse("schoolapp://home?selectedDate=$selectedDate")
                                 )
                             }
                     }
@@ -197,11 +186,8 @@ class UpdateWorker(
                                     )
                                         .filter { it.isNotBlank() }
                                         .joinToString(" — ")
-                                        .ifBlank {
-                                            "A new note was added."
-                                        },
-                                    notificationId =
-                                        "note:${note.key()}".hashCode(),
+                                        .ifBlank { "A new note was added." },
+                                    notificationId = "note:${note.key()}".hashCode(),
                                     clickUri = Uri.parse("schoolapp://grades/Notes")
                                 )
                             }
@@ -209,8 +195,6 @@ class UpdateWorker(
                 }
             }
 
-            // Save the latest data as the baseline for the next check,
-            // even when one or more notification types are disabled.
             val newSnapshot = Snapshot(
                 agenda = latestAgenda,
                 grades = latestGrades,

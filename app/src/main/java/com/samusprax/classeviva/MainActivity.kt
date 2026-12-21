@@ -92,6 +92,7 @@ import com.samusprax.classeviva.api.Cookies
 import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.api.whoAmI
 import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.data.CredentialCipher
 import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.components.UpdateChecker
 import com.samusprax.classeviva.ui.home.HomeScreen
@@ -106,11 +107,9 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.coroutines.cancellation.CancellationException
-
-enum class ThemeMode { System, Light, Dark }
-
 class MainActivity : AppCompatActivity() {
     private val notificationDate = mutableStateOf<LocalDate?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -143,8 +142,8 @@ class MainActivity : AppCompatActivity() {
                     .putBoolean("pure_black", pureBlack)
                     .apply()
             }
+
             val viewModel: AgendaViewModel = viewModel()
-            viewModel.loadSavedAgenda()
             val darkTheme = when (themeMode) {
                 ThemeMode.System -> isSystemInDarkTheme()
                 ThemeMode.Light -> false
@@ -167,6 +166,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -190,6 +190,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+enum class ThemeMode { System, Light, Dark }
 
 @Composable
 fun SchoolApp(
@@ -201,6 +202,7 @@ fun SchoolApp(
     notificationDate : LocalDate?,
     onNotificationDateConsumed: () -> Unit
 ) {
+    val cipher = remember { CredentialCipher() }
     val navController = rememberNavController()
     val context = LocalContext.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -239,8 +241,8 @@ fun SchoolApp(
             "user_prefs",
             Context.MODE_PRIVATE
         )
-        val savedUser = prefs.getString("saved_username", null)
-        val savedPass = prefs.getString("saved_password", null)
+        val savedUser = prefs.getString("saved_username", null)?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
+        val savedPass = prefs.getString("saved_password", null)?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
 
         val loggedIn = try {
             whoAmI() // Try the existing cookie first.
@@ -610,10 +612,25 @@ fun SchoolApp(
 
 @Composable
 fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
+    val cipher = remember { CredentialCipher() }
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
-    var username by remember { mutableStateOf(prefs.getString("saved_username", "") ?: "") }
-    var password by remember { mutableStateOf(prefs.getString("saved_password", "") ?: "") }
+    var username by remember {
+        mutableStateOf(
+            prefs.getString("saved_username", "")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { cipher.decrypt(it) }.getOrDefault(it) }
+                ?: ""
+        )
+    }
+    var password by remember {
+        mutableStateOf(
+            prefs.getString("saved_password", "")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { cipher.decrypt(it) }.getOrDefault("") }
+                ?: ""
+        )
+    }
     var message by remember { mutableStateOf<String?>("") }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -690,8 +707,8 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
                                 message = loginSuccessful
 
                                 prefs.edit()
-                                    .putString("saved_username", username)
-                                    .putString("saved_password", password)
+                                    .putString("saved_username", cipher.encrypt(username))
+                                    .putString("saved_password", cipher.encrypt(password))
                                     .putBoolean("is_logged", true)
                                     .apply()
                             } catch (_: Exception) {
