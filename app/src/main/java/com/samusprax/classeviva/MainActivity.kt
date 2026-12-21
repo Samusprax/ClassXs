@@ -144,6 +144,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             val viewModel: AgendaViewModel = viewModel()
+            viewModel.loadSavedAgenda()
             val darkTheme = when (themeMode) {
                 ThemeMode.System -> isSystemInDarkTheme()
                 ThemeMode.Light -> false
