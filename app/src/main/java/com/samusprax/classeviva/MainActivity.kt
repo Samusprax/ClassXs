@@ -30,12 +30,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
@@ -43,10 +47,12 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -68,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -619,8 +626,26 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (showWebView) {
-            TextButton(onClick = { showWebView = false }) {
-                Text("Back")
+            TextButton(
+                onClick = { showWebView = false },
+                shape = CircleShape,
+                colors = ButtonDefaults.textButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Back",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             PortalWebView(
@@ -651,39 +676,55 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
         val loginSuccessful = stringResource(R.string.login_successful)
         val loginFailed = stringResource(R.string.login_failed)
 
-        Button(
-            onClick = {
-                scope.launch {
-                    isLoading = true
-                    try {
-                        login(username, password)
-                        message = loginSuccessful
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            isLoading = true
+                            try {
+                                login(username, password)
+                                message = loginSuccessful
 
-                        prefs.edit()
-                            .putString("saved_username", username)
-                            .putString("saved_password", password)
-                            .putBoolean("is_logged", true)
-                            .apply()
-                    } catch (_: Exception) {
-                        message = loginFailed
-                    } finally {
-                        isLoading = false
-                    }
+                                prefs.edit()
+                                    .putString("saved_username", username)
+                                    .putString("saved_password", password)
+                                    .putBoolean("is_logged", true)
+                                    .apply()
+                            } catch (_: Exception) {
+                                message = loginFailed
+                            } finally {
+                                isLoading = false
+                            }
+                        }
+                    },
+                    enabled = username.isNotBlank() &&
+                            password.isNotBlank() &&
+                            !isLoading,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = if (isLoading) stringResource(R.string.logging_in)
+                        else stringResource(R.string.log_in),
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
-            },
-            enabled = username.isNotBlank() &&
-                    password.isNotBlank() &&
-                    !isLoading
-        ) {
-            Text(
-                if (isLoading) stringResource(R.string.logging_in)
-                else stringResource(R.string.log_in)
-            )
-        }
-        Text(message.toString())
-        Button(onClick = { showWebView = true }) {
-            Text("Open portal")
-        }
+
+                Button(
+                    onClick = { showWebView = true },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = "login with CIE",
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
         }
     }
 }
