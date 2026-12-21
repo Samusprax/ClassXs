@@ -23,27 +23,42 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 
-val cookieManager = CookieManager().apply {
-    setCookiePolicy(CookiePolicy.ACCEPT_ALL)
+val Cookies = android.webkit.CookieManager.getInstance().apply {
+    setAcceptCookie(true)
 }
 
 val okHttpClient = OkHttpClient.Builder()
-    .cookieJar(okhttp3.JavaNetCookieJar(cookieManager))
-
-    .addInterceptor { chain ->
+    .addNetworkInterceptor { chain ->
         val request = chain.request()
-        val referer = if (request.url.encodedPath.endsWith("/AuthApi4.php")) {
-            "https://web.spaggiari.eu/home/app/default/login.php?target=atv&mode="
-        } else {"https://web.spaggiari.eu/fe/fam/"}
-        chain.proceed(
-            request.newBuilder()
-                .header("User-Agent","Mozilla/5.0 (Macintosh; Intel Mac OS X 15.8; rv:159.0) Gecko/20100101 Firefox/159.0")
-                //.header("Host", "https://web.spaggiari.eu")
-                .header("Accept", "application/json")
-                .header("Accept-Language", "en-US,en;q=0.9")
-                .header("Referer", referer)
-                .build()
-        )
+        val requestUrl = request.url.toString()
+
+        val referer =
+            if (request.url.encodedPath.endsWith("/AuthApi4.php")) {
+                "https://web.spaggiari.eu/home/app/default/login.php?target=atv&mode="
+            } else {
+                "https://web.spaggiari.eu/fe/fam/"
+            }
+
+        val builder = request.newBuilder()
+            .header(
+                "User-Agent",
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 15.8; rv:159.0) Gecko/20100101 Firefox/159.0"
+            )
+            .header("Accept", "application/json")
+            .header("Accept-Language", "en-US,en;q=0.9")
+            .header("Referer", referer)
+
+        Cookies.getCookie(requestUrl)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { builder.header("Cookie", it) }
+
+        val response = chain.proceed(builder.build())
+
+        response.headers("Set-Cookie").forEach { setCookie ->
+            Cookies.setCookie(requestUrl, setCookie, null)
+        }
+
+        response
     }
     .build()
 

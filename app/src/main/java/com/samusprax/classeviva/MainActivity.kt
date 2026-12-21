@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -54,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +69,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -74,6 +79,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
+import com.samusprax.classeviva.api.Cookies
 import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.data.scheduleUpdateChecks
@@ -580,7 +586,7 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
     var message by remember { mutableStateOf<String?>("") }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-
+    var showWebView by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -588,6 +594,19 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
             .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (showWebView) {
+            TextButton(onClick = { showWebView = false }) {
+                Text("Back")
+            }
+
+            PortalWebView(
+                url = "https://web.spaggiari.eu/home/app/default/loginsp.php?act=spidLogin",
+                headers = mapOf(
+                    "Referer" to "https://web.spaggiari.eu/home/app/default/login.php"
+                ),
+                modifier = Modifier.weight(1f)
+            )
+        } else {
         OutlinedTextField(
             value = username,
             onValueChange = { username = it },
@@ -644,5 +663,27 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
             )
         }
         Text(message.toString())
+        Button(onClick = { showWebView = true }) {
+            Text("Open portal")
+        }
+        }
     }
+}
+@Composable
+fun PortalWebView(
+    url: String,
+    headers: Map<String, String> = emptyMap(),
+    modifier: Modifier = Modifier
+) {
+    AndroidView(
+        modifier = modifier.fillMaxSize(),
+        factory = { context ->
+            WebView(context).apply {
+                webViewClient = WebViewClient()
+                settings.javaScriptEnabled = true
+                Cookies.setAcceptCookie(true)
+                loadUrl(url, headers)
+            }
+        }
+    )
 }
