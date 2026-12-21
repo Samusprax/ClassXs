@@ -315,7 +315,7 @@ fun HomeworkCard(task: Agenda) {
 
     val notes = task.notes?.toString()?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.no_notes)
-    val text = stringResource(R.string.copied)
+    val text2 = stringResource(R.string.copied)
     Box {
         Card(
             modifier = Modifier
@@ -421,7 +421,7 @@ fun HomeworkCard(task: Agenda) {
                             menuExpanded = false
                             Toast.makeText(
                                 context,
-                                text,
+                                text2,
                                 Toast.LENGTH_SHORT
                             ).show()
                         },
