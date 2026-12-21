@@ -127,10 +127,11 @@ fun HomeScreen(
                 try {
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                     val today = LocalDate.now()
-
+                    val studentId = loaduser().toString()
                     viewModel.refreshAgenda(
                         dateFrom = today.minusDays(7).format(formatter),
-                        dateTo = today.plusDays(14).format(formatter)
+                        dateTo = today.plusDays(14).format(formatter),
+                        studentId
                     )
                     delay(400.milliseconds)
                     refreshComplete  = true

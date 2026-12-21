@@ -79,17 +79,13 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
 
     fun refreshAgenda(
         dateFrom: String,
-        dateTo: String
+        dateTo: String,
+        studentId: String
     ) {
         viewModelScope.launch {
-            if (user?.id == null) {
-                errorMessage = "User ID is missing."
-                return@launch
-            }
-
             try {
                 agenda = agenda(
-                    studentId = user?.id.toString(),
+                    studentId = studentId,
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )
@@ -111,20 +107,20 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun refreshGrades() {
+    fun refreshGrades(studentId: String) {
         viewModelScope.launch {
             try {
-                grades = grades(studentId = user?.id.toString())
+                grades = grades(studentId = studentId)
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load grades"
             }
         }
     }
 
-    fun refreshNotes() {
+    fun refreshNotes(studentId: String) {
         viewModelScope.launch {
             try {
-                notes = notes(studentId = user?.id.toString()).toSortedNotes()
+                notes = notes(studentId = studentId).toSortedNotes()
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load notes"
             }
@@ -133,12 +129,13 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
 
     fun refreshAbsences(
         dateFrom: String? = null,
-        dateTo: String? = null
+        dateTo: String? = null,
+        studentId: String
     ) {
         viewModelScope.launch {
             try {
                 absences = absences(
-                    studentId = user?.id.toString(),
+                    studentId = studentId,
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )

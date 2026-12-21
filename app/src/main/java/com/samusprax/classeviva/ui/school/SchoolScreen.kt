@@ -75,6 +75,7 @@ import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
 import com.samusprax.classeviva.api.absences
 import com.samusprax.classeviva.data.AgendaViewModel
+import com.samusprax.classeviva.data.loaduser
 import com.samusprax.classeviva.ui.components.AbsencesSummaryWidget
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
@@ -242,9 +243,10 @@ fun SchoolScreen(
             scope.launch {
                 isRefreshing = true
                 try {
-                    viewModel.refreshGrades()
-                    viewModel.refreshNotes()
-                    viewModel.refreshAbsences()
+                    val StudentId = loaduser().toString()
+                    viewModel.refreshGrades(StudentId)
+                    viewModel.refreshNotes(StudentId)
+                    viewModel.refreshAbsences(studentId=StudentId)
                     delay(400.milliseconds)
                     refreshComplete = true
                 } catch (_: Exception) {

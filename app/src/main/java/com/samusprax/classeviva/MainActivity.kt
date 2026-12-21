@@ -1,6 +1,7 @@
 package com.samusprax.classeviva
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -8,6 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -96,6 +98,7 @@ import com.samusprax.classeviva.ui.theme.ClassevivaTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlin.coroutines.cancellation.CancellationException
 
 enum class ThemeMode { System, Light, Dark }
 
@@ -227,43 +230,57 @@ fun SchoolApp(
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
             "user_prefs",
-            android.content.Context.MODE_PRIVATE
+            Context.MODE_PRIVATE
         )
         val savedUser = prefs.getString("saved_username", null)
         val savedPass = prefs.getString("saved_password", null)
 
         val loggedIn = try {
-            whoAmI()
+            whoAmI() // Try the existing cookie first.
             true
-        } catch (error: Exception) {
-            if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            if (savedUser.isNullOrBlank() || savedPass.isNullOrBlank()) {
+                false
+            } else {
                 try {
                     login(savedUser, savedPass)
                     whoAmI()
                     true
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (_: Exception) {
                     false
                 }
-            } else {
-                false
             }
         }
 
-        if (loggedIn && viewModel.refreshUserAndWait()) {
-            val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-            val today = LocalDate.now()
+        if (!loggedIn) return@LaunchedEffect
 
-            viewModel.refreshAgenda(
-                dateFrom = today.minusDays(7).format(formatter),
-                dateTo = today.plusDays(14).format(formatter)
-            )
-            viewModel.refreshGrades()
-            viewModel.refreshNotes()
-            viewModel.refreshAbsences()
+        if (!viewModel.refreshUserAndWait()) {
+            return@LaunchedEffect
         }
-}
 
-        if (showDatePicker) {
+        val studentId = viewModel.user?.id?.toString()
+        if (studentId == null) {
+            return@LaunchedEffect
+        }
+
+        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+        val today = LocalDate.now()
+
+        viewModel.refreshAgenda(
+            dateFrom = today.minusDays(7).format(formatter),
+            dateTo = today.plusDays(14).format(formatter),
+            studentId
+        )
+        viewModel.refreshGrades(studentId)
+        viewModel.refreshNotes(studentId)
+        viewModel.refreshAbsences(studentId=studentId)
+    }
+
+    if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
             initialSelectedDateMillis = selectedDate.toEpochDay() * 86_400_000L
         )
@@ -640,12 +657,6 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
                     isLoading = true
                     try {
                         login(username, password)
-                        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-                        val today = LocalDate.now()
-                        viewModel.refreshAgenda(
-                            dateFrom = today.minusDays(7).format(formatter),
-                            dateTo = today.plusDays(14).format(formatter)
-                        )
                         message = loginSuccessful
 
                         prefs.edit()
