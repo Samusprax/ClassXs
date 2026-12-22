@@ -47,6 +47,8 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Login
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -80,6 +82,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -255,7 +258,7 @@ fun SchoolApp(
             if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
                 try {
                     login(savedUser, savedPass)
-
+                    loggedIn = true
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
                     val today = LocalDate.now()
                     viewModel.refreshAgenda(
@@ -284,7 +287,7 @@ fun SchoolApp(
             viewModel.refreshGrades()
             viewModel.refreshNotes()
             viewModel.refreshAbsences()
-            true
+            loggedIn = true
         } catch (e: Exception) {
             loggedIn = false
         }
@@ -686,13 +689,34 @@ fun AccountScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+            var passwordVisible by remember { mutableStateOf(false) }
 
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text("Password") },
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (passwordVisible) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) {
+                                Icons.Outlined.VisibilityOff
+                            } else {
+                                Icons.Outlined.Visibility
+                            },
+                            contentDescription = if (passwordVisible) {
+                                "Hide password"
+                            } else {
+                                "Show password"
+                            }
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
