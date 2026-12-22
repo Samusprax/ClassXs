@@ -80,12 +80,12 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     fun refreshAgenda(
         dateFrom: String,
         dateTo: String,
-        studentId: String
     ) {
         viewModelScope.launch {
             try {
+                val StudentId = loaduser().toString()
                 agenda = agenda(
-                    studentId = studentId,
+                    studentId = StudentId,
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )
@@ -107,20 +107,20 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun refreshGrades(studentId: String) {
+    fun refreshGrades() {
         viewModelScope.launch {
             try {
-                grades = grades(studentId = studentId)
+                grades = grades(studentId = loaduser().toString())
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load grades"
             }
         }
     }
 
-    fun refreshNotes(studentId: String) {
+    fun refreshNotes() {
         viewModelScope.launch {
             try {
-                notes = notes(studentId = studentId).toSortedNotes()
+                notes = notes(studentId = loaduser().toString()).toSortedNotes()
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load notes"
             }
@@ -130,12 +130,11 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     fun refreshAbsences(
         dateFrom: String? = null,
         dateTo: String? = null,
-        studentId: String
     ) {
         viewModelScope.launch {
             try {
                 absences = absences(
-                    studentId = studentId,
+                    studentId = loaduser().toString(),
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )

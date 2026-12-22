@@ -103,6 +103,7 @@ import com.samusprax.classeviva.ui.school.GradesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -224,70 +225,61 @@ fun SchoolApp(
         scrollBehavior.state.heightOffset = 0f
         scrollBehavior.state.contentOffset = 0f
     }
-    LaunchedEffect(Unit) {
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
     var loggedIn by remember { mutableStateOf(true) }
-
     LaunchedEffect(Unit) {
+        val tag = "AuthSync"
+
         val prefs = context.getSharedPreferences(
             "user_prefs",
             Context.MODE_PRIVATE
         )
-        val savedUser = prefs.getString("saved_username", null)?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
-        val savedPass = prefs.getString("saved_password", null)?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
+        val savedUser = prefs.getString("saved_username", null)?.let {
+            runCatching { cipher.decrypt(it) }.onFailure { err ->
+                Log.e(tag, "Failed decrypting saved_username", err)
+            }.getOrNull()
+        }
+        val savedPass = prefs.getString("saved_password", null)?.let {
+            runCatching { cipher.decrypt(it) }.onFailure { err ->
+                Log.e(tag, "Failed decrypting saved_password", err)
+            }.getOrNull()
+        }
 
-        val loggedIn = try {
-            whoAmI() // Try the existing cookie first.
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            if (savedUser.isNullOrBlank() || savedPass.isNullOrBlank()) {
-                false
-            } else {
+            if (!savedUser.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
                 try {
                     login(savedUser, savedPass)
-                    whoAmI()
-                    true
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    false
+
+                    val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                    val today = LocalDate.now()
+                    viewModel.refreshAgenda(
+                        dateFrom = today.minusDays(7).format(formatter),
+                        dateTo = today.plusDays(14).format(formatter)
+                    )
+                    viewModel.refreshUser()
+                    viewModel.refreshGrades()
+                    viewModel.refreshNotes()
+                    viewModel.refreshAbsences()
+                } catch (e: Exception) {
+                    loggedIn = false
                 }
             }
         }
-
-        if (!loggedIn) return@LaunchedEffect
-
-        if (!viewModel.refreshUserAndWait()) {
-            return@LaunchedEffect
+    LaunchedEffect(Unit) {
+        try {
+            whoAmI()
+            val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+            val today = LocalDate.now()
+            viewModel.refreshAgenda(
+                dateFrom = today.minusDays(7).format(formatter),
+                dateTo = today.plusDays(14).format(formatter)
+            )
+            viewModel.refreshUser()
+            viewModel.refreshGrades()
+            viewModel.refreshNotes()
+            viewModel.refreshAbsences()
+            true
+        } catch (e: Exception) {
+            loggedIn = false
         }
-
-        val studentId = viewModel.user?.id?.toString()
-        if (studentId == null) {
-            return@LaunchedEffect
-        }
-
-        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-        val today = LocalDate.now()
-
-        viewModel.refreshAgenda(
-            dateFrom = today.minusDays(7).format(formatter),
-            dateTo = today.plusDays(14).format(formatter),
-            studentId
-        )
-        viewModel.refreshGrades(studentId)
-        viewModel.refreshNotes(studentId)
-        viewModel.refreshAbsences(studentId=studentId)
     }
 
     if (showDatePicker) {
