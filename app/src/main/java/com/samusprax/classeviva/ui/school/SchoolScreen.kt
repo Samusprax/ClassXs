@@ -221,7 +221,12 @@ fun SchoolScreen(
         }
     }
     val listState = rememberLazyListState()
-
+    LaunchedEffect(currentRoute) {
+        val StudentId = loaduser().toString()
+        viewModel.refreshGrades(StudentId)
+        viewModel.refreshNotes(StudentId)
+        viewModel.refreshAbsences(studentId=StudentId)
+    }
     val canScroll by remember {
         derivedStateOf {
             listState.canScrollForward || listState.canScrollBackward
