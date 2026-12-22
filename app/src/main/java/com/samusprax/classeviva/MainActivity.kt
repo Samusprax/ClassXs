@@ -44,6 +44,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Login
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -59,6 +62,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.remote.creation.dsl.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -95,6 +99,10 @@ import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.data.CredentialCipher
 import com.samusprax.classeviva.data.scheduleUpdateChecks
 import com.samusprax.classeviva.ui.components.UpdateChecker
+import com.samusprax.classeviva.ui.components.ZenithButtonSize
+import com.samusprax.classeviva.ui.components.ZenithButtonType
+import com.samusprax.classeviva.ui.components.ZenithButtonWeighted
+import com.samusprax.classeviva.ui.components.ZenithGroupedButton
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
@@ -308,6 +316,7 @@ fun SchoolApp(
             DatePicker(state = datePickerState)
         }
     }
+    var showWebView by remember { mutableStateOf(false) }
     var screenCanScroll by remember { mutableStateOf(false) }
     Scaffold(
         modifier = Modifier.then(
@@ -380,6 +389,17 @@ fun SchoolApp(
                                             )
                                         }
                                     }
+                                }
+                            }
+                            if (currentRoute == "account" && showWebView) {
+                                IconButton(
+                                    onClick = { showWebView = false },
+                                    modifier = Modifier.padding(end = 12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = "Close web view"
+                                    )
                                 }
                             }
                         }
@@ -583,7 +603,12 @@ fun SchoolApp(
                 )
             }
             composable("account") {
-                AccountScreen(contentPadding = contentPadding, viewModel = viewModel)
+                AccountScreen(
+                    contentPadding = contentPadding,
+                    viewModel = viewModel,
+                    showWebView = showWebView,
+                    onShowWebViewChange = { showWebView = it }
+                )
             }
             composable(
                 route = "grades/{state}",
@@ -604,10 +629,20 @@ fun SchoolApp(
 }
 
 @Composable
-fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
+fun AccountScreen(
+    contentPadding: PaddingValues,
+    viewModel: AgendaViewModel,
+    showWebView: Boolean,
+    onShowWebViewChange: (Boolean) -> Unit
+) {
     val cipher = remember { CredentialCipher() }
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("user_prefs", android.content.Context.MODE_PRIVATE) }
+    val prefs = remember {
+        context.getSharedPreferences(
+            "user_prefs",
+            Context.MODE_PRIVATE
+        )
+    }
     var username by remember {
         mutableStateOf(
             prefs.getString("saved_username", "")
@@ -627,71 +662,45 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
     var message by remember { mutableStateOf<String?>("") }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var showWebView by rememberSaveable { mutableStateOf(false) }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp)
-            .padding(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        if (showWebView) {
-            TextButton(
-                onClick = { showWebView = false },
-                shape = CircleShape,
-                colors = ButtonDefaults.textButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    contentColor = MaterialTheme.colorScheme.primary
-                ),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Back",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
+    if (showWebView) {
+        Column(modifier = Modifier.padding(top = contentPadding.calculateTopPadding())) {
             PortalWebView(
                 url = "https://web.spaggiari.eu/home/app/default/loginsp.php?act=spidLogin",
                 headers = mapOf(
                     "Referer" to "https://web.spaggiari.eu/home/app/default/login.php"
-                ),
-                modifier = Modifier.weight(1f)
+                )
             )
-        } else {
-        OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
-            label = { Text("Username") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedTextField(
+                value = username,
+                onValueChange = { username = it },
+                label = { Text("Username") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
-        )
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        val loginSuccessful = stringResource(R.string.login_successful)
-        val loginFailed = stringResource(R.string.login_failed)
+            val loginSuccessful = stringResource(R.string.login_successful)
+            val loginFailed = stringResource(R.string.login_failed)
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
+            ZenithGroupedButton(size = ZenithButtonSize.ExtraLarge) {
+                ZenithButtonWeighted(
                     onClick = {
                         scope.launch {
                             isLoading = true
@@ -702,7 +711,6 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
                                 prefs.edit()
                                     .putString("saved_username", cipher.encrypt(username))
                                     .putString("saved_password", cipher.encrypt(password))
-                                    .putBoolean("is_logged", true)
                                     .apply()
                             } catch (_: Exception) {
                                 message = loginFailed
@@ -711,30 +719,32 @@ fun AccountScreen(contentPadding: PaddingValues, viewModel: AgendaViewModel) {
                             }
                         }
                     },
+                    weight = 1f,
+                    text = if (isLoading) stringResource(R.string.logging_in)
+                    else stringResource(R.string.log_in),
+                    type = ZenithButtonType.Filled,
+                    size = ZenithButtonSize.ExtraLarge,
+                    isFirst = true,
+                    isLast = false,
                     enabled = username.isNotBlank() &&
                             password.isNotBlank() &&
                             !isLoading,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = if (isLoading) stringResource(R.string.logging_in)
-                        else stringResource(R.string.log_in),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+                )
 
-                Button(
-                    onClick = { showWebView = true },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = "login with CIE",
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+                ZenithButtonWeighted(
+                    onClick = { onShowWebViewChange(true) },
+                    weight = 1.5f,
+                    text = stringResource(R.string.login_cie),
+                    icon = Icons.Outlined.Login,
+                    type = ZenithButtonType.Filled,
+                    size = ZenithButtonSize.ExtraLarge,
+                    isFirst = false,
+                    isLast = true,
+                    containerColor = Color(0xFF0066CC),
+                    contentColor = Color.White
+                )
             }
+            Text(message.toString())
         }
     }
 }
