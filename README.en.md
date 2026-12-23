@@ -15,13 +15,14 @@
   <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv32.svg">
 </p>
 
+
 <p align="center">
-  <strong>ClassXs</strong> is an unofficial Android app that connects to ClasseViva services to retrieve homework assignments and display them in a clean interface built with <strong>Material 3 Expressive</strong>.
+  <strong>ClassXs</strong> is an unofficial Android app that connects to ClasseViva services to fetch your data and display it in an intuitive interface built on <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
   <a href="https://github.com/Samusprax/ClassXs/releases">
-    <img src="https://img.shields.io/github/v/release/Samusprax/ClassXs?label=Download%20Classeviva&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
+    <img src="https://img.shields.io/github/v/release/Samusprax/ClassXs?label=Download%20ClassXs&style=for-the-badge&color=B00000&logo=android&logoColor=white" alt="Latest release">
   </a>&nbsp;&nbsp;
   <a href="https://github.com/Samusprax/ClassXs/releases">
     <img src="https://img.shields.io/github/downloads/Samusprax/ClassXs/total?style=for-the-badge&color=B00000&logo=github&logoColor=white">
@@ -61,23 +62,27 @@
   </table>
 </div>
 
-## Key Features
+## Main Features
 
-- **Homework and Events**: View all your homework and events quickly and easily.
-- **Grades**: Track your grades and academic progress throughout the school year with a dashboard of customizable widgets.
-- **Material You**: The app uses Material You dynamic colors to match your device’s theme. (You can customize your device’s color palette with [ColorBlendr](https://github.com/Mahmud0808/ColorBlendr).)
-- **Customizable Interface**: Make the app your own by choosing from different themes and adjusting its appearance and settings to suit your preferences.
-- **Material 3 Expressive Design**: A modern, intuitive interface with expressive components and fluid navigation.
+- **Login**: Sign in with ClasseViva credentials, CIE, or SPID.
+- **Homework and Events**: View all homework assignments and events quickly and easily, with filters for homework and oral exams/tests.
+- **Grades**: View your grades and school-year progress with a dashboard and customizable widgets.
+- **Customizable Interface and Colors**: Customize the app's colors as you like using Material You dynamic colors or choosing from various in-app themes.
+- **Customizable Interface**: Tailor the app to your preferences by choosing from different themes, visual styles, and settings.
+- **Material 3 Expressive Design**: A modern, intuitive interface featuring expressive components and smooth navigation.
+- **Notifications**: Get notifications for new events and grades.
+- **Background Check Frequency**: Choose how often ClassXs updates your data to fit your needs.
+- **In-App Updates**: Install updates conveniently right inside the app.
 
 ## Privacy
 
 ClassXs communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
 
-## Special Thanks
+## Credits and Acknowledgments
 
-- **[Zenith](https://github.com/1372Slash/Zenith)** — For inspiring the Material 3 Expressive interface, navigation bar, top app bar, and overall project structure.
+- **[Zenith](https://github.com/1372Slash/Zenith)** - Inspiration for the Material 3 Expressive interface, navigation bar, top bar, and overall project structure.
 
 ## License
 
-This project is created for learning and self-development purposes.
+This project was created for educational purposes and personal growth.  
 [GNU GPL v3.0](LICENSE)
