@@ -25,6 +25,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,15 +39,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Filter
+import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Login
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Badge
@@ -55,6 +63,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,9 +90,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -106,6 +118,7 @@ import com.samusprax.classeviva.ui.components.ZenithButtonSize
 import com.samusprax.classeviva.ui.components.ZenithButtonType
 import com.samusprax.classeviva.ui.components.ZenithButtonWeighted
 import com.samusprax.classeviva.ui.components.ZenithGroupedButton
+import com.samusprax.classeviva.ui.components.openChatGPTWithHomework
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
@@ -222,12 +235,24 @@ fun SchoolApp(
     val currentRoute = navBackStackEntry?.destination?.route
     val enterAlwaysScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val pinnedScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-
+    val periods = viewModel.grades
+        .mapNotNull { it.periodDesc?.takeIf(String::isNotBlank) }
+        .distinct()
+    var selectedPeriod by remember(viewModel.grades) {
+        mutableStateOf(
+            viewModel.grades
+                .filter { !it.periodDesc.isNullOrBlank() }
+                .maxByOrNull { it.periodPos ?: Int.MIN_VALUE }
+                ?.periodDesc
+        )
+    }
     val scrollBehavior = if ( currentRoute == "account"|| currentRoute == "grades/{state}") pinnedScrollBehavior else enterAlwaysScrollBehavior
-
+    var showPeriodMenu by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
     var showDatePicker by remember { mutableStateOf(false) }
     var isEditMode by remember { mutableStateOf(false) }
+    val gradesState = navBackStackEntry?.arguments?.getString("state")
+
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
@@ -339,7 +364,9 @@ fun SchoolApp(
                     Box(contentAlignment = Alignment.CenterEnd) {
                         AnimatedContent(
                             targetState = when {
-                                currentRoute == "home" || currentRoute == "settings" || currentRoute == "school" -> "user"
+                                currentRoute in listOf("home", "settings", "school") -> "user"
+                                currentRoute == "account" && showWebView -> "close"
+                                currentRoute == "grades/{state}" && gradesState == "Grades" -> "filter"
                                 else -> "none"
                             },
                             transitionSpec = {
@@ -393,17 +420,75 @@ fun SchoolApp(
                                         }
                                     }
                                 }
-                            }
-                            if (currentRoute == "account" && showWebView) {
-                                IconButton(
-                                    onClick = { showWebView = false },
-                                    modifier = Modifier.padding(end = 12.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Close,
-                                        contentDescription = "Close web view"
-                                    )
+                                "close" -> {
+                                    IconButton(
+                                        onClick = { showWebView = false },
+                                        modifier = Modifier.padding(end = 12.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Close,
+                                            contentDescription = "Close web view"
+                                        )
+                                    }
                                 }
+
+                                "filter" -> {
+                                    IconButton(
+                                        onClick = { showPeriodMenu = true },
+                                        modifier = Modifier.padding(end = 12.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.FilterAlt,
+                                            contentDescription = "Filter grades"
+                                        )
+                                    }
+                                }
+
+                                "none" -> Unit
+                            }
+                        }
+                        DropdownMenu(
+                            expanded = showPeriodMenu,
+                            onDismissRequest = { showPeriodMenu = false },
+                            containerColor = Color.Transparent,
+                            shadowElevation = 0.dp,
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.all)) },
+                                onClick = {
+                                    selectedPeriod = null
+                                    showPeriodMenu = false
+                                },
+                                modifier = Modifier
+                                    .padding(vertical = 2.dp)
+                                    .clip(RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp))
+                                    .background(
+                                        if (selectedPeriod == null) {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHigh
+                                        }
+                                    )
+                            )
+
+                            periods.forEach { period ->
+                                DropdownMenuItem(
+                                    text = { Text(period) },
+                                    onClick = {
+                                        selectedPeriod = period
+                                        showPeriodMenu = false
+                                    },
+                                    modifier = Modifier
+                                        .padding(vertical = 2.dp)
+                                        .clip(RoundedCornerShape(6.dp, 6.dp, 6.dp, 6.dp))
+                                        .background(
+                                            if (selectedPeriod == period) {
+                                                MaterialTheme.colorScheme.surfaceContainerHighest
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                            }
+                                        )
+                                )
                             }
                         }
                     }
@@ -624,7 +709,8 @@ fun SchoolApp(
                 GradesScreen(
                     viewModel = viewModel,
                     contentPadding = contentPadding,
-                    state = state
+                    state = state,
+                    selectedPeriod = selectedPeriod
                 )
             }
         }

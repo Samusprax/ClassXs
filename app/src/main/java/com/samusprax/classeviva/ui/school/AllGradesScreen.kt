@@ -128,12 +128,18 @@ enum class AppTypeTab { ALL, AVG }
 fun AllGradesScreen(
     viewModel: AgendaViewModel,
     contentPadding: PaddingValues,
+    selectedPeriod: String?
 ) {
+    val grades = if (selectedPeriod == null) {
+        viewModel.grades
+    } else {
+        viewModel.grades.filter { it.periodDesc == selectedPeriod }
+    }
     var selectedSubject by remember {mutableStateOf<SubjectAverage?>(null)}
     var selectedTab by remember { mutableStateOf(AppTypeTab.ALL) }
-    val subjects = calculateSubjectAverages(viewModel.grades)
-    val sortedGrades = remember(viewModel.grades) {
-        viewModel.grades.sortedWith(
+    val subjects = calculateSubjectAverages(grades)
+    val sortedGrades = remember(grades) {
+        grades.sortedWith(
             compareByDescending<Grade> { grade ->
                 grade.evtDate?.let { rawDate ->
                     runCatching {
@@ -273,7 +279,6 @@ fun AllGradesScreen(
                                     subject = subject,
                                     grades = viewModel.grades,
                                     onDismiss = { selectedSubject = null },
-                                    dateText = { grade -> formatGradeDate(grade.evtDate) }
                                 )
                             }
                         }
@@ -507,7 +512,6 @@ fun SubjectGradesSheet(
     subject: SubjectAverage,
     grades: List<Grade>,
     onDismiss: () -> Unit,
-    dateText: (Grade) -> String
 ) {
     val subjectGrades = remember(subject, grades) {
         grades.filter { grade ->
@@ -622,9 +626,10 @@ fun GradesScreen(
     state: String?,
     viewModel: AgendaViewModel,
     contentPadding: PaddingValues,
+    selectedPeriod: String?
 ) {
     when (state) {
-        "Grades" -> AllGradesScreen(viewModel, contentPadding)
+        "Grades" -> AllGradesScreen(viewModel, contentPadding, selectedPeriod)
         "Insuff" -> BelowSixSubjectsWidgetScreen(viewModel, contentPadding)
         "Notes" -> NotesScreen(viewModel,contentPadding)
         "Abs" -> AbsencesScreen(viewModel,contentPadding)
