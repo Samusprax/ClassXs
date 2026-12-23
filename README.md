@@ -17,7 +17,7 @@
 
 
 <p align="center">
-  <strong>ClassXs</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i compiti e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
+  <strong>ClassXs</strong> è un'app Android non ufficiale che si connette ai servizi ClasseViva per recuperare i tuoi dati e mostrarli in un'interfaccia intuitiva basata su <strong>Material 3 Expressive</strong>.
 </p>
 
 <p align="center">
@@ -64,11 +64,15 @@
 
 ## Funzionalità principali
 
-- **Compiti e eventi**: Visualizza tutti i compiti/eventi in modo semplice e veloce.
-- **Voti**: Visualizza i tuoi voti e andamento dell'anno scolastico con dashboard di widget personalizzabili.
-- **Material you**: L’app utilizza i colori dinamici di Material You per creare un’interfaccia con il tema del dispositivo. (Puoi personalizzare la palette di colori del dispositivo con [ColorBlendr](https://github.com/Mahmud0808/ColorBlendr))
+- **Login**: Possibilita di accedere con credenziali Classeviva, CIE o Spid.
+- **Compiti e eventi**: Visualizza tutti i compiti/eventi in modo semplice e veloce con l'aggiunta di filtri per compiti ed interrogazioni.
+- **Voti**: Visualizza i tuoi voti e andamento dell'anno scolastico con dashboard e widget personalizzabili.
+- **Interfaccia personalizzabile e colori**: Customizza i colori dell'app come preferisci utilizzando i colori dinamici di Material You o scegliendo tra vari temi inApp.
 - **Interfaccia personalizzabile**: Rendi l’app più adatta a te scegliendo tra diversi temi, l’aspetto e le impostazioni che preferisci.
 - **Design Material 3 Expressive**: Un’interfaccia moderna e intuitiva, con componenti espressivi e una navigazione fluida.
+- **Notifiche**: Ricevi notifiche per nuovi eventi e voti.
+- **Frequenza controlli in background**: Scegli ogni quanto aggiornare i dati di ClassXs in base alle tue esigenze.
+- **Aggiornamenti inApp**: Installa gli aggiornamenti comodamente inApp.
 
 ## Privacy
 
