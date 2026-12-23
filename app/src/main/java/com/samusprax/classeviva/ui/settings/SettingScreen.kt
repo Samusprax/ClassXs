@@ -1,10 +1,12 @@
 package com.samusprax.classeviva.ui.settings
 
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -387,7 +389,9 @@ fun SettingsScreen(
                     addPath(composePath)
                 }
             }
-
+            var tapCount by remember { mutableIntStateOf(0) }
+            var progressToast by remember { mutableStateOf<Toast?>(null) }
+            val tapsToUnlock = 7
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -398,7 +402,37 @@ fun SettingsScreen(
                             bottomStart = 8.dp,
                             bottomEnd = 8.dp
                         )
-                    ),
+                    )
+                    .clickable {
+                        tapCount++
+                        progressToast?.cancel()
+
+                        val tapsLeft = tapsToUnlock - tapCount
+
+                        if (tapsLeft > 0) {
+                            val message = "$tapsLeft taps left"
+
+
+                            progressToast = Toast.makeText(context, message, Toast.LENGTH_SHORT)
+                            if (tapsLeft < 4) {progressToast?.show()}
+                        } else {
+                            progressToast = null
+                            tapCount = 0
+
+                            val eggIntent = Intent(Intent.ACTION_MAIN)
+                                .addCategory("com.android.internal.category.PLATLOGO")
+
+                            runCatching {
+                                context.startActivity(eggIntent)
+                            }.onFailure {
+                                Toast.makeText(
+                                    context,
+                                    "Android Easter egg not available",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    },
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
