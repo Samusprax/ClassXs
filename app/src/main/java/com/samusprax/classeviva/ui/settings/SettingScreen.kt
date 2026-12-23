@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Update
@@ -41,6 +44,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,6 +93,7 @@ import com.samusprax.classeviva.ui.components.UpdateChecker
 import com.samusprax.classeviva.ui.components.ZenithButtonSize
 import com.samusprax.classeviva.ui.components.ZenithToggleButtonGroup
 import com.samusprax.classeviva.ui.components.ZenithToggleOption
+import com.samusprax.classeviva.ui.theme.AppThemeChoice
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -100,7 +105,9 @@ fun SettingsScreen(
     pureBlack: Boolean,
     onPureBlackChange: (Boolean) -> Unit,
     onCanScrollChange: (Boolean) -> Unit,
-) {
+    themeChoice: AppThemeChoice,
+    onThemeChoiceChange: (AppThemeChoice) -> Unit,
+    ) {
     val listState = rememberLazyListState()
 
     val canScroll by remember {
@@ -244,6 +251,57 @@ fun SettingsScreen(
                     shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                 )
             }
+            }
+            Spacer(Modifier.height(4.dp))
+            SettingsToggle(
+                title = stringResource(R.string.dynamic_color_title),
+                description = stringResource(R.string.dynamic_color_description),
+                checked = themeChoice == AppThemeChoice.Dynamic,
+                onCheckedChange = { enabled ->
+                    onThemeChoiceChange(
+                        if (enabled) AppThemeChoice.Dynamic
+                        else AppThemeChoice.Blue
+                    )
+                },
+                icon = Icons.Outlined.Palette,
+                shape = RoundedCornerShape(8.dp)
+            )
+
+            AnimatedVisibility(visible = themeChoice != AppThemeChoice.Dynamic) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    AppThemeChoice.entries
+                        .filter { it != AppThemeChoice.Dynamic }
+                        .forEach { preset ->
+                            val selected = themeChoice == preset
+
+                            Column(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(
+                                        if (selected) {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerLow
+                                        }
+                                    )
+                                    .clickable { onThemeChoiceChange(preset) }
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(32.dp),
+                                    shape = CircleShape,
+                                    color = requireNotNull(preset.primary)
+                                ) {}
+                            }
+                        }
+                }
             }
             Spacer(modifier = Modifier.height(4.dp))
             SettingsToggle(

@@ -11,6 +11,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.material3.dynamicColorScheme
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -33,35 +36,68 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     */
 )
+enum class AppThemeChoice(val label: String, val primary: Color?) {
+    Dynamic("Dynamic", null),
+
+    Red("Red", Color(0xFFFA5F49)),
+    Orange("Orange", Color(0xFFFF9800)),
+    Yellow("Yellow", Color(0xFF59B4BC)),
+    Green("Green", Color(0xFFD8F79A)),
+    Blue("Blue", Color(0xFF95B8F6)),
+    Purple("Purple", Color(0xFF7FF9C7)),
+    Pink("Pink", Color(0xFFF3EDC8)),
+    Brown("Brown", Color(0xFFF7CAE4)),
+    Black("Black", Color(0xFFB186F1)),
+}
+
 
 @Composable
 fun ClassevivaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    choice: AppThemeChoice = AppThemeChoice.Dynamic,
     pureBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
 
-    val baseColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (darkTheme) dynamicDarkColorScheme(context)
-            else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val useSystemDynamicColors =
+        choice == AppThemeChoice.Dynamic &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    val colorScheme = when {
+        useSystemDynamicColors && darkTheme ->
+            dynamicDarkColorScheme(context)
+
+        useSystemDynamicColors ->
+            dynamicLightColorScheme(context)
+
+        choice.primary != null ->
+            dynamicColorScheme(
+                seedColor = choice.primary,
+                isDark = darkTheme,
+                isAmoled = darkTheme && pureBlack,
+                style = PaletteStyle.Vibrant,
+                specVersion = ColorSpec.SpecVersion.SPEC_2021
+            )
+
+        darkTheme ->
+            DarkColorScheme
+
+        else ->
+            LightColorScheme
     }
 
-    val colorScheme =
-        if (darkTheme && pureBlack) {
-            baseColorScheme.copy(background = Color.Black, surface = Color.Black)
-        } else {
-            baseColorScheme
-        }
-
+    val finalColorScheme = if (darkTheme && pureBlack) {
+        colorScheme.copy(
+            background = Color.Black,
+            surface = Color.Black
+        )
+    } else {
+        colorScheme
+    }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = finalColorScheme,
         typography = Typography,
         content = content
     )

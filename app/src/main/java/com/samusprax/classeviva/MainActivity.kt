@@ -132,6 +132,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.coroutines.cancellation.CancellationException
+import com.samusprax.classeviva.ui.theme.AppThemeChoice
 class MainActivity : AppCompatActivity() {
     private val notificationDate = mutableStateOf<LocalDate?>(null)
 
@@ -161,15 +162,27 @@ class MainActivity : AppCompatActivity() {
                 mutableStateOf(prefs.getBoolean("pure_black", false))
             }
 
-            LaunchedEffect(themeMode, pureBlack) {
+            var themeChoice by remember {
+                mutableStateOf(
+                    runCatching {
+                        AppThemeChoice.valueOf(
+                            prefs.getString("theme_choice", AppThemeChoice.Dynamic.name)!!
+                        )
+                    }.getOrDefault(AppThemeChoice.Dynamic)
+                )
+            }
+
+            LaunchedEffect(themeMode, pureBlack, themeChoice) {
                 prefs.edit()
                     .putString("theme_mode", themeMode.name)
                     .putBoolean("pure_black", pureBlack)
+                    .putString("theme_choice", themeChoice.name)
                     .apply()
             }
 
             val viewModel: AgendaViewModel = viewModel()
             viewModel.loadSavedAgenda()
+
             val darkTheme = when (themeMode) {
                 ThemeMode.System -> isSystemInDarkTheme()
                 ThemeMode.Light -> false
@@ -178,7 +191,8 @@ class MainActivity : AppCompatActivity() {
 
             ClassevivaTheme(
                 darkTheme = darkTheme,
-                pureBlack = pureBlack && darkTheme
+                pureBlack = pureBlack && darkTheme,
+                choice = themeChoice
             ) {
                 SchoolApp(
                     viewModel = viewModel,
@@ -186,6 +200,8 @@ class MainActivity : AppCompatActivity() {
                     onThemeModeChange = { themeMode = it },
                     pureBlack = pureBlack,
                     onPureBlackChange = { pureBlack = it },
+                    themeChoice = themeChoice,
+                    onThemeChoiceChange = { themeChoice = it },
                     notificationDate = notificationDate.value,
                     onNotificationDateConsumed = { notificationDate.value = null }
                 )
@@ -226,8 +242,10 @@ fun SchoolApp(
     pureBlack: Boolean,
     onPureBlackChange: (Boolean) -> Unit,
     notificationDate : LocalDate?,
-    onNotificationDateConsumed: () -> Unit
-) {
+    onNotificationDateConsumed: () -> Unit,
+    themeChoice: AppThemeChoice,
+    onThemeChoiceChange: (AppThemeChoice) -> Unit,
+    ) {
     val cipher = remember { CredentialCipher() }
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -688,6 +706,8 @@ fun SchoolApp(
                     pureBlack = pureBlack,
                     onPureBlackChange = onPureBlackChange,
                     onCanScrollChange = {screenCanScroll = it},
+                    themeChoice = themeChoice,
+                    onThemeChoiceChange = onThemeChoiceChange
                 )
             }
             composable("account") {

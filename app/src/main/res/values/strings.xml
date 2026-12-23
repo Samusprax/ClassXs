@@ -71,4 +71,6 @@
     <string name="login_cie">Login with CIE</string>
     <string name="mark_as_test">Mark as test</string>
     <string name="unmark_as_test">Unmark as test</string>
+    <string name="dynamic_color_title">Dynamic color</string>
+    <string name="dynamic_color_description">Use colors from your device wallpaper</string>
 </resources>

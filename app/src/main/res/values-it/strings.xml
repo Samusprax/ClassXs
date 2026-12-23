@@ -71,4 +71,6 @@
     <string name="login_cie">Accedi con CIE</string>
     <string name="mark_as_test">Segna come verifica</string>
     <string name="unmark_as_test">Rimuovi come verifica</string>
+    <string name="dynamic_color_title">Colori dinamici</string>
+    <string name="dynamic_color_description">Usa i colori dello sfondo del dispositivo</string>
 </resources>
