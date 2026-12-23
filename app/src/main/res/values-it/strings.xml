@@ -69,4 +69,6 @@
     <string name="no_widgets_title">La tua dashboard è vuota</string>
     <string name="add_widget">Aggiungi widget</string>
     <string name="login_cie">Accedi con CIE</string>
+    <string name="mark_as_test">Segna come verifica</string>
+    <string name="unmark_as_test">Rimuovi come verifica</string>
 </resources>

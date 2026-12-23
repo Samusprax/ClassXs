@@ -69,4 +69,6 @@
     <string name="no_widgets_title">Your dashboard is empty</string>
     <string name="add_widget">Add widgets</string>
     <string name="login_cie">Login with CIE</string>
+    <string name="mark_as_test">Mark as test</string>
+    <string name="unmark_as_test">Unmark as test</string>
 </resources>

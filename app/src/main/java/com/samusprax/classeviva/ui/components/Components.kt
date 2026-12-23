@@ -64,14 +64,17 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notes
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
@@ -302,7 +305,10 @@ fun Bar(
 }
 
 @Composable
-fun HomeworkCard(task: Agenda) {
+fun HomeworkCard(
+    task: Agenda,
+    onToggleTest: (Agenda) -> Unit,
+) {
     var notesExpanded by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
@@ -363,7 +369,20 @@ fun HomeworkCard(task: Agenda) {
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-
+                    if(task.isTest) {
+                        Spacer(Modifier.weight(1f))
+                        Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.errorContainer
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.ErrorOutline,
+                            contentDescription = "Test",
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(6.dp)
+                        )
+                    }
+                    }
                     if (timeText.isNotBlank()) {
                         Spacer(Modifier.weight(1f))
 
@@ -431,6 +450,34 @@ fun HomeworkCard(task: Agenda) {
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     )
                     DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    if (task.isTest == true) R.string.unmark_as_test
+                                    else R.string.mark_as_test
+                                )
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (task.isTest == true) {
+                                    Icons.Outlined.Check
+                                } else {
+                                    Icons.Outlined.Quiz
+                                },
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            onToggleTest(task)
+                            menuExpanded = false
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    )
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.chatgpt)) },
                         leadingIcon = {
                             Icon(
@@ -440,7 +487,7 @@ fun HomeworkCard(task: Agenda) {
                         },
                         onClick = {
                             menuExpanded = false
-                            openChatGPTWithHomework(context,"$title\n$notes")
+                            openChatGPTWithHomework(context,"$title\n$notes",task.isTest)
                         },
                         modifier = Modifier
                             .padding(vertical = 2.dp)
@@ -452,25 +499,47 @@ fun HomeworkCard(task: Agenda) {
         }
     }
 }
-fun openChatGPTWithHomework(context: Context, homework: String) {
-    val prompt = """
-    Help with this homework. Reply in the same language as the homework.
+fun openChatGPTWithHomework(context: Context, homework: String,isTest: Boolean) {
+    val prompt = if (isTest) {
+        """
+        Help the student prepare for a test based on the information below.
+        Reply in the same language as the material.
 
-    If required source material is missing, respond only with:
-    - A short action request to upload photos or paste the text.
-    - A compact list of the page numbers mentioned in the homework.
-    Do not add greetings, emojis, explanations, questions about the book title,
-    or closing remarks. Do not invent page numbers.
+        Create useful study materials as appropriate:
+        - A clear summary of the key topics.
+        - A compact revision sheet with important facts, terms, and formulas.
+        - Practice questions, followed by an answer key in a separate section.
+        - Brief explanations for difficult concepts.
 
-    Once the material is provided, give the answer in a compact, organized format.
-    Use short labels or numbered steps only when useful. Avoid conversational
-    filler and include only information needed to complete the homework.
+        Use only information provided in the material. If required source material
+        is missing, respond only with:
+        - A short request to upload photos or paste the text.
+        - A compact list of the page numbers mentioned in the homework.
+        Do not invent page numbers.
 
-    Homework:
-    $homework
-""".trimIndent()
+        Keep the result organized and focused.
 
+        Homework and test details:
+        $homework
+        """.trimIndent()
+    } else {
+        """
+        Help with this homework. Reply in the same language as the homework.
 
+        If required source material is missing, respond only with:
+        - A short action request to upload photos or paste the text.
+        - A compact list of the page numbers mentioned in the homework.
+        Do not add greetings, emojis, explanations, questions about the book title,
+        or closing remarks. Do not invent page numbers.
+
+        Once the material is provided, give the answer in a compact, organized format.
+        Use short labels or numbered steps only when useful. Avoid conversational
+        filler and include only information needed to complete the homework.
+
+        Homework:
+        $homework
+        """.trimIndent()
+    }
 
     val uri = Uri.parse("https://chatgpt.com/")
         .buildUpon()

@@ -1,5 +1,6 @@
 package com.samusprax.classeviva.api
 
+import android.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -111,7 +112,8 @@ data class Agenda(
     val classDesc: String? = null,
     val subjectId: Int? = null,
     val subjectDesc: String? = null,
-    val homeworkId: Int? = null
+    val homeworkId: Int? = null,
+    var isTest : Boolean = false,
 )
 
 

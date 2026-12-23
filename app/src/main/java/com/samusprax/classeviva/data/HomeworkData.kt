@@ -83,12 +83,34 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         viewModelScope.launch {
             try {
-                val StudentId = loaduser().toString()
-                agenda = agenda(
-                    studentId = StudentId,
+                val studentId = loaduser().toString()
+                val loadedAgenda = agenda(
+                    studentId = studentId,
                     dateFrom = dateFrom,
                     dateTo = dateTo
                 )
+                val overrides = loadIsTestOverrides()
+
+                val updatedEvents = loadedAgenda.map { event ->
+                    val savedChoice = event.evtId?.let { overrides[it.toString()] }
+                    event.copy(isTest = savedChoice ?: isTestEvent(event))
+                }
+
+                val mergedById = LinkedHashMap<Int, Agenda>()
+
+                agenda.filter { it.evtId != null }.forEach { event ->
+                    mergedById[event.evtId!!] = event
+                }
+
+                updatedEvents.filter { it.evtId != null }.forEach { event ->
+                    mergedById[event.evtId!!] = event
+                }
+
+                val eventsWithoutId =
+                    agenda.filter { it.evtId == null } +
+                            updatedEvents.filter { it.evtId == null }
+
+                agenda = mergedById.values.toList() + eventsWithoutId
             } catch (error: Exception) {
                 errorMessage = error.message ?: "Could not load the agenda"
             }
@@ -143,6 +165,44 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
     }
+    private val testPattern = Regex(
+        """(?i)(?<![\p{L}\p{N}])(?:verifica|test|interrogazione|exam|esame|compito(?:\s+in\s+classe)?|prova\s+(?:scritta|orale))(?![\p{L}\p{N}])"""
+    )
+
+    private fun isTestEvent(event: Agenda): Boolean {
+        val text = listOfNotNull(event.notes).joinToString(" ")
+
+        return testPattern.containsMatchIn(text)
+    }
+    private val prefs
+        get() = getApplication<Application>().getSharedPreferences(
+            UpdateStorage.PREFS_NAME,
+            Context.MODE_PRIVATE
+        )
+
+    private val overridesKey = "is_test_overrides"
+
+    private fun loadIsTestOverrides(): MutableMap<String, Boolean> =
+        runCatching {
+            val json = prefs.getString(overridesKey, null) ?: return mutableMapOf()
+            val type = object : com.google.gson.reflect.TypeToken<MutableMap<String, Boolean>>() {}.type
+            Gson().fromJson<MutableMap<String, Boolean>>(json, type) ?: mutableMapOf()
+        }.getOrDefault(mutableMapOf())
+
+    fun setEventIsTest(eventId: Int, isTest: Boolean) {
+        val overrides = loadIsTestOverrides()
+        overrides[eventId.toString()] = isTest
+
+        prefs.edit()
+            .putString(overridesKey, Gson().toJson(overrides))
+            .apply()
+
+        agenda = agenda.map { event ->
+            if (event.evtId == eventId) event.copy(isTest = isTest) else event
+        }
+    }
+
+
 }
 
 

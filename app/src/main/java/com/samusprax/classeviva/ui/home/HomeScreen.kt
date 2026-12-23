@@ -126,10 +126,9 @@ fun HomeScreen(
                 refreshComplete = false
                 try {
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-                    val today = LocalDate.now()
                     viewModel.refreshAgenda(
-                        dateFrom = today.minusDays(7).format(formatter),
-                        dateTo = today.plusDays(14).format(formatter),
+                        dateFrom = selectedDate.minusDays(7).format(formatter),
+                        dateTo = selectedDate.plusDays(14).format(formatter),
                     )
                     delay(400.milliseconds)
                     refreshComplete  = true
@@ -298,7 +297,11 @@ fun HomeScreen(
                         } else {
                             tasks.forEach { task ->
                                 Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                                    HomeworkCard(task = task)
+                                    HomeworkCard(task = task) { event ->
+                                        event.evtId?.let { id ->
+                                            viewModel.setEventIsTest(id, event.isTest != true)
+                                        }
+                                    }
                                 }
                             }
                         }
