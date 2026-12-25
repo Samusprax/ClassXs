@@ -758,7 +758,7 @@ fun SchoolApp(
             composable("account") {
                 AccountScreen(
                     contentPadding = contentPadding,
-                    viewModel = viewModel,
+                    onLoggedIn = {loggedIn = true},
                     showWebView = showWebView,
                     onShowWebViewChange = { showWebView = it }
                 )
@@ -785,7 +785,7 @@ fun SchoolApp(
 @Composable
 fun AccountScreen(
     contentPadding: PaddingValues,
-    viewModel: AgendaViewModel,
+    onLoggedIn: () -> Unit,
     showWebView: Boolean,
     onShowWebViewChange: (Boolean) -> Unit
 ) {
@@ -882,7 +882,7 @@ fun AccountScreen(
                             try {
                                 login(username, password)
                                 message = loginSuccessful
-
+                                onLoggedIn
                                 prefs.edit()
                                     .putString("saved_username", cipher.encrypt(username))
                                     .putString("saved_password", cipher.encrypt(password))
