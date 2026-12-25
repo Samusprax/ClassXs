@@ -38,7 +38,7 @@ private val LightColorScheme = lightColorScheme(
 )
 enum class AppThemeChoice(val label: String, val primary: Color?) {
     Dynamic("Dynamic", null),
-
+    Custom("Custom", null),
     Red("Red", Color(0xFFFA5F49)),
     Orange("Orange", Color(0xFFFF9800)),
     Yellow("Yellow", Color(0xFF59B4BC)),
@@ -56,35 +56,33 @@ fun ClassevivaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     choice: AppThemeChoice = AppThemeChoice.Dynamic,
     pureBlack: Boolean = false,
-    content: @Composable () -> Unit
-) {
+    customSeed: Color,
+    paletteStyle: PaletteStyle,
+    content: @Composable () -> Unit,
+    ) {
     val context = LocalContext.current
 
-    val useSystemDynamicColors =
-        choice == AppThemeChoice.Dynamic &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val seed = when (choice) {
+        AppThemeChoice.Custom -> customSeed
+        else -> choice.primary
+    }
 
     val colorScheme = when {
-        useSystemDynamicColors && darkTheme ->
-            dynamicDarkColorScheme(context)
+        choice == AppThemeChoice.Dynamic &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            if (darkTheme) dynamicDarkColorScheme(context)
+            else dynamicLightColorScheme(context)
 
-        useSystemDynamicColors ->
-            dynamicLightColorScheme(context)
+        choice == AppThemeChoice.Dynamic ->
+            if (darkTheme) DarkColorScheme else LightColorScheme
 
-        choice.primary != null ->
-            dynamicColorScheme(
-                seedColor = choice.primary,
-                isDark = darkTheme,
-                isAmoled = darkTheme && pureBlack,
-                style = PaletteStyle.Vibrant,
-                specVersion = ColorSpec.SpecVersion.SPEC_2021
-            )
-
-        darkTheme ->
-            DarkColorScheme
-
-        else ->
-            LightColorScheme
+        else -> dynamicColorScheme(
+            seedColor = requireNotNull(seed),
+            isDark = darkTheme,
+            isAmoled = darkTheme && pureBlack,
+            style = paletteStyle,
+            specVersion = ColorSpec.SpecVersion.SPEC_2021
+        )
     }
 
     val finalColorScheme = if (darkTheme && pureBlack) {

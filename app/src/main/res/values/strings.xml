@@ -73,4 +73,9 @@
     <string name="unmark_as_test">Unmark as test</string>
     <string name="dynamic_color_title">Dynamic color</string>
     <string name="dynamic_color_description">Use colors from your device wallpaper</string>
+    <string name="palette_style">Palette style</string>
+    <string name="palette_tonal_spot">Tonal Spot</string>
+    <string name="palette_vibrant">Vibrant</string>
+    <string name="palette_expressive">Expressive</string>
+    <string name="palette_rainbow">Rainbow</string>
 </resources>

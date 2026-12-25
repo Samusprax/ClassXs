@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Notifications
@@ -58,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.asComposePath
@@ -84,6 +86,7 @@ import com.samusprax.classeviva.ui.components.SettingsActionItem
 import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
+import com.materialkolor.PaletteStyle
 import com.samusprax.classeviva.api.GitHubRelease
 import com.samusprax.classeviva.api.getLatestRelease
 import com.samusprax.classeviva.api.normalizeVersion
@@ -94,6 +97,7 @@ import com.samusprax.classeviva.ui.components.ZenithButtonSize
 import com.samusprax.classeviva.ui.components.ZenithToggleButtonGroup
 import com.samusprax.classeviva.ui.components.ZenithToggleOption
 import com.samusprax.classeviva.ui.theme.AppThemeChoice
+import net.mm2d.color.chooser.compose.ColorChooserDialog
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -107,6 +111,10 @@ fun SettingsScreen(
     onCanScrollChange: (Boolean) -> Unit,
     themeChoice: AppThemeChoice,
     onThemeChoiceChange: (AppThemeChoice) -> Unit,
+    customSeed: Color,
+    onCustomSeedChange: (Color) -> Unit,
+    paletteStyleName: String,
+    onPaletteStyleChange: (String) -> Unit,
     ) {
     val listState = rememberLazyListState()
 
@@ -136,6 +144,15 @@ fun SettingsScreen(
     var notificationsEnabled by remember {
         mutableStateOf(prefs.getBoolean("background_updates_enabled", false))
     }
+    var showColorPicker by remember { mutableStateOf(false) }
+    var paletteExpanded by remember { mutableStateOf(false) }
+
+    val paletteStyles = listOf(
+        "TonalSpot" to stringResource(R.string.palette_tonal_spot),
+        "Vibrant" to stringResource(R.string.palette_vibrant),
+        "Expressive" to stringResource(R.string.palette_expressive),
+        "Rainbow" to stringResource(R.string.palette_rainbow)
+    )
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -268,39 +285,128 @@ fun SettingsScreen(
             )
 
             AnimatedVisibility(visible = themeChoice != AppThemeChoice.Dynamic) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    AppThemeChoice.entries
-                        .filter { it != AppThemeChoice.Dynamic }
-                        .forEach { preset ->
-                            val selected = themeChoice == preset
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        AppThemeChoice.entries
+                            .filter { it != AppThemeChoice.Dynamic }
+                            .forEach { preset ->
+                                val isCustom = preset == AppThemeChoice.Custom
+                                val selected = themeChoice == preset
 
-                            Column(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(
-                                        if (selected) {
-                                            MaterialTheme.colorScheme.surfaceContainerHighest
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceContainerLow
+                                Column(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(
+                                            if (selected) {
+                                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerLow
+                                            }
+                                        )
+                                        .clickable {
+                                            onThemeChoiceChange(preset)
+                                            if (isCustom) showColorPicker = true
                                         }
-                                    )
-                                    .clickable { onThemeChoiceChange(preset) }
-                                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Surface(
-                                    modifier = Modifier.size(32.dp),
-                                    shape = CircleShape,
-                                    color = requireNotNull(preset.primary)
-                                ) {}
+                                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.size(32.dp),
+                                        shape = CircleShape,
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (isCustom) {
+                                                        Brush.sweepGradient(
+                                                            listOf(
+                                                                Color.Red,
+                                                                Color.Yellow,
+                                                                Color.Green,
+                                                                Color.Cyan,
+                                                                Color.Blue,
+                                                                Color.Magenta,
+                                                                Color.Red
+                                                            )
+                                                        )
+                                                    } else {
+                                                        Brush.linearGradient(
+                                                            listOf(
+                                                                requireNotNull(preset.primary),
+                                                                requireNotNull(preset.primary)
+                                                            )
+                                                        )
+                                                    }
+                                                )
+                                        )
+                                    }
+                                }
                             }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    SettingsActionItem(
+                        title = stringResource(R.string.palette_style),
+                        summary = paletteStyles.firstOrNull { it.first == paletteStyleName }?.second
+                            ?: "Tonal Spot",
+                        icon = Icons.Outlined.Colorize,
+                        shape = RoundedCornerShape(
+                            topStart = 8.dp,
+                            topEnd = 8.dp,
+                            bottomStart = 8.dp,
+                            bottomEnd = 8.dp
+                        ),
+                        onClick = { paletteExpanded = true }
+                    )
+                    if (showColorPicker) {
+                        ColorChooserDialog(
+                            onDismissRequest = { showColorPicker = false },
+                            onConfirm = { color ->
+                                onCustomSeedChange(color)
+                                showColorPicker = false
+                            },
+                            initialColor = customSeed,
+                            withAlpha = false,
+                        )
+                    }
+                }
+            }
+            AnimatedVisibility(visible = themeChoice != AppThemeChoice.Dynamic) {
+                Box() {
+                    val itemShapes = listOf(
+                        RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp),
+                        RoundedCornerShape(6.dp),
+                        RoundedCornerShape(6.dp),
+                        RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)
+                    )
+                    DropdownMenu(
+                        expanded = paletteExpanded,
+                        onDismissRequest = { paletteExpanded = false },
+                        containerColor = Color.Transparent,
+                        shadowElevation = 0.dp,
+                        offset = DpOffset(x= 0.dp,y=-16.dp)
+                    ) {
+                        paletteStyles.forEachIndexed { index, (value, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    onPaletteStyleChange(value)
+                                    paletteExpanded = false
+                                },
+                                modifier = Modifier
+                                    .padding(vertical = 2.dp)
+                                    .clip(itemShapes[index])
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            )
                         }
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))

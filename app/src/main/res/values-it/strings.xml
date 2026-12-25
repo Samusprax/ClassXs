@@ -73,4 +73,9 @@
     <string name="unmark_as_test">Rimuovi come verifica</string>
     <string name="dynamic_color_title">Colori dinamici</string>
     <string name="dynamic_color_description">Usa i colori dello sfondo del dispositivo</string>
+    <string name="palette_style">Stile della palette</string>
+    <string name="palette_tonal_spot">Punto Tonale</string>
+    <string name="palette_vibrant">Vivace</string>
+    <string name="palette_expressive">Espressivo</string>
+    <string name="palette_rainbow">Arcobaleno</string>
 </resources>

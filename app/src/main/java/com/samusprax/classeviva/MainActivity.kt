@@ -87,6 +87,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -107,6 +108,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
+import com.materialkolor.PaletteStyle
 import com.samusprax.classeviva.api.Cookies
 import com.samusprax.classeviva.api.login
 import com.samusprax.classeviva.api.whoAmI
@@ -133,6 +135,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.coroutines.cancellation.CancellationException
 import com.samusprax.classeviva.ui.theme.AppThemeChoice
+import java.util.Locale
+
 class MainActivity : AppCompatActivity() {
     private val notificationDate = mutableStateOf<LocalDate?>(null)
 
@@ -172,13 +176,33 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            LaunchedEffect(themeMode, pureBlack, themeChoice) {
+            var customSeed by remember {
+                mutableStateOf(
+                    colorFromPreferenceHex(prefs.getString("custom_seed", null))
+                )
+            }
+
+            var paletteStyleName by remember {
+                mutableStateOf(prefs.getString("palette_style", "TonalSpot") ?: "TonalSpot")
+            }
+
+            val paletteStyle = when (paletteStyleName) {
+                "Vibrant" -> PaletteStyle.Vibrant
+                "Expressive" -> PaletteStyle.Expressive
+                "Rainbow" -> PaletteStyle.Rainbow
+                else -> PaletteStyle.TonalSpot
+            }
+
+            LaunchedEffect(themeMode, pureBlack, themeChoice, customSeed, paletteStyleName) {
                 prefs.edit()
                     .putString("theme_mode", themeMode.name)
                     .putBoolean("pure_black", pureBlack)
                     .putString("theme_choice", themeChoice.name)
+                    .putString("custom_seed", customSeed.toPreferenceHex())
+                    .putString("palette_style", paletteStyleName)
                     .apply()
             }
+
 
             val viewModel: AgendaViewModel = viewModel()
             viewModel.loadSavedAgenda()
@@ -192,7 +216,9 @@ class MainActivity : AppCompatActivity() {
             ClassevivaTheme(
                 darkTheme = darkTheme,
                 pureBlack = pureBlack && darkTheme,
-                choice = themeChoice
+                choice = themeChoice,
+                customSeed = customSeed,
+                paletteStyle = paletteStyle,
             ) {
                 SchoolApp(
                     viewModel = viewModel,
@@ -202,6 +228,10 @@ class MainActivity : AppCompatActivity() {
                     onPureBlackChange = { pureBlack = it },
                     themeChoice = themeChoice,
                     onThemeChoiceChange = { themeChoice = it },
+                    customSeed = customSeed,
+                    onCustomSeedChange = { customSeed = it },
+                    paletteStyleName = paletteStyleName,
+                    onPaletteStyleChange = { paletteStyleName = it },
                     notificationDate = notificationDate.value,
                     onNotificationDateConsumed = { notificationDate.value = null }
                 )
@@ -231,6 +261,13 @@ class MainActivity : AppCompatActivity() {
             NotificationManagerCompat.from(this).cancel(id)
         }
     }
+    private fun Color.toPreferenceHex(): String =
+        String.format(Locale.US, "#%08X", toArgb())
+
+    private fun colorFromPreferenceHex(value: String?): Color =
+        runCatching {
+            value?.removePrefix("#")?.toLong(16)?.let { Color(it.toInt()) }
+        }.getOrNull() ?: Color(0xFF6750A4)
 }
 enum class ThemeMode { System, Light, Dark }
 
@@ -244,6 +281,10 @@ fun SchoolApp(
     notificationDate : LocalDate?,
     onNotificationDateConsumed: () -> Unit,
     themeChoice: AppThemeChoice,
+    customSeed: Color,
+    onCustomSeedChange: (Color) -> Unit,
+    paletteStyleName: String,
+    onPaletteStyleChange: (String) -> Unit,
     onThemeChoiceChange: (AppThemeChoice) -> Unit,
     ) {
     val cipher = remember { CredentialCipher() }
@@ -707,7 +748,11 @@ fun SchoolApp(
                     onPureBlackChange = onPureBlackChange,
                     onCanScrollChange = {screenCanScroll = it},
                     themeChoice = themeChoice,
-                    onThemeChoiceChange = onThemeChoiceChange
+                    onThemeChoiceChange = onThemeChoiceChange,
+                    customSeed = customSeed,
+                    onCustomSeedChange = onCustomSeedChange,
+                    paletteStyleName = paletteStyleName,
+                    onPaletteStyleChange = onPaletteStyleChange
                 )
             }
             composable("account") {

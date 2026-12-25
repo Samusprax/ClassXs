@@ -41,6 +41,7 @@ android {
 
 dependencies {
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    implementation("net.mm2d.color-chooser:color-chooser-compose:0.2.2")
     implementation("com.materialkolor:material-kolor-material3:6.1.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.core:core-splashscreen:1.2.0")
