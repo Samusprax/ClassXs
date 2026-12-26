@@ -199,27 +199,6 @@ fun SchoolScreen(
         )
     }
 
-    val average = remember(sortedGrades) {
-        val validGrades = sortedGrades.filter {
-            it.canceled != true && it.noAverage != true && it.decimalValue != null
-        }
-        if (validGrades.isEmpty()) {
-            null
-        } else {
-            val totalWeight = validGrades.sumOf { grade ->
-                grade.weightFactor?.takeIf { it > 0 }?.toDouble() ?: 1.0
-            }
-            if (totalWeight > 0.0) {
-                validGrades.sumOf { grade ->
-                    val value = grade.decimalValue ?: 0.0
-                    val weight = grade.weightFactor?.takeIf { it > 0 }?.toDouble() ?: 1.0
-                    value * weight
-                } / totalWeight
-            } else {
-                null
-            }
-        }
-    }
     val listState = rememberLazyListState()
 
     val canScroll by remember {
@@ -384,7 +363,6 @@ fun SchoolScreen(
                                 sortedGrades = sortedGrades,
                                 sortedNotes = sortedNotes,
                                 sortedAbsences = sortedAbsences,
-                                average = average,
                                 onOpenAllGrades = onOpenAllGrades,
                                 onOpenBelowSix = onOpenBelowSix,
                                 onOpenNotes = onOpenNotes,
@@ -473,7 +451,6 @@ fun SchoolScreen(
                     grades = sortedGrades,
                     notes = sortedNotes,
                     absences = sortedAbsences,
-                    average = average,
                     controller = dashboardController,
                     onDismiss = { showAddWidgets = false }
                 )
@@ -488,7 +465,6 @@ private fun RenderSchoolWidget(
     sortedGrades: List<Grade>,
     sortedNotes: List<Notes>,
     sortedAbsences: List<AbsenceEvent>,
-    average: Double?,
     onOpenAllGrades: () -> Unit,
     onOpenBelowSix: () -> Unit,
     onOpenNotes: () -> Unit,
@@ -499,7 +475,6 @@ private fun RenderSchoolWidget(
             PresenceAverageWidget(
                 events = sortedAbsences,
                 grades = sortedGrades,
-                average = average,
                 onClick = onOpenAbsences
             )
         }
@@ -507,7 +482,6 @@ private fun RenderSchoolWidget(
         SchoolWidgetType.GRADES_SUMMARY -> {
             GradesSummaryWidget(
                 grades = sortedGrades,
-                average = average,
                 onClick = onOpenAllGrades
             )
         }

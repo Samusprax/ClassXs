@@ -1,9 +1,17 @@
 package com.samusprax.classeviva.ui.components
 
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,9 +68,16 @@ import kotlin.math.PI
 import kotlin.math.cos
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -184,11 +199,31 @@ private data class SubjectBelowSixInfo(
 @Composable
 fun PresenceAverageWidget(
     events: List<AbsenceEvent>,
-    average: Double?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     grades: List<Grade> = emptyList()
 ) {
+    val average = remember(grades) {
+        val validGrades = grades.filter {
+            it.canceled != true && it.noAverage != true && it.decimalValue != null
+        }
+        if (validGrades.isEmpty()) {
+            null
+        } else {
+            val totalWeight = validGrades.sumOf { grade ->
+                grade.weightFactor?.takeIf { it > 0 }?.toDouble() ?: 1.0
+            }
+            if (totalWeight > 0.0) {
+                validGrades.sumOf { grade ->
+                    val value = grade.decimalValue ?: 0.0
+                    val weight = grade.weightFactor?.takeIf { it > 0 }?.toDouble() ?: 1.0
+                    value * weight
+                } / totalWeight
+            } else {
+                null
+            }
+        }
+    }
     val items = remember(events, grades, average) {
         buildLastSevenDaysPresence(
             events = events,
@@ -798,28 +833,67 @@ fun BelowSixSubjectsWidget(
 @Composable
 fun GradesSummaryWidget(
     grades: List<Grade>,
-    average: Double?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val recentGrades = remember(grades) { grades.take(3) }
-
-    val (avgBg, avgFg) = when {
-        average == null ->
-            MaterialTheme.colorScheme.secondaryContainer to
-                    MaterialTheme.colorScheme.onSecondaryContainer
-
-        average >= 6.0 ->
-            Color(0xFF1B5E20).copy(alpha = 0.14f) to Color(0xFF2E7D32)
-
-        else ->
-            Color(0xFFC62828).copy(alpha = 0.14f) to Color(0xFFC62828)
+    val recentGrades = remember(grades) { grades.take(2) }
+    val periods = grades
+        .mapNotNull { it.periodDesc?.takeIf(String::isNotBlank) }
+        .distinct()
+    var selectedPeriod by remember(grades) {
+        mutableStateOf(
+            grades
+                .filter { !it.periodDesc.isNullOrBlank() }
+                .maxByOrNull { it.periodPos ?: Int.MIN_VALUE }
+                ?.periodDesc
+        )
     }
-
     Column(modifier = modifier.fillMaxWidth()) {
+        val periodOptions: List<String?> = listOf(null) + periods
+        val selectedIndex = periodOptions.indexOf(selectedPeriod).coerceAtLeast(0)
+
+        var swipeDirection by remember { mutableIntStateOf(1) }
+        var dragDistance by remember { mutableFloatStateOf(0f) }
+        var showSwipeIndicator by remember { mutableStateOf(false) }
+        var indicatorVersion by remember { mutableIntStateOf(0) }
+
+        LaunchedEffect(indicatorVersion) {
+            if (showSwipeIndicator) {
+                delay(1000)
+                showSwipeIndicator = false
+            }
+        }
         Card(
             onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(periodOptions, selectedIndex) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, amount ->
+                            change.consume()
+                            dragDistance += amount
+                        },
+                        onDragEnd = {
+                            val nextIndex = when {
+                                dragDistance < -60f ->
+                                    (selectedIndex + 1).coerceAtMost(periodOptions.lastIndex)
+                                dragDistance > 60f ->
+                                    (selectedIndex - 1).coerceAtLeast(0)
+                                else -> selectedIndex
+                            }
+
+                            if (nextIndex != selectedIndex) {
+                                swipeDirection = if (nextIndex > selectedIndex) 1 else -1
+                                selectedPeriod = periodOptions[nextIndex]
+                                showSwipeIndicator = true
+                                indicatorVersion++
+                            }
+
+                            dragDistance = 0f
+                        },
+                        onDragCancel = { dragDistance = 0f }
+                    )
+                },
             shape = RoundedCornerShape(
                 topStart = 24.dp,
                 topEnd = 24.dp,
@@ -830,73 +904,171 @@ fun GradesSummaryWidget(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        modifier = Modifier.size(64.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.School,
-                                contentDescription = null,
-                                modifier = Modifier.size(30.dp)
-                            )
+            Box {
+                AnimatedContent(
+                    targetState = selectedPeriod,
+                    label = "grades period",
+                    transitionSpec = {
+                        if (swipeDirection > 0) {
+                            (slideInHorizontally { it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { -it } + fadeOut())
+                        } else {
+                            (slideInHorizontally { -it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { it } + fadeOut())
                         }
                     }
+                ) { period ->
+                    val gradesForPeriod = remember(grades, period) {
+                        if (period == null) grades
+                        else grades.filter { it.periodDesc == period }
+                    }
 
-                    Spacer(modifier = Modifier.width(20.dp))
+                    val averageForPeriod = remember(gradesForPeriod) {
+                        val validGrades = gradesForPeriod.filter {
+                            it.canceled != true &&
+                                    it.noAverage != true &&
+                                    it.decimalValue != null
+                        }
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.grades),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        if (validGrades.isEmpty()) {
+                            null
+                        } else {
+                            val totalWeight = validGrades.sumOf {
+                                it.weightFactor?.takeIf { weight -> weight > 0 }?.toDouble() ?: 1.0
+                            }
+
+                            validGrades.sumOf {
+                                (it.decimalValue ?: 0.0) *
+                                        (it.weightFactor?.takeIf { weight -> weight > 0 }?.toDouble() ?: 1.0)
+                            } / totalWeight
+                        }
+                    }
+                    val (avgBg, avgFg) = when {
+                        averageForPeriod == null ->
+                            MaterialTheme.colorScheme.secondaryContainer to
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+
+                        averageForPeriod >= 6.0 ->
+                            Color(0xFF1B5E20).copy(alpha = 0.14f) to Color(0xFF2E7D32)
+
+                        else ->
+                            Color(0xFFC62828).copy(alpha = 0.14f) to Color(0xFFC62828)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                color = MaterialTheme.colorScheme.tertiary,
-                                shape = CircleShape
+                                modifier = Modifier.size(64.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ) {
-                                Text(
-                                    text = if (grades.isEmpty()) {
-                                        stringResource(R.string.no_grades)
-                                    } else {
-                                        stringResource(
-                                            R.string.grades_registered,
-                                            grades.size
-                                        )
-                                    },
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onTertiary,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.School,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                }
                             }
+
+                            Spacer(modifier = Modifier.width(20.dp))
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.grades),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.tertiary,
+                                        shape = CircleShape
+                                    ) {
+                                        Text(
+                                            text = if (grades.isEmpty()) {
+                                                stringResource(R.string.no_grades)
+                                            } else {
+                                                stringResource(
+                                                    R.string.grades_registered,
+                                                    grades.size
+                                                )
+                                            },
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onTertiary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            AverageBadge(
+                                average = averageForPeriod,
+                                avgBg = avgBg,
+                                avgFg = avgFg
+                            )
                         }
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
+                }
 
-                    AverageBadge(
-                        average = average,
-                        avgBg = avgBg,
-                        avgFg = avgFg
-                    )
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showSwipeIndicator,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 8.dp),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    ) {
+                        Text(
+                            text = selectedPeriod ?: stringResource(R.string.all),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showSwipeIndicator,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 8.dp),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        periodOptions.forEachIndexed { index, _ ->
+                            Box(
+                                Modifier
+                                    .size(if (index == selectedIndex) 8.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (index == selectedIndex) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        }
+                                    )
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -917,7 +1089,6 @@ fun GradesSummaryWidget(
             if (recentGrades.isNotEmpty()) {
                 val gradeCardShapes = listOf(
                     RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-                    RoundedCornerShape(8.dp),
                     RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
                 )
 

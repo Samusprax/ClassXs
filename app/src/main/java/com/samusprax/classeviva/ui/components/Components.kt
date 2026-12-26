@@ -49,7 +49,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
@@ -133,6 +139,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -146,6 +153,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -1589,7 +1597,32 @@ fun AverageBadge(
     }
 }
 
+private fun Modifier.previewScale(scale: Float) = this.then(
+    Modifier.layout { measurable, constraints ->
+        val childConstraints = Constraints(
+            minWidth = 0,
+            maxWidth = (constraints.maxWidth / scale).toInt(),
+            minHeight = 0,
+            maxHeight = if (constraints.hasBoundedHeight) {
+                (constraints.maxHeight / scale).toInt()
+            } else {
+                Constraints.Infinity
+            }
+        )
 
+        val placeable = measurable.measure(childConstraints)
+        val width = (placeable.width * scale).toInt()
+        val height = (placeable.height * scale).toInt()
+
+        layout(width, height) {
+            placeable.placeWithLayer(0, 0) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            }
+        }
+    }
+)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddWidgetsBottomSheet(
@@ -1597,7 +1630,6 @@ fun AddWidgetsBottomSheet(
     grades: List<Grade>,
     notes: List<Notes>,
     absences: List<AbsenceEvent> = emptyList(),
-    average: Double?,
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
@@ -1621,89 +1653,66 @@ fun AddWidgetsBottomSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                LazyVerticalStaggeredGrid(
+                    columns = StaggeredGridCells.Fixed(2),
+                    verticalItemSpacing = 4.dp,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
                     items(
                         items = hiddenWidgets,
                         key = { it.type.name }
                     ) { widget ->
-                        Card(shape = RoundedCornerShape(24.dp)) {
-                            Box(Modifier.fillMaxWidth()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+                            Box {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        .padding(6.dp),
                                 ) {
-                                    val previewHeight = when (widget.type) {
-                                        SchoolWidgetType.GRADES_SUMMARY -> 330.dp
-                                        SchoolWidgetType.BELOW_SIX_SUBJECTS -> 70.dp
-                                        SchoolWidgetType.NOTES_SUMMARY -> 190.dp
-                                        SchoolWidgetType.PRESENCE_AVERAGE -> 190.dp
-                                        SchoolWidgetType.ABSENCES_SUMMARY -> 190.dp
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(previewHeight)
-                                            .clip(RoundedCornerShape(24.dp))
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .graphicsLayer {
-                                                    scaleX = 1f
-                                                    scaleY = 1f
-                                                    transformOrigin = TransformOrigin(0f, 0f)
-                                                }
-                                        ) {
-                                            when (widget.type) {
-                                                SchoolWidgetType.PRESENCE_AVERAGE ->
-                                                    PresenceAverageWidget(
-                                                        events = absences,
-                                                        average = average,
-                                                        onClick = {},
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    )
+                                    when (widget.type) {
+                                        SchoolWidgetType.PRESENCE_AVERAGE ->
+                                            PresenceAverageWidget(
+                                                events = absences,
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.60f)
+                                            )
 
-                                                SchoolWidgetType.GRADES_SUMMARY ->
-                                                    GradesSummaryWidget(
-                                                        average = average,
-                                                        onClick = {},
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        grades = grades
-                                                    )
-                                                SchoolWidgetType.BELOW_SIX_SUBJECTS ->
-                                                    BelowSixSubjectsWidget(
-                                                        grades = grades,
-                                                        onClick = {},
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    )
+                                        SchoolWidgetType.GRADES_SUMMARY ->
+                                            GradesSummaryWidget(
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.50f),
+                                                grades = grades
+                                            )
 
-                                                SchoolWidgetType.NOTES_SUMMARY ->
-                                                    NotesSummaryWidget(
-                                                        notes = notes,
-                                                        onClick = {},
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    )
-                                                SchoolWidgetType.ABSENCES_SUMMARY ->
-                                                    AbsencesSummaryWidget(
-                                                        events = absences,
-                                                        onClick = {},
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    )
-                                            }
-                                        }
+                                        SchoolWidgetType.BELOW_SIX_SUBJECTS ->
+                                            BelowSixSubjectsWidget(
+                                                grades = grades,
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.60f)
+                                            )
+
+                                        SchoolWidgetType.NOTES_SUMMARY ->
+                                            NotesSummaryWidget(
+                                                notes = notes,
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.60f)
+                                            )
+
+                                        SchoolWidgetType.ABSENCES_SUMMARY ->
+                                            AbsencesSummaryWidget(
+                                                events = absences,
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.60f)
+                                            )
                                     }
                                 }
-                                FilledTonalIconButton(
-                                    onClick = {
-                                        controller.toggleVisibility(widget.type)
-                                    },
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd),
+                        FilledTonalIconButton(
+                                    onClick = { controller.toggleVisibility(widget.type) },
+                                    modifier = Modifier.align(Alignment.BottomEnd),
                                     shape = CircleShape
                                 ) {
                                     Icon(
