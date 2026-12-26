@@ -78,6 +78,7 @@ import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.data.loaduser
 import com.samusprax.classeviva.ui.components.AbsencesSummaryWidget
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
+import com.samusprax.classeviva.ui.components.AverageWidget
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
 import com.samusprax.classeviva.ui.components.GradesSummaryWidget
 import com.samusprax.classeviva.ui.components.NotesSummaryWidget
@@ -293,11 +294,11 @@ fun SchoolScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    top = contentPadding.calculateTopPadding() + 16.dp,
+                    top = contentPadding.calculateTopPadding(),
                     end = 16.dp,
-                    bottom = contentPadding.calculateBottomPadding() + 16.dp
+                    bottom = contentPadding.calculateBottomPadding()
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 state = listState
             ) {
                 if (visibleWidgets.isEmpty()) {
@@ -504,6 +505,13 @@ private fun RenderSchoolWidget(
             AbsencesSummaryWidget(
                 events = sortedAbsences,
                 onClick = onOpenAbsences
+            )
+        }
+
+        SchoolWidgetType.AVERAGE -> {
+            AverageWidget(
+                grades = sortedGrades,
+                onClick = onOpenAllGrades
             )
         }
     }

@@ -34,6 +34,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1556,7 +1557,8 @@ private fun ZenithButtonCore(
 fun AverageBadge(
     average: Double?,
     avgBg: Color,
-    avgFg: Color
+    avgFg: Color,
+    size: Modifier = Modifier.size(92.dp),
 ) {
     val targetProgress = ((average ?: 0.0) / 10.0)
         .coerceIn(0.0, 1.0)
@@ -1571,10 +1573,10 @@ fun AverageBadge(
     Surface(
         shape = CircleShape,
         color = avgBg,
-        contentColor = avgFg
+        contentColor = avgFg,
     ) {
-        Box(
-            modifier = Modifier.size(92.dp),
+        BoxWithConstraints(
+            modifier = size,
             contentAlignment = Alignment.Center
         ) {
             CircularWavyProgressIndicator(
@@ -1583,13 +1585,13 @@ fun AverageBadge(
                 color = avgFg,
                 trackColor = avgFg.copy(alpha = 0.18f)
             )
-
+            val textFontSize = (maxWidth.value * 0.25f).sp
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = average?.let {
                         "%.2f".format(it).replace('.', ',')
                     } ?: "—",
-                    style = MaterialTheme.typography.titleLarge,
+                    fontSize = textFontSize,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -1707,6 +1709,13 @@ fun AddWidgetsBottomSheet(
                                                 events = absences,
                                                 onClick = {},
                                                 modifier = Modifier.fillMaxWidth().previewScale(0.60f)
+                                            )
+
+                                        SchoolWidgetType.AVERAGE ->
+                                            AverageWidget(
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.50f),
+                                                grades = grades
                                             )
                                     }
                                 }

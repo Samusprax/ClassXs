@@ -88,7 +88,8 @@ enum class SchoolWidgetType(val defaultOrder: Int) {
     BELOW_SIX_SUBJECTS(defaultOrder = 1),
     NOTES_SUMMARY(defaultOrder = 2),
     ABSENCES_SUMMARY(defaultOrder = 3),
-    PRESENCE_AVERAGE(defaultOrder = 4)
+    PRESENCE_AVERAGE(defaultOrder = 4),
+    AVERAGE(defaultOrder = 5),
 }
 
 data class SchoolWidgetItem(
@@ -1532,4 +1533,184 @@ fun AbsencesSummaryWidget(
             }
         }
     }
+}
+@Composable
+fun AverageWidget(
+    grades: List<Grade>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val periods = grades
+        .mapNotNull { it.periodDesc?.takeIf(String::isNotBlank) }
+        .distinct()
+    var selectedPeriod by remember(grades) {
+        mutableStateOf(
+            grades
+                .filter { !it.periodDesc.isNullOrBlank() }
+                .maxByOrNull { it.periodPos ?: Int.MIN_VALUE }
+                ?.periodDesc
+        )
+    }
+        val periodOptions: List<String?> = listOf(null) + periods
+        val selectedIndex = periodOptions.indexOf(selectedPeriod).coerceAtLeast(0)
+
+        var swipeDirection by remember { mutableIntStateOf(1) }
+        var dragDistance by remember { mutableFloatStateOf(0f) }
+        var showSwipeIndicator by remember { mutableStateOf(false) }
+        var indicatorVersion by remember { mutableIntStateOf(0) }
+
+        LaunchedEffect(indicatorVersion) {
+            if (showSwipeIndicator) {
+                delay(1000)
+                showSwipeIndicator = false
+            }
+        }
+        Card(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(periodOptions, selectedIndex) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, amount ->
+                            change.consume()
+                            dragDistance += amount
+                        },
+                        onDragEnd = {
+                            val nextIndex = when {
+                                dragDistance < -60f ->
+                                    (selectedIndex + 1).coerceAtMost(periodOptions.lastIndex)
+
+                                dragDistance > 60f ->
+                                    (selectedIndex - 1).coerceAtLeast(0)
+
+                                else -> selectedIndex
+                            }
+
+                            if (nextIndex != selectedIndex) {
+                                swipeDirection = if (nextIndex > selectedIndex) 1 else -1
+                                selectedPeriod = periodOptions[nextIndex]
+                                showSwipeIndicator = true
+                                indicatorVersion++
+                            }
+
+                            dragDistance = 0f
+                        },
+                        onDragCancel = { dragDistance = 0f }
+                    )
+                },
+            shape = RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 24.dp,
+                bottomStart = 24.dp,
+                bottomEnd = 24.dp
+            ),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.Transparent
+            )
+        ) {
+            Box(modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.CenterHorizontally)) {
+                AnimatedContent(
+                    targetState = selectedPeriod,
+                    label = "grades period",
+                    transitionSpec = {
+                        if (swipeDirection > 0) {
+                            (slideInHorizontally { it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { -it } + fadeOut())
+                        } else {
+                            (slideInHorizontally { -it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { it } + fadeOut())
+                        }
+                    }
+                ) { period ->
+                    val gradesForPeriod = remember(grades, period) {
+                        if (period == null) grades
+                        else grades.filter { it.periodDesc == period }
+                    }
+
+                    val averageForPeriod = remember(gradesForPeriod) {
+                        val validGrades = gradesForPeriod.filter {
+                            it.canceled != true &&
+                                    it.noAverage != true &&
+                                    it.decimalValue != null
+                        }
+
+                        if (validGrades.isEmpty()) {
+                            null
+                        } else {
+                            val totalWeight = validGrades.sumOf {
+                                it.weightFactor?.takeIf { weight -> weight > 0 }?.toDouble() ?: 1.0
+                            }
+
+                            validGrades.sumOf {
+                                (it.decimalValue ?: 0.0) *
+                                        (it.weightFactor?.takeIf { weight -> weight > 0 }
+                                            ?.toDouble() ?: 1.0)
+                            } / totalWeight
+                        }
+                    }
+                    val (avgBg, avgFg) = when {
+                        averageForPeriod == null ->
+                            MaterialTheme.colorScheme.secondaryContainer to
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+
+                        averageForPeriod >= 6.0 ->
+                            Color(0xFF1B5E20).copy(alpha = 0.14f) to Color(0xFF2E7D32)
+
+                        else ->
+                            Color(0xFFC62828).copy(alpha = 0.14f) to Color(0xFFC62828)
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AverageBadge(
+                            average = averageForPeriod,
+                            avgBg = avgBg,
+                            avgFg = avgFg,
+                            size = Modifier.size(128.dp)
+                        )
+                    }
+                }
+                Box(modifier = Modifier
+                    .align(Alignment.TopCenter)) {
+                    Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondary
+                ) {
+                    Text(
+                        text = selectedPeriod ?: stringResource(R.string.all),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }}
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showSwipeIndicator,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 8.dp),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        periodOptions.forEachIndexed { index, _ ->
+                            Box(
+                                Modifier
+                                    .size(if (index == selectedIndex) 8.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (index == selectedIndex) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        }
+                                    )
+                            )
+                        }
+                    }
+                }
+            }
+        }
 }
