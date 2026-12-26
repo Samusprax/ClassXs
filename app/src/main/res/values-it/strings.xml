@@ -78,4 +78,9 @@
     <string name="palette_vibrant">Vivace</string>
     <string name="palette_expressive">Espressivo</string>
     <string name="palette_rainbow">Arcobaleno</string>
+    <string name="no_insuff">Nessuna insufficienza</string>
+    <string name="insuff2">%d Quasi</string>
+    <string name="no_notes_regist">Nessuna nota registrata</string>
+    <string name="notes_unread">%1$d non lette • %2$d totali</string>
+    <string name="notes_regist">Note registrate: %d</string>
 </resources>

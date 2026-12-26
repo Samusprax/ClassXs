@@ -589,6 +589,18 @@ fun BelowSixSubjectsWidget(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var currentPeriod by remember(grades) {
+        mutableStateOf(
+            grades
+                .filter { !it.periodDesc.isNullOrBlank() }
+                .maxByOrNull { it.periodPos ?: Int.MIN_VALUE }
+                ?.periodDesc
+        )
+    }
+    val grades = remember(grades, currentPeriod) {
+        if (currentPeriod == null) grades
+        else grades.filter { it.periodDesc == currentPeriod }
+    }
     val belowSixList = remember(grades) {
         grades
             .mapNotNull { grade ->
@@ -613,13 +625,6 @@ fun BelowSixSubjectsWidget(
     }
 
     val edgeCount = remember(belowSixList) { belowSixList.count { it.isOnTheEdge } }
-    val visibleItems = remember(belowSixList) { belowSixList.take(3) }
-
-    val rowShapes = listOf(
-        RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-        RoundedCornerShape(8.dp),
-        RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
-    )
 
     val (iconBg, iconFg) = if (belowSixList.isEmpty()) {
         MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
@@ -634,8 +639,8 @@ fun BelowSixSubjectsWidget(
             shape = RoundedCornerShape(
                 topStart = 24.dp,
                 topEnd = 24.dp,
-                bottomStart = 8.dp,
-                bottomEnd = 8.dp
+                bottomStart = 24.dp,
+                bottomEnd = 24.dp
             ),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -686,8 +691,8 @@ fun BelowSixSubjectsWidget(
                         ) {
                             Text(
                                 text = when {
-                                    belowSixList.isEmpty() -> "Nessuna insufficienza"
-                                    edgeCount > 0 -> "$edgeCount in bilico"
+                                    belowSixList.isEmpty() -> stringResource(R.string.no_insuff)
+                                    edgeCount > 0 -> stringResource(R.string.insuff2, edgeCount)
                                     else -> "Ordinate per media"
                                 },
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
@@ -700,7 +705,7 @@ fun BelowSixSubjectsWidget(
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                    //Spacer(modifier = Modifier.width(12.dp))
 
                     Surface(
                         shape = CircleShape,
@@ -720,114 +725,114 @@ fun BelowSixSubjectsWidget(
             }
         }
 
-        if (visibleItems.isNotEmpty()) {
-            Spacer(Modifier.height(4.dp))
-
-            Card(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(
-                    topStart = 8.dp,
-                    topEnd = 8.dp,
-                    bottomStart = 24.dp,
-                    bottomEnd = 24.dp
-                ),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(8.dp)
-                ) {
-                    visibleItems.forEachIndexed { index, item ->
-                        val shape = if (visibleItems.size == 1) {
-                            RoundedCornerShape(24.dp)
-                        } else {
-                            rowShapes[index.coerceAtMost(rowShapes.lastIndex)]
-                        }
-
-                        val barColor = if (item.isOnTheEdge) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        }
-
-                        val progress by animateFloatAsState(
-                            targetValue = (item.average / 6.0).toFloat().coerceIn(0f, 1f),
-                            animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
-                            label = "BelowSixProgress_${item.subject}"
-                        )
-
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            tonalElevation = 1.dp
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = item.subject,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = when {
-                                                item.isOnTheEdge && item.neededForSix != null ->
-                                                    "In bilico • serve ~${"%.1f".format(item.neededForSix).replace('.', ',')}"
-                                                item.neededForSix != null ->
-                                                    "Serve ~${"%.1f".format(item.neededForSix).replace('.', ',')} per il 6"
-                                                else ->
-                                                    "Serve più di un voto per il 6"
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.width(12.dp))
-
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = barColor.copy(alpha = 0.16f),
-                                        contentColor = barColor
-                                    ) {
-                                        Text(
-                                            text = "%.2f".format(item.average).replace('.', ','),
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-
-                                LinearWavyProgressIndicator(
-                                    progress = { progress },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = barColor,
-                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+//        if (visibleItems.isNotEmpty()) {
+//            Spacer(Modifier.height(4.dp))
+//
+//            Card(
+//                onClick = onClick,
+//                modifier = Modifier.fillMaxWidth(),
+//                shape = RoundedCornerShape(
+//                    topStart = 8.dp,
+//                    topEnd = 8.dp,
+//                    bottomStart = 24.dp,
+//                    bottomEnd = 24.dp
+//                ),
+//                colors = CardDefaults.cardColors(
+//                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+//                )
+//            ) {
+//                Column(
+//                    verticalArrangement = Arrangement.spacedBy(4.dp),
+//                    modifier = Modifier.padding(8.dp)
+//                ) {
+//                    visibleItems.forEachIndexed { index, item ->
+//                        val shape = if (visibleItems.size == 1) {
+//                            RoundedCornerShape(24.dp)
+//                        } else {
+//                            rowShapes[index.coerceAtMost(rowShapes.lastIndex)]
+//                        }
+//
+//                        val barColor = if (item.isOnTheEdge) {
+//                            MaterialTheme.colorScheme.tertiary
+//                        } else {
+//                            MaterialTheme.colorScheme.error
+//                        }
+//
+//                        val progress by animateFloatAsState(
+//                            targetValue = (item.average / 6.0).toFloat().coerceIn(0f, 1f),
+//                            animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+//                            label = "BelowSixProgress_${item.subject}"
+//                        )
+//
+//                        Surface(
+//                            modifier = Modifier.fillMaxWidth(),
+//                            shape = shape,
+//                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+//                            tonalElevation = 1.dp
+//                        ) {
+//                            Column(
+//                                modifier = Modifier
+//                                    .fillMaxWidth()
+//                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+//                                verticalArrangement = Arrangement.spacedBy(8.dp)
+//                            ) {
+//                                Row(
+//                                    modifier = Modifier.fillMaxWidth(),
+//                                    horizontalArrangement = Arrangement.SpaceBetween,
+//                                    verticalAlignment = Alignment.CenterVertically
+//                                ) {
+//                                    Column(modifier = Modifier.weight(1f)) {
+//                                        Text(
+//                                            text = item.subject,
+//                                            style = MaterialTheme.typography.bodyLarge,
+//                                            fontWeight = FontWeight.Medium,
+//                                            maxLines = 1,
+//                                            overflow = TextOverflow.Ellipsis
+//                                        )
+//                                        Text(
+//                                            text = when {
+//                                                item.isOnTheEdge && item.neededForSix != null ->
+//                                                    "In bilico • serve ~${"%.1f".format(item.neededForSix).replace('.', ',')}"
+//                                                item.neededForSix != null ->
+//                                                    "Serve ~${"%.1f".format(item.neededForSix).replace('.', ',')} per il 6"
+//                                                else ->
+//                                                    "Serve più di un voto per il 6"
+//                                            },
+//                                            style = MaterialTheme.typography.bodySmall,
+//                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+//                                            maxLines = 1,
+//                                            overflow = TextOverflow.Ellipsis
+//                                        )
+//                                    }
+//
+//                                    Spacer(modifier = Modifier.width(12.dp))
+//
+//                                    Surface(
+//                                        shape = CircleShape,
+//                                        color = barColor.copy(alpha = 0.16f),
+//                                        contentColor = barColor
+//                                    ) {
+//                                        Text(
+//                                            text = "%.2f".format(item.average).replace('.', ','),
+//                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+//                                            style = MaterialTheme.typography.labelLarge,
+//                                            fontWeight = FontWeight.Bold
+//                                        )
+//                                    }
+//                                }
+//
+//                                LinearWavyProgressIndicator(
+//                                    progress = { progress },
+//                                    modifier = Modifier.fillMaxWidth(),
+//                                    color = barColor,
+//                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+//                                )
+//                            }
+//                        }
+//                    }
+//                }
+//            }
+//        }
     }
 }
 @Composable
@@ -1210,16 +1215,20 @@ fun NotesSummaryWidget(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Note",
+                        text = stringResource(R.string.notes),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = when {
-                            notes.isEmpty() -> "Nessuna nota registrata"
-                            unreadCount > 0 -> "$unreadCount non lette • ${notes.size} totali"
-                            else -> "${notes.size} note registrate"
+                            notes.isEmpty() -> stringResource(R.string.no_notes_regist)
+                            unreadCount > 0 -> stringResource(
+                                R.string.notes_unread,
+                                unreadCount,
+                                notes.size
+                            )
+                            else -> stringResource(R.string.notes_regist, notes.size)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

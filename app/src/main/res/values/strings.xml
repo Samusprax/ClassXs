@@ -39,7 +39,7 @@
     <string name="grades">Grades</string>
     <string name="no_grades">No grades</string>
     <string name="grades_registered">%1$d Total grades</string>
-    <string name="insuff">Averages below 6</string>
+    <string name="insuff">Failing</string>
     <string name="no_widget">No widgets left</string>
     <string name="notif">Notifications</string>
     <string name="notif_desc">About new events, grades, and notes</string>
@@ -78,4 +78,9 @@
     <string name="palette_vibrant">Vibrant</string>
     <string name="palette_expressive">Expressive</string>
     <string name="palette_rainbow">Rainbow</string>
+    <string name="no_insuff">No failing grades</string>
+    <string name="insuff2">%d Close</string>
+    <string name="no_notes_regist">No notes recorded</string>
+    <string name="notes_unread">%1$d unread • %2$d total</string>
+    <string name="notes_regist">Notes recorded: %d</string>
 </resources>

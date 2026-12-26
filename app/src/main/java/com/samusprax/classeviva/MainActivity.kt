@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeveloperMode
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Filter
 import androidx.compose.material.icons.outlined.FilterAlt
@@ -549,6 +550,15 @@ fun SchoolApp(
                                         )
                                 )
                             }
+                        }
+                        IconButton(
+                            onClick = {viewModel.loadSampleGrades()},
+                            modifier = Modifier.padding(end = 48.dp)
+                        ) {                                             // this is for testing
+                            Icon(
+                                imageVector = Icons.Outlined.DeveloperMode,
+                                contentDescription = ""
+                            )
                         }
                     }
                 },

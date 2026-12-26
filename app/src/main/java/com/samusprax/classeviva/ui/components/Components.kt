@@ -1692,7 +1692,7 @@ fun AddWidgetsBottomSheet(
                                             BelowSixSubjectsWidget(
                                                 grades = grades,
                                                 onClick = {},
-                                                modifier = Modifier.fillMaxWidth().previewScale(0.60f)
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.55f)
                                             )
 
                                         SchoolWidgetType.NOTES_SUMMARY ->

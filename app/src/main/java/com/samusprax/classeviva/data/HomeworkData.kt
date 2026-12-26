@@ -201,6 +201,11 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
             if (event.evtId == eventId) event.copy(isTest = isTest) else event
         }
     }
+    fun loadSampleGrades() {
+        agenda = sampleAgenda
+        grades = sampleGrades
+        notes = sampleNotes
+    }
 
 
 }
