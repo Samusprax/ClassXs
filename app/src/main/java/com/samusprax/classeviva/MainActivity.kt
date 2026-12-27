@@ -110,6 +110,7 @@ import com.samusprax.classeviva.ui.settings.SettingsScreen
 import com.samusprax.classeviva.ui.theme.AppThemeChoice
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -284,7 +285,21 @@ fun SchoolApp(
     }
     val scrollBehavior = if ( currentRoute == "account"|| currentRoute == "grades/{state}") pinnedScrollBehavior else enterAlwaysScrollBehavior
     var showPeriodMenu by remember { mutableStateOf(false) }
-    var selectedDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
+    val prefs = remember {
+        context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+    }
+    var hideSundays by remember {
+        mutableStateOf(prefs.getBoolean("hide_sundays", true))
+    }
+    val date = remember(hideSundays) {
+        val nextDay = LocalDate.now().plusDays(1)
+        if (hideSundays && nextDay.dayOfWeek == DayOfWeek.SUNDAY) {
+            nextDay.plusDays(1)
+        } else {
+            nextDay
+        }
+    }
+    var selectedDate by remember { mutableStateOf(date) }
     var showDatePicker by remember { mutableStateOf(false) }
     var isEditMode by remember { mutableStateOf(false) }
     val gradesState = navBackStackEntry?.arguments?.getString("state")
