@@ -15,6 +15,8 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Path
 import java.io.File
+import androidx.annotation.StringRes
+import com.samusprax.classeviva.R
 
 val Cookies = android.webkit.CookieManager.getInstance().apply {
     setAcceptCookie(true)
@@ -227,11 +229,11 @@ data class AbsencesResponse(
     val events: List<AbsenceEvent> = emptyList()
 )
 
-enum class AbsenceCategory(val label: String) {
-    ABSENCE("Assenza"),
-    LATE("Ritardo"),
-    EARLY_EXIT("Uscita anticipata"),
-    OTHER("Altro")
+enum class AbsenceCategory(@StringRes val labelRes: Int) {
+    ABSENCE(R.string.category_absence),
+    LATE(R.string.category_late),
+    EARLY_EXIT(R.string.category_early_exit),
+    OTHER(R.string.category_other)
 }
 
 fun AbsenceEvent.toCategory(): AbsenceCategory = when (evtCode?.uppercase()) {

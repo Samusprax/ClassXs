@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.AbsenceCategory
 import com.samusprax.classeviva.api.AbsenceEvent
@@ -764,7 +765,7 @@ fun AbsencesSummaryWidget(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val recentEvents = remember(events) { events.take(3) }
+    val recentEvents = remember(events) { events.filter{it.isJustified == false} }
     val unjustifiedCount = remember(events) { events.count { it.isJustified == false } }
 
     val absencesCount = remember(events) {
@@ -793,101 +794,127 @@ fun AbsencesSummaryWidget(
         Card(
             onClick = onClick,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(
-                topStart = 24.dp,
-                topEnd = 24.dp,
-                bottomStart = 8.dp,
-                bottomEnd = 8.dp
-            ),
+            shape = if (recentEvents.isEmpty()) {
+                RoundedCornerShape(24.dp)
+            } else {
+                RoundedCornerShape(
+                    topStart = 24.dp,
+                    topEnd = 24.dp,
+                    bottomStart = 8.dp,
+                    bottomEnd = 8.dp
+                )
+            },
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )
         ) {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Surface(
-                        modifier = Modifier.size(64.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.EventBusy,
-                                contentDescription = null,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(20.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Assenze e ritardi",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
                         Surface(
-                            color = MaterialTheme.colorScheme.tertiary,
-                            shape = CircleShape
+                            modifier = Modifier.size(64.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.EventBusy,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = when {
-                                    events.isEmpty() -> "Nessun evento"
-                                    unjustifiedCount > 0 -> "$unjustifiedCount da giustificare"
-                                    else -> "Tutto giustificato"
-                                },
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onTertiary,
-                                fontWeight = FontWeight.Bold,
+                                text = stringResource(R.string.absences),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiary,
+                                shape = CircleShape
+                            ) {
+                                Text(
+                                    text = when {
+                                        events.isEmpty() ->
+                                            stringResource(R.string.no_events)
+
+                                        unjustifiedCount > 0 ->
+                                            stringResource(
+                                                R.string.events_to_justify,
+                                                unjustifiedCount
+                                            )
+
+                                        else ->
+                                            stringResource(R.string.all_events_justified)
+                                    },
+                                    modifier = Modifier.padding(
+                                        horizontal = 12.dp,
+                                        vertical = 2.dp
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onTertiary,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Surface(
-                        shape = CircleShape,
-                        color = badgeBg,
-                        contentColor = badgeFg,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = events.size.toString(),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        }
-                    }
+                    Text(
+                        text = stringResource(
+                            R.string.attendance_summary,
+                            absencesCount,
+                            latesCount,
+                            earlyExitsCount
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
-                Text(
-                    text = "$absencesCount assenze • $latesCount ritardi • $earlyExitsCount uscite",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Surface(
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    color = badgeBg,
+                    contentColor = badgeFg
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = events.size.toString(),
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
             }
         }
-
         if (recentEvents.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
 
@@ -904,23 +931,11 @@ fun AbsencesSummaryWidget(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 )
             ) {
-                val eventCardShapes = listOf(
-                    RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-                    RoundedCornerShape(8.dp),
-                    RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
-                )
-
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.padding(8.dp)
                 ) {
-                    recentEvents.forEachIndexed { index, event ->
-                        val cardShape = if (recentEvents.size == 1) {
-                            RoundedCornerShape(24.dp)
-                        } else {
-                            eventCardShapes[index.coerceAtMost(eventCardShapes.lastIndex)]
-                        }
-
+                    recentEvents.forEachIndexed { _, event ->
                         val formattedDate = event.evtDate?.let { raw ->
                             runCatching {
                                 LocalDate.parse(raw, DateTimeFormatter.ISO_LOCAL_DATE)
@@ -928,7 +943,7 @@ fun AbsencesSummaryWidget(
                             }.getOrDefault(raw)
                         } ?: "Data n/d"
 
-                        val categoryLabel = event.toCategory().label
+                        val categoryLabel = stringResource(event.toCategory().labelRes)
                         val subtitle = event.justifReasonDesc?.takeIf { it.isNotBlank() }
                             ?: event.evtValue?.takeIf { it.isNotBlank() }?.let { "Valore: $it" }
                             ?: if (event.hoursAbsence.isNotEmpty()) {
@@ -954,7 +969,7 @@ fun AbsencesSummaryWidget(
 
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = cardShape,
+                            shape = RoundedCornerShape(24.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             tonalElevation = 1.dp
                         ) {

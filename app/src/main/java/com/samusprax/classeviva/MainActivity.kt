@@ -542,15 +542,15 @@ fun SchoolApp(
                                 )
                             }
                         }
-//                        IconButton(
-//                            onClick = {viewModel.loadSampleGrades()},
-//                            modifier = Modifier.padding(end = 48.dp)
-//                        ) {                                             // this is for testing
-//                            Icon(
-//                                imageVector = Icons.Outlined.DeveloperMode,
-//                                contentDescription = ""
-//                            )
-//                        }
+                        IconButton(
+                            onClick = {viewModel.loadSampleGrades()},
+                            modifier = Modifier.padding(end = 48.dp)
+                        ) {                                             // this is for testing
+                            Icon(
+                                imageVector = Icons.Outlined.DeveloperMode,
+                                contentDescription = ""
+                            )
+                        }
                     }
                 },
                 navigationIcon = {

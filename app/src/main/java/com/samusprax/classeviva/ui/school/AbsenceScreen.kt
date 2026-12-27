@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -120,12 +121,17 @@ fun AbsencesScreen(
                     key = { it.name }
                 ) { category ->
                     val count = sortedEvents.count { it.toCategory() == category }
+                    val categoryLabel = stringResource(category.labelRes)
+
                     FilterChip(
                         selected = selectedCategory == category,
                         onClick = {
-                            selectedCategory = if (selectedCategory == category) null else category
+                            selectedCategory =
+                                if (selectedCategory == category) null else category
                         },
-                        label = { Text("${category.label} ($count)") }
+                        label = {
+                            Text("$categoryLabel ($count)")
+                        }
                     )
                 }
             }
@@ -163,7 +169,7 @@ fun AbsencesScreen(
                                 text = if (selectedCategory == null) {
                                     "Non ci sono assenze, ritardi o uscite anticipate registrate."
                                 } else {
-                                    "Nessun evento per il filtro \"${selectedCategory!!.label}\"."
+                                    "Nessun evento per il filtro \"${selectedCategory!!.labelRes}\"."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -312,7 +318,7 @@ private fun AbsenceDetailCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = "${category.label} • $formattedDate",
+                        text = "${category.labelRes} • $formattedDate",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -366,7 +372,7 @@ private fun AbsenceDetailCard(
                     modifier = Modifier.padding(top = 2.dp)
                 ) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    DetailRow(label = "Tipo", value = category.label)
+                    DetailRow(label = "Tipo", value = stringResource(category.labelRes))
                     DetailRow(label = "Data", value = formattedDate)
                     DetailRow(label = "Stato", value = statusText)
                     event.justifReasonDesc?.takeIf { it.isNotBlank() }?.let {

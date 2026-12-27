@@ -204,6 +204,7 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
         agenda = sampleAgenda
         grades = sampleGrades       // keep this here
         notes = sampleNotes
+        absences = sampleAbsences
     }
 
 
@@ -410,4 +411,64 @@ private val sampleNotes = listOf(
         category = NoteCategory.NTTE
     ),
 )
+
+private val sampleAbsences = listOf(
+    AbsenceEvent(
+        evtId = 13829973,
+        evtCode = "ABA0",
+        evtDate = "2026-10-10",
+        isJustified = false,
+        justifReasonCode = "A",
+        justifReasonDesc = "Motivi di salute",
+        webJustifStatus = 1
+    ),
+    AbsenceEvent(
+        evtId = 16110523,
+        evtCode = "ABA0",
+        evtDate = "2026-11-10",
+        isJustified = false,
+        justifReasonCode = "A",
+        justifReasonDesc = "Motivi di salute",
+        webJustifStatus = 1
+    ),
+    AbsenceEvent(
+        evtId = 16111231,
+        evtCode = "ABU0",
+        evtDate = "2026-11-20",
+        evtHPos = 8,
+        evtValue = "1",
+        isJustified = false,
+        justifReasonCode = "D",
+        justifReasonDesc = "Problemi di trasporto / traffico",
+        webJustifStatus = 1
+    ),
+    AbsenceEvent(
+        evtId = 16915318,
+        evtCode = "ABA0",
+        evtDate = "2026-11-21",
+        isJustified = true,
+        justifReasonCode = "A",
+        justifReasonDesc = "Motivi di salute",
+        webJustifStatus = 1
+    ),
+    AbsenceEvent(
+        evtId = 16915324,
+        evtCode = "ABA0",
+        evtDate = "2026-12-03",
+        isJustified = true,
+        justifReasonCode = "A",
+        justifReasonDesc = "Motivi di salute",
+        webJustifStatus = 1
+    ),
+    AbsenceEvent(
+        evtId = 17679149,
+        evtCode = "ABA0",
+        evtDate = "2026-12-12",
+        isJustified = true,
+        justifReasonCode = "A",
+        justifReasonDesc = "Motivi di salute",
+        webJustifStatus = 1
+    )
+)
+
 

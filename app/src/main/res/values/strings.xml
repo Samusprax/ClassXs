@@ -83,4 +83,13 @@
     <string name="no_notes_regist">No notes recorded</string>
     <string name="notes_unread">%1$d unread • %2$d total</string>
     <string name="notes_regist">Notes recorded: %d</string>
+    <string name="no_events">No events</string>
+    <string name="events_to_justify">%d to justify</string>
+    <string name="all_events_justified">All justified</string>
+    <string name="attendance_summary">%1$d Absences • %2$d Late • %3$d Early exits</string>
+    <string name="category_absence">Absence</string>
+    <string name="category_late">Late</string>
+    <string name="category_early_exit">Early exit</string>
+    <string name="category_other">Other</string>
+
 </resources>
