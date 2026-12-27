@@ -339,7 +339,7 @@ fun SchoolApp(
                     val today = LocalDate.now()
                     viewModel.refreshAgenda(
                         dateFrom = today.minusDays(7).format(formatter),
-                        dateTo = today.plusDays(14).format(formatter)
+                        dateTo = today.plusDays(30).format(formatter)
                     )
                     viewModel.refreshUser()
                     viewModel.refreshGrades()
@@ -357,7 +357,7 @@ fun SchoolApp(
             val today = LocalDate.now()
             viewModel.refreshAgenda(
                 dateFrom = today.minusDays(7).format(formatter),
-                dateTo = today.plusDays(14).format(formatter)
+                dateTo = today.plusDays(30).format(formatter)
             )
             viewModel.refreshUser()
             viewModel.refreshGrades()
@@ -736,7 +736,8 @@ fun SchoolApp(
                     navController = navController,
                     viewModel = viewModel,
                     isEditMode = isEditMode,
-                    onCanScrollChange = {screenCanScroll = it}
+                    onCanScrollChange = {screenCanScroll = it},
+                    onSelectedDate = {selectedDate = it}
                 )
             }
             composable("settings") {

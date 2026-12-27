@@ -134,6 +134,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.samusprax.classeviva.R
@@ -147,6 +148,7 @@ import com.samusprax.classeviva.api.downloadApk
 import com.samusprax.classeviva.api.getLatestRelease
 import com.samusprax.classeviva.api.normalizeVersion
 import com.samusprax.classeviva.api.openApkInstaller
+import com.samusprax.classeviva.data.AgendaViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -1608,7 +1610,8 @@ fun AddWidgetsBottomSheet(
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
-    )
+    ),
+    viewModel: AgendaViewModel
 ){
     val hiddenWidgets = controller.widgets.filterNot { it.isVisible }
 
@@ -1682,6 +1685,13 @@ fun AddWidgetsBottomSheet(
                                                 onClick = {},
                                                 modifier = Modifier.fillMaxWidth().previewScale(0.50f),
                                                 grades = grades
+                                            )
+
+                                        SchoolWidgetType.NEXT_TEST ->
+                                            NextTestWidget(
+                                                onClick = {},
+                                                modifier = Modifier.fillMaxWidth().previewScale(0.50f),
+                                                viewModel = viewModel
                                             )
                                     }
                                 }

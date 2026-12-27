@@ -79,6 +79,7 @@ import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
 import com.samusprax.classeviva.ui.components.AverageWidget
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
 import com.samusprax.classeviva.ui.components.GradesSummaryWidget
+import com.samusprax.classeviva.ui.components.NextTestWidget
 import com.samusprax.classeviva.ui.components.NotesSummaryWidget
 import com.samusprax.classeviva.ui.components.SchoolDashboardController
 import com.samusprax.classeviva.ui.components.SchoolWidgetType
@@ -140,7 +141,8 @@ fun SchoolScreen(
     navController: NavController,
     viewModel: AgendaViewModel,
     isEditMode: Boolean,
-    onCanScrollChange: (Boolean) -> Unit
+    onCanScrollChange: (Boolean) -> Unit,
+    onSelectedDate: (LocalDate) -> Unit,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "school"
@@ -364,7 +366,14 @@ fun SchoolScreen(
                                 onOpenAllGrades = onOpenAllGrades,
                                 onOpenBelowSix = onOpenBelowSix,
                                 onOpenNotes = onOpenNotes,
-                                onOpenAbsences = onOpenAbsences
+                                onOpenAbsences = onOpenAbsences,
+                                viewModel = viewModel,
+                                onOpenAgenda = { date ->
+                                    onSelectedDate(date)
+                                    navController.navigate("home") {
+                                        launchSingleTop = true
+                                    }
+                                }
                             )
 
                             AnimatedVisibility(
@@ -450,7 +459,8 @@ fun SchoolScreen(
                     notes = sortedNotes,
                     absences = sortedAbsences,
                     controller = dashboardController,
-                    onDismiss = { showAddWidgets = false }
+                    onDismiss = { showAddWidgets = false },
+                    viewModel = viewModel
                 )
             }
         }
@@ -466,7 +476,9 @@ private fun RenderSchoolWidget(
     onOpenAllGrades: () -> Unit,
     onOpenBelowSix: () -> Unit,
     onOpenNotes: () -> Unit,
-    onOpenAbsences: () -> Unit
+    onOpenAbsences: () -> Unit,
+    onOpenAgenda: (LocalDate) -> Unit,
+    viewModel: AgendaViewModel
 ) {
     when (type) {
         SchoolWidgetType.GRADES_SUMMARY -> {
@@ -501,6 +513,13 @@ private fun RenderSchoolWidget(
             AverageWidget(
                 grades = sortedGrades,
                 onClick = onOpenAllGrades
+            )
+        }
+
+        SchoolWidgetType.NEXT_TEST -> {
+            NextTestWidget(
+                viewModel = viewModel,
+                onClick = {onOpenAgenda(it)}
             )
         }
     }

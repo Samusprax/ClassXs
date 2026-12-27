@@ -165,7 +165,7 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
     private val testPattern = Regex(
-        """(?i)(?<![\p{L}\p{N}])(?:verifica|test|interrogazione|exam|esame|compito(?:\s+in\s+classe)?|prova\s+(?:scritta|orale))(?![\p{L}\p{N}])"""
+        """(?i)(?<![\p{L}\p{N}])(?:verifica|test|interrogazione|exam|esame|compito(?:\s+in\s+classe)?|prova\s+(?:scritta|orale|di recupero))(?![\p{L}\p{N}])"""
     )
 
     private fun isTestEvent(event: Agenda): Boolean {
@@ -353,14 +353,15 @@ private val sampleAgenda = listOf(
     Agenda(
         evtId = 1001,
         evtCode = "LEZ",
-        evtDatetimeBegin = "2026-12-14T08:00:00Z",
+        evtDatetimeBegin = "2026-12-29T08:00:00Z",
         evtDatetimeEnd = "2026-12-14T09:00:00Z",
         isFullDay = false,
         notes = "Pag. 128, es. 24–67: completare gli esercizi sulle equazioni di quindicesimo grado. Scrivere tutti i passaggi in modo ordinato, indicando le operazioni eseguite su entrambi i membri. Dopo aver trovato la soluzione, verificarla sostituendola nell’equazione iniziale. Ripassare le regole per eliminare le parentesi e gestire i segni. Portare il quaderno con il lavoro completo alla prossima lezione.",
         authorName = "Prof.ssa Rossi",
         classDesc = "Verifica sui polinomi",
         subjectId = 1,
-        subjectDesc = "MATEMATICA"
+        subjectDesc = "MATEMATICA",
+        isTest = true
     ),
     Agenda(
         evtId = 1002,
@@ -372,7 +373,8 @@ private val sampleAgenda = listOf(
         authorName = "Prof. Bianchi",
         classDesc = "Interrogazioni",
         subjectId = 2,
-        subjectDesc = "ITALIANO"
+        subjectDesc = "ITALIANO",
+        isTest = true
     ),
     Agenda(
         evtId = 1003,
@@ -385,7 +387,8 @@ private val sampleAgenda = listOf(
         classDesc = "Consegna compiti",
         subjectId = 4,
         subjectDesc = "Scienze",
-        homeworkId = 2001
+        homeworkId = 2001,
+        isTest = true
     ),
     Agenda(
         evtId = 1004,
@@ -397,7 +400,8 @@ private val sampleAgenda = listOf(
         authorName = "Prof.ssa Verdi",
         classDesc = "Lezione di grammatica",
         subjectId = 3,
-        subjectDesc = "Inglese"
+        subjectDesc = "Inglese",
+        isTest = true
     )
 )
 

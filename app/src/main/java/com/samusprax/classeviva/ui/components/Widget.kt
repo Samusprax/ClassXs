@@ -59,8 +59,11 @@ import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
 import com.samusprax.classeviva.api.toCategory
+import com.samusprax.classeviva.data.AgendaViewModel
 import kotlinx.coroutines.delay
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 enum class SchoolWidgetType(val defaultOrder: Int) {
@@ -69,6 +72,7 @@ enum class SchoolWidgetType(val defaultOrder: Int) {
     NOTES_SUMMARY(defaultOrder = 2),
     ABSENCES_SUMMARY(defaultOrder = 3),
     AVERAGE(defaultOrder = 4),
+    NEXT_TEST(defaultOrder = 5)
 }
 
 data class SchoolWidgetItem(
@@ -1201,4 +1205,75 @@ fun AverageWidget(
                 }
             }
         }
+}
+
+@Composable
+fun NextTestWidget(
+    onClick: (LocalDate) -> Unit,
+    viewModel: AgendaViewModel,
+    modifier: Modifier = Modifier
+) {
+    val today = LocalDate.now()
+    val agenda = viewModel.agenda
+
+    val nextTest = remember(agenda, today) {
+        agenda
+            .filter { it.isTest == true }
+            .mapNotNull { event ->
+                val testDate = event.evtDatetimeBegin
+                    ?.let { value ->
+                        runCatching {
+                            Instant.parse(value)
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDate()
+                        }.getOrNull()
+                    }
+
+                testDate
+                    ?.takeIf { !it.isBefore(today) }
+                    ?.let { parsedDate -> Triple(event, parsedDate, event.notes) }
+            }
+            .minByOrNull { it.second }
+    }
+
+    Card(
+        onClick = {
+            nextTest?.second?.let(onClick)
+        },
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Next test",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            if (nextTest == null) {
+                Text("No upcoming tests")
+            } else {
+                val (event, date, notes) = nextTest
+
+                Text(
+                    text = event.subjectDesc ?: event.authorName ?: "Test",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                notes?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
+                Text(
+                    text = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
 }
