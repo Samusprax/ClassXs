@@ -1,15 +1,12 @@
 package com.samusprax.classeviva
 
-import android.Manifest
+//import androidx.compose.remote.creation.dsl.padding
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -31,37 +28,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeveloperMode
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Filter
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Login
-import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -75,14 +60,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.remote.creation.dsl.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,16 +75,12 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -121,7 +100,6 @@ import com.samusprax.classeviva.ui.components.ZenithButtonSize
 import com.samusprax.classeviva.ui.components.ZenithButtonType
 import com.samusprax.classeviva.ui.components.ZenithButtonWeighted
 import com.samusprax.classeviva.ui.components.ZenithGroupedButton
-import com.samusprax.classeviva.ui.components.openChatGPTWithHomework
 import com.samusprax.classeviva.ui.home.HomeScreen
 import com.samusprax.classeviva.ui.navigation.AppBottomBar
 import com.samusprax.classeviva.ui.navigation.TopBar
@@ -129,13 +107,11 @@ import com.samusprax.classeviva.ui.navigation.navItems
 import com.samusprax.classeviva.ui.school.GradesScreen
 import com.samusprax.classeviva.ui.school.SchoolScreen
 import com.samusprax.classeviva.ui.settings.SettingsScreen
+import com.samusprax.classeviva.ui.theme.AppThemeChoice
 import com.samusprax.classeviva.ui.theme.ClassevivaTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.coroutines.cancellation.CancellationException
-import com.samusprax.classeviva.ui.theme.AppThemeChoice
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -551,15 +527,15 @@ fun SchoolApp(
                                 )
                             }
                         }
-                        IconButton(
-                            onClick = {viewModel.loadSampleGrades()},
-                            modifier = Modifier.padding(end = 48.dp)
-                        ) {                                             // this is for testing
-                            Icon(
-                                imageVector = Icons.Outlined.DeveloperMode,
-                                contentDescription = ""
-                            )
-                        }
+//                        IconButton(
+//                            onClick = {viewModel.loadSampleGrades()},
+//                            modifier = Modifier.padding(end = 48.dp)
+//                        ) {                                             // this is for testing
+//                            Icon(
+//                                imageVector = Icons.Outlined.DeveloperMode,
+//                                contentDescription = ""
+//                            )
+//                        }
                     }
                 },
                 navigationIcon = {

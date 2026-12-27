@@ -1,27 +1,19 @@
 package com.samusprax.classeviva.api
 
-import android.R
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.*
-import java.net.CookieManager
-import java.net.CookiePolicy
-
-import okhttp3.logging.HttpLoggingInterceptor
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import kotlinx.serialization.Serializable
-import okhttp3.Request
-import org.json.JSONObject
+import retrofit2.http.GET
+import retrofit2.http.Path
 import java.io.File
 
 val Cookies = android.webkit.CookieManager.getInstance().apply {

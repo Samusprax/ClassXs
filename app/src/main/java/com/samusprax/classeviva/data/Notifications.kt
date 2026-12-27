@@ -7,15 +7,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.util.Log
-import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -312,7 +309,7 @@ class UpdateWorker(
                 NotificationManagerCompat.from(context)
                     .notify(notificationId, notification)
             } catch (_: SecurityException) {
-                // Notifications may be disabled or permission may not be granted.
+
             }
         }
 
@@ -357,10 +354,6 @@ object UpdateSettings {
             ?: 15L
     }
 }
-/*
- * These keys identify items across checks. The fallback uses the item's
- * contents if the API item doesn't have enough ID fields.
- */
 private fun Agenda.key(): String =
     evtId?.let { "agenda:$it" }
         ?: listOf(evtCode, evtDatetimeBegin, subjectId, notes)
@@ -402,7 +395,7 @@ fun scheduleUpdateChecks(context: Context) {
 private fun parseNotificationDate(raw: String?): LocalDate? {
     if (raw.isNullOrBlank()) return null
 
-    // Try the date formats commonly used by ISO date and date-time strings.
+
     val datePart = raw.take(10)
     return try {
         LocalDate.parse(datePart, DateTimeFormatter.ISO_LOCAL_DATE)

@@ -49,7 +49,6 @@ val navItems = listOf(
     )
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppBottomBar(
     showBottomBar: Boolean,

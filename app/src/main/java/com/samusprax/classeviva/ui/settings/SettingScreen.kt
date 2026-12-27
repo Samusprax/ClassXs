@@ -45,7 +45,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,7 +85,6 @@ import com.samusprax.classeviva.ui.components.SettingsActionItem
 import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
-import com.materialkolor.PaletteStyle
 import com.samusprax.classeviva.api.GitHubRelease
 import com.samusprax.classeviva.api.getLatestRelease
 import com.samusprax.classeviva.api.normalizeVersion

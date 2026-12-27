@@ -64,7 +64,6 @@ private data class SubjectRecoveryDetail(
     val isOnTheEdge: Boolean
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BelowSixSubjectsWidgetScreen(
     viewModel: AgendaViewModel,
@@ -192,7 +191,6 @@ private fun BelowSixHeader() {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SubjectRecoveryDetailCard(
     detail: SubjectRecoveryDetail

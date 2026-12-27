@@ -73,16 +73,13 @@ import com.samusprax.classeviva.R
 import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
-import com.samusprax.classeviva.api.absences
 import com.samusprax.classeviva.data.AgendaViewModel
-import com.samusprax.classeviva.data.loaduser
 import com.samusprax.classeviva.ui.components.AbsencesSummaryWidget
 import com.samusprax.classeviva.ui.components.AddWidgetsBottomSheet
 import com.samusprax.classeviva.ui.components.AverageWidget
 import com.samusprax.classeviva.ui.components.BelowSixSubjectsWidget
 import com.samusprax.classeviva.ui.components.GradesSummaryWidget
 import com.samusprax.classeviva.ui.components.NotesSummaryWidget
-import com.samusprax.classeviva.ui.components.PresenceAverageWidget
 import com.samusprax.classeviva.ui.components.SchoolDashboardController
 import com.samusprax.classeviva.ui.components.SchoolWidgetType
 import com.samusprax.classeviva.ui.navigation.navItems
@@ -472,14 +469,6 @@ private fun RenderSchoolWidget(
     onOpenAbsences: () -> Unit
 ) {
     when (type) {
-        SchoolWidgetType.PRESENCE_AVERAGE -> {
-            PresenceAverageWidget(
-                events = sortedAbsences,
-                grades = sortedGrades,
-                onClick = onOpenAbsences
-            )
-        }
-
         SchoolWidgetType.GRADES_SUMMARY -> {
             GradesSummaryWidget(
                 grades = sortedGrades,

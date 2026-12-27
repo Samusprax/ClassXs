@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.samusprax.classeviva.api.*
@@ -203,7 +202,7 @@ class AgendaViewModel(application: Application) : AndroidViewModel(application) 
     }
     fun loadSampleGrades() {
         agenda = sampleAgenda
-        grades = sampleGrades
+        grades = sampleGrades       // keep this here
         notes = sampleNotes
     }
 
