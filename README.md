@@ -64,19 +64,36 @@
 
 ## Funzionalità principali
 
-- **Login**: Possibilita di accedere con credenziali Classeviva, CIE o Spid.
-- **Compiti e eventi**: Visualizza tutti i compiti/eventi in modo semplice e veloce con l'aggiunta di filtri per compiti ed interrogazioni.
-- **Voti**: Visualizza i tuoi voti e andamento dell'anno scolastico con dashboard e widget personalizzabili.
-- **Interfaccia personalizzabile e colori**: Customizza i colori dell'app come preferisci utilizzando i colori dinamici di Material You o scegliendo tra vari temi inApp.
-- **Interfaccia personalizzabile**: Rendi l’app più adatta a te scegliendo tra diversi temi, l’aspetto e le impostazioni che preferisci.
+- **Login**: Accedi con le tue credenziali ClasseViva, CIE o SPID.
+- **Sicurezza delle credenziali**: Le credenziali vengono cifrate con AES-GCM; la chiave è gestita da **Android Keystore**.
+
+- **Integrazione con ChatGPT**: Ricevi aiuto per svolgere i compiti o prepararti alle verifiche.
+- **Notifiche**: Personalizza gli avvisi per nuovi compiti, voti e note.
+- **Aggiornamenti in-app**: Installa gli aggiornamenti direttamente dall’app.
+- **Andamento scolastico**: Tieni sotto controllo il tuo anno scolastico con una dashboard personalizzabile.
+- - **Widget personalizzabili**:
+    - **Voti**: Consulta una panoramica dei tuoi voti.
+    - **Insufficienze**: Visualizza le materie insufficienti e stima quale voto ti serve per recuperarle.
+    - **Assenze**: Controlla il numero totale di assenze e quante non sono giustificate.
+    - **Prossima verifica**: Tieni d’occhio la verifica in programma più vicina.
+
+- Aggiungi, rimuovi o riordina i widget per personalizzare la dashboard.
+
+## Design e temi
+
 - **Design Material 3 Expressive**: Un’interfaccia moderna e intuitiva, con componenti espressivi e una navigazione fluida.
-- **Notifiche**: Ricevi notifiche per nuovi eventi e voti.
-- **Frequenza controlli in background**: Scegli ogni quanto aggiornare i dati di ClassXs in base alle tue esigenze.
-- **Aggiornamenti inApp**: Installa gli aggiornamenti comodamente inApp.
+- Scegli i colori dinamici di **Material You**, una delle palette predefinite oppure imposta un colore personalizzato.
+- Personalizza la palette di Material You e attiva il tema nero puro, ideale per gli schermi **OLED/AMOLED**.
+
+## Più di ClasseViva
+
+- **Velocità**: Nei nostri test, l’app si apre fino a **5,7 volte più velocemente** rispetto a ClasseViva.
+- **Notifiche più dettagliate**: Ricevi aggiornamenti su compiti, note e voti e consulta i contenuti direttamente dalla notifica.
+- **Prossime verifiche**: Tieni sotto controllo le verifiche in arrivo e preparati con l’aiuto dell’integrazione con ChatGPT.
 
 ## Privacy
 
-ClassXs comunica esclusivamente con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
+ClassXs comunica **esclusivamente** con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
 
 ## Crediti e riconoscimenti
 

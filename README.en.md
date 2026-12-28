@@ -62,27 +62,43 @@
   </table>
 </div>
 
-## Main Features
+## Key Features
 
-- **Login**: Sign in with ClasseViva credentials, CIE, or SPID.
-- **Homework and Events**: View all homework assignments and events quickly and easily, with filters for homework and oral exams/tests.
-- **Grades**: View your grades and school-year progress with a dashboard and customizable widgets.
-- **Customizable Interface and Colors**: Customize the app's colors as you like using Material You dynamic colors or choosing from various in-app themes.
-- **Customizable Interface**: Tailor the app to your preferences by choosing from different themes, visual styles, and settings.
-- **Material 3 Expressive Design**: A modern, intuitive interface featuring expressive components and smooth navigation.
-- **Notifications**: Get notifications for new events and grades.
-- **Background Check Frequency**: Choose how often ClassXs updates your data to fit your needs.
-- **In-App Updates**: Install updates conveniently right inside the app.
+- **Login**: Sign in with your ClasseViva credentials, CIE, or SPID.
+- **Credential security**: Credentials are encrypted with AES-GCM, and the key is managed by **Android Keystore**.
+- **ChatGPT integration**: Get help with homework or preparing for tests.
+- **Notifications**: Customize alerts for new assignments, grades, and notes.
+- **In-app updates**: Install updates directly from the app.
+- **Academic progress**: Keep track of your school year with a customizable dashboard.
+- - **Customizable widgets**:
+    - **Grades**: View an overview of your grades.
+    - **Failing grades**: See which subjects need improvement and estimate what grades you need to raise them.
+    - **Absences**: Check your total absences and see how many are unjustified.
+    - **Next test**: Keep track of your next scheduled test.
+
+- Add, remove, or rearrange widgets to customize your dashboard.
+
+## Design and Themes
+
+- **Material 3 Expressive design**: A modern, intuitive interface with expressive components and smooth navigation.
+- Choose **Material You** dynamic colors, a preset palette, or a custom color.
+- Customize the Material You palette and enable a pure black theme, ideal for **OLED/AMOLED** displays.
+
+## More Than ClasseViva
+
+- **Speed**: In our tests, the app opens up to **5.7 times faster** than ClasseViva.
+- **More detailed notifications**: Get updates about assignments, notes, and grades, and view their details directly from notifications.
+- **Upcoming tests**: Keep track of upcoming tests and prepare with help from the ChatGPT integration.
 
 ## Privacy
 
-ClassXs communicates exclusively with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
+ClassXs communicates **only** with ClasseViva servers to retrieve your data. It does not use telemetry services or send usage data to third-party servers.
 
 ## Credits and Acknowledgments
 
-- **[Zenith](https://github.com/1372Slash/Zenith)** - Inspiration for the Material 3 Expressive interface, navigation bar, top bar, and overall project structure.
+- **[Zenith](https://github.com/1372Slash/Zenith)** — Inspiration for the m3 Expressive interface, navigation bar, top bar, and overall project structure.
 
 ## License
 
-This project was created for educational purposes and personal growth.  
+This project was created for educational purposes and personal development.  
 [GNU GPL v3.0](LICENSE)
