@@ -366,7 +366,7 @@ private val sampleAgenda = listOf(
     Agenda(
         evtId = 1002,
         evtCode = "COMP",
-        evtDatetimeBegin = "2026-12-14T10:00:00Z",
+        evtDatetimeBegin = "2026-12-30T10:00:00Z",
         evtDatetimeEnd = "2026-12-14T11:00:00Z",
         isFullDay = false,
         notes = "Pag. 76, leggere il brano; pag. 77, es. 1–5. Rileggere il testo e sottolineare le parole sconosciute. Svolgere palle gli esercizi di comprensione, poi scrivere sul quaderno un riassunto di almeno quindici righe, usando parole proprie e seguendo l’ordine degli avvenimenti.",
@@ -379,7 +379,7 @@ private val sampleAgenda = listOf(
     Agenda(
         evtId = 1003,
         evtCode = "COMP",
-        evtDatetimeBegin = "2026-12-16T00:00:00Z",
+        evtDatetimeBegin = "2027-01-03T00:00:00Z",
         evtDatetimeEnd = "2026-12-16T23:59:00Z",
         isFullDay = true,
         notes = "Completare gli esercizi assegnati.",

@@ -91,5 +91,7 @@
     <string name="category_late">Late</string>
     <string name="category_early_exit">Early exit</string>
     <string name="category_other">Other</string>
-
+    <string name="next_test">Next test</string>
+    <string name="no_test">No upcoming tests</string>
+    <string name="day_left">%d days left</string>
 </resources>

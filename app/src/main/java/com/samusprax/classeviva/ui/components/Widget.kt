@@ -8,6 +8,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.EventBusy
@@ -59,6 +61,7 @@ import com.samusprax.classeviva.api.AbsenceCategory
 import com.samusprax.classeviva.api.AbsenceEvent
 import com.samusprax.classeviva.api.Grade
 import com.samusprax.classeviva.api.Notes
+import com.samusprax.classeviva.api.notes
 import com.samusprax.classeviva.api.toCategory
 import com.samusprax.classeviva.data.AgendaViewModel
 import kotlinx.coroutines.delay
@@ -66,6 +69,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 enum class SchoolWidgetType(val defaultOrder: Int) {
     GRADES_SUMMARY(defaultOrder = 0),
@@ -1217,11 +1221,11 @@ fun NextTestWidget(
     val today = LocalDate.now()
     val agenda = viewModel.agenda
 
-    val nextTest = remember(agenda, today) {
+    val upcomingTests = remember(agenda, today) {
         agenda
             .filter { it.isTest == true }
             .mapNotNull { event ->
-                val testDate = event.evtDatetimeBegin
+                val date = event.evtDatetimeBegin
                     ?.let { value ->
                         runCatching {
                             Instant.parse(value)
@@ -1230,96 +1234,274 @@ fun NextTestWidget(
                         }.getOrNull()
                     }
 
-                testDate
+                date
                     ?.takeIf { !it.isBefore(today) }
-                    ?.let { parsedDate -> Triple(event, parsedDate, event.notes) }
+                    ?.let { event to it }
             }
-            .minByOrNull { it.second }
+            .sortedBy { it.second }
+    }
+
+    var selectedIndex by remember(upcomingTests) {
+        mutableIntStateOf(0)
+    }
+    var swipeDirection by remember { mutableIntStateOf(1) }
+    var dragDistance by remember { mutableFloatStateOf(0f) }
+    var showSwipeIndicator by remember { mutableStateOf(false) }
+    var indicatorVersion by remember { mutableIntStateOf(0) }
+    var notesExpanded by remember { mutableStateOf(false) }
+    val selectedTest = upcomingTests.getOrNull(selectedIndex)
+
+    LaunchedEffect(indicatorVersion) {
+        if (showSwipeIndicator) {
+            delay(1_000)
+            showSwipeIndicator = false
+        }
     }
 
     Card(
-        onClick = {
-            nextTest?.second?.let(onClick)
-        },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onLongClick = { selectedTest?.second?.let(onClick) },
+                onClick = { notesExpanded = !notesExpanded },
+            )
+            .pointerInput(upcomingTests, selectedIndex) {
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { change, amount ->
+                        change.consume()
+                        dragDistance += amount
+                    },
+                    onDragEnd = {
+                        val nextIndex = when {
+                            dragDistance < -60f ->
+                                (selectedIndex + 1).coerceAtMost(upcomingTests.lastIndex)
+
+                            dragDistance > 60f ->
+                                (selectedIndex - 1).coerceAtLeast(0)
+
+                            else -> selectedIndex
+                        }
+
+                        if (nextIndex != selectedIndex) {
+                            swipeDirection =
+                                if (nextIndex > selectedIndex) 1 else -1
+                            selectedIndex = nextIndex
+                            showSwipeIndicator = true
+                            indicatorVersion++
+                        }
+
+                        dragDistance = 0f
+                    },
+                    onDragCancel = {
+                        dragDistance = 0f
+                    }
+                )
+            },
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+        if (selectedTest == null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
             ) {
-                Surface(
-                    modifier = Modifier.size(64.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Outlined.Event,
-                            contentDescription = null,
-                            modifier = Modifier.size(30.dp)
-                        )
+                    Surface(
+                        modifier = Modifier.size(56.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.Event,
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
                     }
-                }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(Modifier.width(12.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Next test",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    if (nextTest != null) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = nextTest.second.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                            text = stringResource(R.string.next_test),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.no_test),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xFF1B5E20).copy(alpha = 0.14f),
+                        contentColor = Color(0xFF2E7D32)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = "Complete",
+                            modifier = Modifier.padding(6.dp).size(32.dp)
+                        )
+                    }
                 }
             }
+        } else {
+            Box {
+                AnimatedContent(
+                    targetState = selectedTest,
+                    label = "upcoming test",
+                    transitionSpec = {
+                        if (swipeDirection > 0) {
+                            (slideInHorizontally { it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { -it } + fadeOut())
+                        } else {
+                            (slideInHorizontally { -it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { it } + fadeOut())
+                        }
+                    }
+                ) { test ->
+                    val (testEvent, date) = test
+                    val daysUntilTest = ChronoUnit.DAYS.between(today, date).toInt()
 
-            if (nextTest == null) {
-                Text(
-                    text = "No upcoming tests",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                val (event, _, notes) = nextTest
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 16.dp,
+                                top = 16.dp,
+                                end = 16.dp,
+                                bottom = 16.dp
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(56.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Event,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = event.subjectDesc ?: event.authorName ?: "Test",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                            Spacer(Modifier.width(12.dp))
 
-                    notes?.takeIf { it.isNotBlank() }?.let { cleanNotes ->
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.next_test),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            Spacer(Modifier.width(8.dp))
+
+                            Surface(
+                                shape = CircleShape,
+                                color = if (daysUntilTest < 7) {
+                                    MaterialTheme.colorScheme.errorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                },
+                                contentColor = if (daysUntilTest < 7) {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                }
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.day_left,
+                                        daysUntilTest
+                                    ),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+
                         Text(
-                            text = cleanNotes,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
+                            text = testEvent.subjectDesc
+                                ?: testEvent.authorName
+                                ?: "Test",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+
+                        testEvent.notes
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { notes ->
+                                Text(
+                                    text = notes,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = if (notesExpanded) Int.MAX_VALUE else 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                    }
+                }
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showSwipeIndicator && upcomingTests.size > 1,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 16.dp),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            upcomingTests.forEachIndexed { index, _ ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(if (index == selectedIndex) 8.dp else 6.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (index == selectedIndex) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.outlineVariant
+                                            }
+                                        )
+                                )
+                            }
+                        }
                     }
                 }
             }

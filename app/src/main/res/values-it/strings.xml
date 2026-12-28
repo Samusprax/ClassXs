@@ -91,4 +91,7 @@
     <string name="category_late">Ritardo</string>
     <string name="category_early_exit">Uscita</string>
     <string name="category_other">Uscita</string>
+    <string name="next_test">Prossima verifica</string>
+    <string name="no_test">Nessuna verfica</string>
+    <string name="day_left">Tra %d giorni</string>
 </resources>
