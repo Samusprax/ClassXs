@@ -48,24 +48,13 @@
         <img src="assets/screen3.png" style="display: block; width: 100%; height: auto;">
       </td>
     </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px;">
-        <img src="assets/screen4.png" style="display: block; width: 100%; height: auto;">
-      </td>
-      <td style="width: 33%; padding: 4px;">
-        <img src="assets/screen5.png" style="display: block; width: 100%; height: auto;">
-      </td>
-      <td style="width: 33%; padding: 4px;">
-        <img src="assets/screen6.png" style="display: block; width: 100%; height: auto;">
-      </td>
-    </tr>
   </table>
 </div>
 
 ## Funzionalità principali
 
 - **Login**: Accedi con le tue credenziali ClasseViva, CIE o SPID.
-- **Sicurezza delle credenziali**: Le credenziali vengono cifrate con AES-GCM; la chiave è gestita da **Android Keystore**.
+- **Sicurezza delle credenziali**: Le credenziali vengono cifrate con AES e gestite da **Android Keystore**.
 
 - **Integrazione con ChatGPT**: Ricevi aiuto per svolgere i compiti o prepararti alle verifiche.
 - **Notifiche**: Personalizza gli avvisi per nuovi compiti, voti e note.

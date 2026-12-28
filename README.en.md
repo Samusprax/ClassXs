@@ -48,24 +48,13 @@
         <img src="assets/screen3.png" style="display: block; width: 100%; height: auto;">
       </td>
     </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px;">
-        <img src="assets/screen4.png" style="display: block; width: 100%; height: auto;">
-      </td>
-      <td style="width: 33%; padding: 4px;">
-        <img src="assets/screen5.png" style="display: block; width: 100%; height: auto;">
-      </td>
-      <td style="width: 33%; padding: 4px;">
-        <img src="assets/screen6.png" style="display: block; width: 100%; height: auto;">
-      </td>
-    </tr>
   </table>
 </div>
 
 ## Key Features
 
 - **Login**: Sign in with your ClasseViva credentials, CIE, or SPID.
-- **Credential security**: Credentials are encrypted with AES-GCM, and the key is managed by **Android Keystore**.
+- **Credential security**: Credentials are encrypted with AES and managed by **Android Keystore**.
 - **ChatGPT integration**: Get help with homework or preparing for tests.
 - **Notifications**: Customize alerts for new assignments, grades, and notes.
 - **In-app updates**: Install updates directly from the app.
