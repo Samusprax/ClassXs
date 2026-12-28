@@ -842,7 +842,8 @@ fun AboutActionCard(
     title: String,
     icon: ImageVector,
     shape: Shape,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -864,13 +865,14 @@ fun AboutActionCard(
                 scaleY = scale
             }
             .clip(shape)
-            .clickable(
+            .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(),
                 onClick = {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     onClick()
-                }
+                },
+                onLongClick = onLongClick
             ),
         shape = shape,
         colors = CardDefaults.cardColors(

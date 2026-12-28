@@ -88,6 +88,7 @@ import androidx.work.WorkManager
 import com.samusprax.classeviva.api.GitHubRelease
 import com.samusprax.classeviva.api.getLatestRelease
 import com.samusprax.classeviva.api.normalizeVersion
+import com.samusprax.classeviva.data.AgendaViewModel
 import com.samusprax.classeviva.data.UpdateSettings
 import com.samusprax.classeviva.ui.components.TimeBottomSheet
 import com.samusprax.classeviva.ui.components.UpdateChecker
@@ -113,6 +114,7 @@ fun SettingsScreen(
     onCustomSeedChange: (Color) -> Unit,
     paletteStyleName: String,
     onPaletteStyleChange: (String) -> Unit,
+    viewModel: AgendaViewModel
     ) {
     val listState = rememberLazyListState()
 
@@ -719,6 +721,10 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
                 onClick = {
                     uriHandler.openUri("https://github.com/samusprax/ClassXs/blob/main/LICENSE")
+                },
+                onLongClick = {
+                    viewModel.loadSampleGrades()
+                    Toast.makeText(context, "Fake grades loaded", Toast.LENGTH_SHORT).show()
                 }
             )
             Spacer(modifier = Modifier.height(16.dp))
