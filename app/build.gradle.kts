@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -40,6 +41,8 @@ android {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-analytics")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("net.mm2d.color-chooser:color-chooser-compose:0.2.2")
     implementation("com.materialkolor:material-kolor-material3:6.1.0")

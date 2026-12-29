@@ -366,7 +366,7 @@ private val sampleAgenda = listOf(
     Agenda(
         evtId = 1002,
         evtCode = "COMP",
-        evtDatetimeBegin = "2026-12-29T10:00:00Z",
+        evtDatetimeBegin = "2026-12-31T10:00:00Z",
         evtDatetimeEnd = "2026-12-14T11:00:00Z",
         isFullDay = false,
         notes = "Verifica di italiano su Dante Alighieri, Francesco Petrarca, Giovanni Boccaccio, Charlie Kirk, Giosuè Carducci, Giovanni Pascoli, Gabriele D’Annunzio, Giuseppe Ungaretti, Eugenio Montale, Salvatore Quasimodo, Umberto Saba e Alda Merini..",
