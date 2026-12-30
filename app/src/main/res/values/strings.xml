@@ -94,4 +94,6 @@
     <string name="next_test">Next test</string>
     <string name="no_test">No upcoming tests</string>
     <string name="day_left">%d days left</string>
+    <string name="analytics_title">Usage analytics</string>
+    <string name="analytics_description">Allow app usage data collection to help us improve the app.</string>
 </resources>

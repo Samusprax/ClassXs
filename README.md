@@ -82,7 +82,11 @@
 
 ## Privacy
 
-ClassXs comunica **esclusivamente** con i server di ClasseViva per recuperare i tuoi dati. Non utilizza servizi di telemetria né invia dati di utilizzo a server di terze parti.
+I dati personali vengono richiesti ai server di **ClasseViva** e rimangono nel tuo dispositivo. L’app usa **Firebase Analytics di Google** per raccogliere dati sull’**utilizzo dell’app**.
+
+Puoi disabilitare questo nelle impostazioni.
+
+Per maggiori informazioni su Firebase e sulla privacy, consulta la [documentazione sulla privacy di Firebase](https://firebase.google.com/support/privacy).
 
 ## Crediti e riconoscimenti
 

@@ -94,4 +94,6 @@
     <string name="next_test">Prossima verifica</string>
     <string name="no_test">Nessuna verfica</string>
     <string name="day_left">Tra %d giorni</string>
+    <string name="analytics_title">Statistiche di utilizzo</string>
+    <string name="analytics_description">Consenti dati di utilizzo per aiutarci a migliorare l’app.</string>
 </resources>

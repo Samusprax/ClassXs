@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Colorize
@@ -85,6 +86,7 @@ import com.samusprax.classeviva.ui.components.SettingsActionItem
 import com.samusprax.classeviva.ui.components.SettingsToggle
 import androidx.core.content.edit
 import androidx.work.WorkManager
+import com.google.firebase.analytics.FirebaseAnalytics
 import com.samusprax.classeviva.api.GitHubRelease
 import com.samusprax.classeviva.api.getLatestRelease
 import com.samusprax.classeviva.api.normalizeVersion
@@ -277,7 +279,7 @@ fun SettingsScreen(
                 onCheckedChange = { enabled ->
                     onThemeChoiceChange(
                         if (enabled) AppThemeChoice.Dynamic
-                        else AppThemeChoice.Blue
+                        else AppThemeChoice.Custom
                     )
                 },
                 icon = Icons.Outlined.Palette,
@@ -539,7 +541,26 @@ fun SettingsScreen(
                 }
             }
         }
+        item {
+            PreferenceCategory("Privacy")
+            var analyticsEnabled by remember {
+                mutableStateOf(prefs.getBoolean("analytics_enabled", true))
+            }
+            SettingsToggle(
+                title = stringResource(R.string.analytics_title),
+                description = stringResource(R.string.analytics_description),
+                checked = analyticsEnabled,
+                onCheckedChange = { enabled ->
+                    analyticsEnabled = enabled
+                    prefs.edit().putBoolean("analytics_enabled", enabled).apply()
+                    FirebaseAnalytics.getInstance(context)
+                        .setAnalyticsCollectionEnabled(enabled)
+                },
+                icon = Icons.Outlined.Analytics,
+                shape = RoundedCornerShape(24.dp)
+            )
 
+        }
         item {
             PreferenceCategory(stringResource(R.string.app_info))
 
